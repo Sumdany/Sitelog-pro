@@ -1618,6 +1618,16 @@
           'Bathroom',
           'Room',
           'Kitchen',
+          'Hall / Living',
+          'Balcony',
+          'Corridor',
+          'Staircase'
+        ],
+        units: ['sq.m', 'lm', 'pcs', 'bags', 'boxes', 'kg', 'liters', 'sets'],
+        currency: 'BHD',
+        updatedAt: ''
+      };
+
       const DEFAULT_FIREBASE_CONFIG = {
         apiKey: "AIzaSyCEZVHZ7NqSgbiUjIG006kZ7lo1z5iT6ug",
         authDomain: "sitelog-bd241.firebaseapp.com",
@@ -2334,6 +2344,14 @@
         document.body.appendChild(a);
         a.click();
         setTimeout(() => {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 1000);
+      }
+
+      /* ======================================================================
+         7. FIREBASE AUTH + REAL-TIME FIRESTORE SYNC
+         ====================================================================== */
       function getActiveFirebaseConfig() {
         const c = state.syncMeta.firebaseConfig || {};
         if (c.apiKey && c.authDomain && c.projectId && c.appId) {
