@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#0b1120">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>ENASS — SiteLog Pro v4</title>
+  <title>ENASS — SiteLog Pro v5</title>
   <style>
     /* ==========================================================================
-       1. DESIGN TOKENS & RESET (100% Offline-First, ENASS Navy/Blue/Silver Theme)
+       1. DESIGN TOKENS & RESET (Exact ENASS v4 Navy/Blue/Silver Theme)
        ========================================================================== */
     :root {
       --bg-header: #0b1120;
@@ -101,7 +101,6 @@
       min-width: 0;
     }
 
-    /* Modern Square ENASS Company Logo Badge */
     .enass-logo-badge {
       width: 40px;
       height: 40px;
@@ -157,7 +156,6 @@
     }
     .header-btn:active { background: rgba(29, 140, 248, 0.28); }
 
-    /* Interactive Sync Status Pill */
     .sync-pill {
       display: inline-flex;
       align-items: center;
@@ -496,6 +494,7 @@
       border-radius: var(--radius);
       margin-bottom: 12px;
     }
+    .segmented.cols-2 { grid-template-columns: repeat(2, 1fr); }
     .segmented.cols-4 { grid-template-columns: repeat(4, 1fr); }
 
     .segmented button {
@@ -512,7 +511,7 @@
     }
 
     /* ==========================================================================
-       5. ITEM CARDS, BADGES, REORDER NOTICE & UNIT BREAKDOWN
+       5. ITEM CARDS, BADGES, GROUPED WORK ITEMS & UNIT BREAKDOWN
        ========================================================================== */
     .item-card {
       background: var(--bg-card);
@@ -552,6 +551,24 @@
       gap: 6px;
       margin-top: 8px;
       align-items: center;
+    }
+
+    .group-sub-list {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .group-sub-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 0.8rem;
     }
 
     .item-footer {
@@ -624,7 +641,6 @@
       white-space: nowrap;
     }
 
-    /* Live Reorder History Notice */
     .reorder-notice {
       background: var(--brand-blue-soft);
       border: 1px solid #93c5fd;
@@ -638,7 +654,6 @@
     }
     .reorder-notice.show { display: block; }
 
-    /* Collapsible */
     .collapsible-header {
       width: 100%;
       background: var(--bg-card);
@@ -661,7 +676,6 @@
     .collapsible-body { display: none; }
     .collapsible-body.open { display: block; }
 
-    /* Unit Breakdown Card */
     .unit-breakdown {
       margin-top: 10px;
       background: var(--bg-subtle);
@@ -675,6 +689,7 @@
       align-items: center;
       margin-bottom: 8px;
       gap: 6px;
+      flex-wrap: wrap;
     }
     .unit-breakdown-title {
       font-size: 0.74rem;
@@ -682,6 +697,10 @@
       text-transform: uppercase;
       letter-spacing: 0.5px;
       color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
     }
     .unit-stats-grid {
       display: grid;
@@ -709,6 +728,12 @@
       margin-top: 2px;
       word-break: break-word;
     }
+    .unit-stat-note {
+      font-size: 0.64rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-top: 2px;
+    }
     .unit-workers-line {
       margin-top: 8px;
       font-size: 0.8rem;
@@ -722,15 +747,8 @@
     /* ==========================================================================
        6. REPORTS: OVERVIEW TABLE, EXPENSE BREAKDOWN & SVG CHARTS
        ========================================================================== */
-    .overview-table-wrap {
-      overflow-x: auto;
-      margin-top: 8px;
-    }
-    table.overview-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.78rem;
-    }
+    .overview-table-wrap { overflow-x: auto; margin-top: 8px; }
+    table.overview-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
     table.overview-table th, table.overview-table td {
       padding: 8px 6px;
       border-bottom: 1px solid var(--border-light);
@@ -749,26 +767,10 @@
       background: var(--bg-subtle);
     }
 
-    .cat-bar-row {
-      margin-bottom: 8px;
-    }
-    .cat-bar-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.78rem;
-      font-weight: 700;
-      margin-bottom: 3px;
-    }
-    .cat-bar-track {
-      height: 8px;
-      background: var(--bg-muted);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .cat-bar-fill {
-      height: 100%;
-      border-radius: 999px;
-    }
+    .cat-bar-row { margin-bottom: 8px; }
+    .cat-bar-head { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; margin-bottom: 3px; }
+    .cat-bar-track { height: 8px; background: var(--bg-muted); border-radius: 999px; overflow: hidden; }
+    .cat-bar-fill { height: 100%; border-radius: 999px; }
 
     .legend-wrap {
       display: flex;
@@ -778,14 +780,7 @@
       padding-bottom: 10px;
       border-bottom: 1px solid var(--border-light);
     }
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--text-secondary);
-    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; font-size: 0.74rem; font-weight: 700; color: var(--text-secondary); }
     .legend-swatch { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; }
 
     .worker-chart-row { padding: 10px 0; border-bottom: 1px solid var(--border-light); }
@@ -810,7 +805,7 @@
     .area-pill-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 
     /* ==========================================================================
-       7. MULTI-WORK-TYPE ROWS IN PROGRESS MODAL
+       7. MULTI-WORK-TYPE ROWS WITH PER-ROW HOURS
        ========================================================================== */
     .wt-row-card {
       background: var(--bg-subtle);
@@ -843,14 +838,14 @@
       align-items: center;
       justify-content: center;
     }
-    .wt-row-grid {
+    .wt-row-grid-3 {
       display: grid;
-      grid-template-columns: 1.5fr 0.9fr;
-      gap: 7px;
+      grid-template-columns: 1.5fr 0.8fr 0.75fr;
+      gap: 6px;
     }
     .wt-row-earned {
       margin-top: 6px;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 700;
       color: var(--success-dark);
       display: flex;
@@ -858,7 +853,7 @@
     }
 
     /* ==========================================================================
-       8. CLOUD SYNC, EXCEL BACKUP & FORMS
+       8. FIREBASE CLOUD SYNC, EXCEL BACKUP & FORMS
        ========================================================================== */
     .cloud-hero {
       background: linear-gradient(135deg, #0b1120 0%, #172554 100%);
@@ -889,32 +884,7 @@
       font-size: 0.76rem;
     }
     .cloud-meta-box span { display: block; color: #93c5fd; font-size: 0.67rem; text-transform: uppercase; font-weight: 700; }
-    .cloud-meta-box strong { font-size: 0.85rem; color: #ffffff; }
-
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-sm);
-      margin-bottom: 10px;
-    }
-    .toggle-switch { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
-    .toggle-switch input { opacity: 0; width: 0; height: 0; }
-    .toggle-slider {
-      position: absolute; inset: 0; background: #cbd5e1;
-      border-radius: 999px; transition: 0.2s; cursor: pointer;
-    }
-    .toggle-slider::before {
-      content: ""; position: absolute; width: 20px; height: 20px;
-      left: 3px; top: 3px; background: #ffffff; border-radius: 50%;
-      transition: 0.2s; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-    }
-    .toggle-switch input:checked + .toggle-slider { background: var(--success); }
-    .toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+    .cloud-meta-box strong { font-size: 0.84rem; color: #ffffff; word-break: break-all; }
 
     .guide-box {
       background: var(--bg-subtle);
@@ -927,22 +897,10 @@
     .guide-box ol { padding-left: 18px; margin-top: 8px; }
     .guide-box li { margin-bottom: 6px; }
 
-    .origin-copy-bar {
-      display: flex; gap: 6px; align-items: center;
-      background: #ffffff; border: 1px solid var(--border);
-      border-radius: 8px; padding: 6px 8px; margin: 8px 0;
-    }
-    .origin-copy-bar code { flex: 1; font-size: 0.78rem; color: var(--bg-header); word-break: break-all; font-weight: 700; }
-
     .snapshot-row {
       display: flex; align-items: center; justify-content: space-between;
       gap: 8px; padding: 9px 10px; background: var(--bg-subtle);
       border: 1px solid var(--border-light); border-radius: 9px; margin-bottom: 6px;
-    }
-
-    .warn-box {
-      background: var(--accent-soft); border: 1px solid #fcd34d; color: #92400e;
-      padding: 9px 11px; border-radius: 9px; font-size: 0.8rem; margin-bottom: 10px; font-weight: 600;
     }
 
     .btn {
@@ -1107,7 +1065,6 @@
   <header class="app-header">
     <div class="brand">
       <div class="enass-logo-badge" aria-label="ENASS Logo">
-        <!-- Crisp Inline SVG Recreation of ENASS Isometric Architectural Emblem -->
         <svg viewBox="0 0 64 64" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="enassSilverTop" x1="0%" y1="100%" x2="100%" y2="0%">
@@ -1134,15 +1091,10 @@
               <stop offset="100%" stop-color="#1e293b"/>
             </linearGradient>
           </defs>
-          <!-- Top-left ascending metallic silver-chrome bar -->
           <polygon points="8,24 34,8 34,17 15,28 15,32 8,36" fill="url(#enassSilverTop)"/>
-          <!-- Middle-left ascending electric blue bar -->
           <polygon points="8,38 34,23 34,31 16,41 8,45" fill="url(#enassBlueBar)"/>
-          <!-- Bottom-left descending metallic silver-chrome bar -->
           <polygon points="8,45 16,41 34,51 34,60 8,45" fill="url(#enassSilverBot)"/>
-          <!-- Right side pillar 1 (tall inner architectural pillar) -->
           <polygon points="38,8 46,13 46,53 38,58" fill="url(#enassPillar1)"/>
-          <!-- Right side pillar 2 (outer architectural pillar completing isometric hexagon) -->
           <polygon points="50,16 57,21 57,45 50,50" fill="url(#enassPillar2)"/>
         </svg>
       </div>
@@ -1157,7 +1109,7 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
         <span>Rates</span>
       </button>
-      <button type="button" class="sync-pill state-local" id="header-sync-pill" title="Open Cloud Sync & Excel Backup">
+      <button type="button" class="sync-pill state-local" id="header-sync-pill" title="Open Cloud Sync & Backup">
         <span class="sync-dot"></span>
         <span id="header-sync-text">Local Only</span>
       </button>
@@ -1247,7 +1199,7 @@
       <div id="fin-list"></div>
     </section>
 
-    <!-- TAB 3: ORDERS (REORDER HISTORY + RECEIVED TIMESTAMPS + LONGEVITY) -->
+    <!-- TAB 3: ORDERS -->
     <section id="tab-orders" class="tab-view">
       <div class="card">
         <div class="form-label" style="margin-bottom:6px;">Quick Add Purchase / Order Item</div>
@@ -1258,7 +1210,6 @@
             <input type="number" step="any" min="0" id="qo-qty" class="form-control" style="min-height:40px;width:74px;" placeholder="Qty" required>
             <select id="qo-unit" class="form-control" style="min-height:40px;width:82px;"></select>
           </div>
-          <!-- Live Reorder History Notice -->
           <div id="qo-reorder-notice" class="reorder-notice"></div>
           <div style="display:flex;gap:6px;">
             <input type="text" id="qo-note" class="form-control" style="min-height:38px;flex:1;font-size:0.84rem;" placeholder="Target Area / Note (optional)">
@@ -1312,9 +1263,8 @@
       <div id="unit-list"></div>
     </section>
 
-    <!-- TAB 5: EXPANDED REPORTS (DAILY + WEEKLY + MONTHLY + ALL-TIME) -->
+    <!-- TAB 5: REPORTS -->
     <section id="tab-reports" class="tab-view">
-      <!-- Financial & Production Overview -->
       <div class="card">
         <div class="card-title">
           <span>Financial &amp; Production Overview</span>
@@ -1367,7 +1317,6 @@
         </div>
       </div>
 
-      <!-- Worker Productivity Chart -->
       <div class="card">
         <div class="card-title" style="margin-bottom:10px;">Worker Productivity Chart (High → Low)</div>
 
@@ -1397,117 +1346,129 @@
       </div>
     </section>
 
-    <!-- TAB 6: EASY EXCEL (.XLS) & SAME-FILE GOOGLE SHEET SYNC + SETTINGS -->
+    <!-- TAB 6: FIREBASE LOGIN & REAL-TIME SYNC + EXCEL BACKUP + SETTINGS -->
     <section id="tab-sync" class="tab-view">
 
-      <!-- A. SINGLE-FILE EXCEL (.XLS) LOCAL BACKUP & RESTORE -->
+      <!-- A. FIREBASE REAL-TIME CLOUD SYNC & ACCOUNT -->
+      <div class="cloud-hero">
+        <div class="cloud-hero-top">
+          <div>
+            <div style="font-size:0.98rem;font-weight:800;">Firebase Real-Time Cloud Sync</div>
+            <div style="font-size:0.76rem;color:#cbd5e1;">Login once, stay logged in &amp; auto-sync all devices</div>
+          </div>
+          <span class="badge badge-slate" id="cloud-hero-badge">Local Only</span>
+        </div>
+        <div class="cloud-meta-grid">
+          <div class="cloud-meta-box">
+            <span>Signed-In Account</span>
+            <strong id="cloud-account-email">Not signed in</strong>
+          </div>
+          <div class="cloud-meta-box">
+            <span>Last Cloud Sync</span>
+            <strong id="cloud-last-sync">Never</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <!-- Logged-Out Auth Form -->
+        <div id="fb-auth-logged-out">
+          <div class="segmented cols-2" id="fb-auth-mode-tabs">
+            <button type="button" data-amode="login" class="active">Log In</button>
+            <button type="button" data-amode="signup">Create Account</button>
+          </div>
+          <form id="fb-auth-form">
+            <div class="form-group">
+              <label class="form-label" for="fb-email">Email Address</label>
+              <input type="email" id="fb-email" class="form-control" placeholder="you@example.com" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="fb-password">Password (min 6 characters)</label>
+              <input type="password" id="fb-password" class="form-control" minlength="6" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-primary" id="fb-auth-submit-btn">Log In &amp; Sync</button>
+          </form>
+        </div>
+
+        <!-- Logged-In Account Panel -->
+        <div id="fb-auth-logged-in" style="display:none;">
+          <div class="btn-row" style="margin-top:0;">
+            <button type="button" class="btn btn-primary" id="btn-fb-sync-now">Sync Now</button>
+            <button type="button" class="btn btn-outline" id="btn-fb-logout">Log Out</button>
+          </div>
+          <div style="font-size:0.76rem;color:var(--text-muted);margin-top:8px;text-align:center;">
+            All 5 modules, Settings, and Deletions sync automatically in real time.
+          </div>
+        </div>
+
+        <!-- Collapsible Firebase Project Config -->
+        <button type="button" class="collapsible-header" id="fb-config-toggle" aria-expanded="false" style="margin-top:12px;">
+          <span>Firebase Project Config (Free Spark Plan)</span>
+          <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="collapsible-body" id="fb-config-body">
+          <form id="fb-config-form" style="padding:4px 0 8px;">
+            <div class="form-group">
+              <label class="form-label">API Key (apiKey)</label>
+              <input type="text" id="fbc-apiKey" class="form-control" placeholder="AIzaSy...">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Auth Domain (authDomain)</label>
+              <input type="text" id="fbc-authDomain" class="form-control" placeholder="your-app.firebaseapp.com">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Project ID (projectId)</label>
+                <input type="text" id="fbc-projectId" class="form-control" placeholder="your-project-id">
+              </div>
+              <div class="form-group">
+                <label class="form-label">App ID (appId)</label>
+                <input type="text" id="fbc-appId" class="form-control" placeholder="1:12345:web:abcde">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-dark">Save Firebase Config</button>
+          </form>
+        </div>
+
+        <!-- Collapsible 3-Minute Free Firebase Setup Guide -->
+        <button type="button" class="collapsible-header" id="guide-toggle" aria-expanded="false" style="margin-top:6px;">
+          <span>3-Minute Free Firebase Setup Guide</span>
+          <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="collapsible-body" id="guide-body">
+          <div class="guide-box">
+            <strong>100% Free Forever (Spark Plan — No Credit Card):</strong>
+            <ol>
+              <li>Open <strong>console.firebase.google.com</strong> → Click <strong>Create a project</strong> (name it <em>ENASS SiteLog</em>).</li>
+              <li>In the left menu, go to <strong>Build → Authentication → Get Started</strong> → Enable <strong>Email/Password</strong>.</li>
+              <li>Go to <strong>Build → Firestore Database → Create database</strong> → Start in <strong>Test mode</strong> (or allow authenticated users under <code>users/{uid}</code>).</li>
+              <li>Tap the <strong>Gear icon → Project settings</strong> → scroll to <strong>Your apps → Web (&lt;/&gt;)</strong> → Register app and copy <code>apiKey</code>, <code>authDomain</code>, <code>projectId</code>, and <code>appId</code> into the Config box above.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- B. SINGLE-FILE MASTER EXCEL (.XLS) & JSON BACKUP -->
       <div class="card" style="border:1.5px solid #93c5fd;">
         <div class="card-title">
           <span>Single-File Master Excel (.xls) Backup</span>
           <span class="badge badge-green">100% Offline</span>
         </div>
         <div class="card-desc">
-          Opens cleanly in Excel, Google Sheets &amp; WPS with 6 readable tabs (Profit/Loss, Work Progress, Area Completion, Expenses, Orders, plus embedded App Restore Data).
+          Opens cleanly in Excel, Google Sheets &amp; WPS with 6 readable tabs plus embedded restore data.
         </div>
 
         <div class="btn-row" style="margin-top:0;">
-          <button type="button" class="btn btn-primary" id="btn-excel-download">Download Master Excel (.xls)</button>
-          <button type="button" class="btn btn-success" id="btn-restore-any">Restore Excel (.xls) / JSON</button>
+          <button type="button" class="btn btn-primary" id="btn-excel-download">Download Excel (.xls)</button>
+          <button type="button" class="btn btn-success" id="btn-restore-any">Restore Excel / JSON</button>
         </div>
 
         <div style="margin-top:8px;">
-          <button type="button" class="btn btn-outline" id="btn-link-local-excel">
-            Link Single Local Excel File (Auto-Update Same File)
-          </button>
-          <div id="linked-file-status" style="font-size:0.75rem;color:var(--text-muted);margin-top:5px;text-align:center;"></div>
-        </div>
-
-        <div style="margin-top:10px;display:flex;gap:8px;">
           <button type="button" class="btn btn-dark" style="min-height:38px;font-size:0.8rem;" id="btn-json-download">Download JSON Backup</button>
         </div>
 
         <div class="section-title" style="margin-top:14px;">Automatic Local Daily Snapshots (Last 5 Days)</div>
         <div id="local-snapshots-list"></div>
-      </div>
-
-      <!-- B. GOOGLE DRIVE SAME-FILE GOOGLE SHEET AUTO-BACKUP -->
-      <div class="cloud-hero">
-        <div class="cloud-hero-top">
-          <div>
-            <div style="font-size:0.98rem;font-weight:800;">Google Sheet Auto-Backup (Same File)</div>
-            <div style="font-size:0.76rem;color:#cbd5e1;">Updates <strong>SiteLogPro_Master_Sheet</strong> in <em>SiteLogPro_Backups</em></div>
-          </div>
-          <span class="badge badge-slate" id="cloud-hero-badge">Local Only</span>
-        </div>
-        <div class="cloud-meta-grid">
-          <div class="cloud-meta-box">
-            <span>Last Cloud Sync</span>
-            <strong id="cloud-last-sync">Never</strong>
-          </div>
-          <div class="cloud-meta-box">
-            <span>Offline Queue</span>
-            <strong id="cloud-pending-count">0 pending</strong>
-          </div>
-        </div>
-        <div id="open-sheet-wrap" style="margin-top:10px;display:none;">
-          <a id="btn-open-live-sheet" href="#" target="_blank" rel="noopener" class="btn btn-success" style="text-decoration:none;">
-            Open Live Google Sheet ↗
-          </a>
-        </div>
-      </div>
-
-      <div class="card">
-        <div id="file-protocol-warn" class="warn-box" style="display:none;">
-          Notice: Opened via <code>file://</code>. Offline mode &amp; Master Excel (.xls) work 100%, but Google Drive OAuth requires HTTPS (e.g., GitHub Pages).
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="gdrive-client-id">Google Cloud OAuth 2.0 Client ID (Free)</label>
-          <div class="inline-add" style="margin-top:0;">
-            <input type="text" id="gdrive-client-id" placeholder="xxxx-xxxx.apps.googleusercontent.com">
-            <button type="button" id="btn-save-client-id">Save</button>
-          </div>
-        </div>
-
-        <div class="btn-row" style="margin-bottom:12px;">
-          <button type="button" class="btn btn-primary" id="btn-gdrive-connect">Connect Google Drive</button>
-          <button type="button" class="btn btn-outline" id="btn-gdrive-disconnect">Disconnect</button>
-        </div>
-
-        <div class="toggle-row">
-          <div>
-            <div style="font-weight:800;font-size:0.86rem;">Auto-Update Google Sheet on Every Entry</div>
-            <div style="font-size:0.75rem;color:var(--text-secondary);">Updates the same Google Sheet 2.5s after any change</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="toggle-auto-backup" checked>
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-
-        <div class="btn-row" style="margin-top:0;">
-          <button type="button" class="btn btn-amber" id="btn-drive-push">Sync Sheet Now (Push)</button>
-          <button type="button" class="btn btn-dark" id="btn-drive-merge">Pull &amp; Smart Merge</button>
-        </div>
-
-        <button type="button" class="collapsible-header" id="guide-toggle" aria-expanded="false" style="margin-top:12px;">
-          <span>5-Minute Free Google Drive Setup Guide</span>
-          <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <div class="collapsible-body" id="guide-body">
-          <div class="guide-box">
-            <div><strong>Authorized JavaScript Origin:</strong></div>
-            <div class="origin-copy-bar">
-              <code id="current-origin-text"></code>
-              <button type="button" class="btn-mini btn-edit" id="btn-copy-origin">Copy</button>
-            </div>
-            <ol>
-              <li>Open <strong>console.cloud.google.com</strong> → Create project <em>ENASS SiteLog</em> → Enable <strong>Google Drive API</strong>.</li>
-              <li>Go to <strong>OAuth Consent Screen</strong> → External → Add your Gmail under <strong>Test Users</strong>.</li>
-              <li>Go to <strong>Credentials → Create OAuth Client ID → Web Application</strong> → paste the Origin above → copy the Client ID and paste it here.</li>
-            </ol>
-          </div>
-        </div>
       </div>
 
       <!-- C. MASTER LISTS & SETTINGS -->
@@ -1618,10 +1579,12 @@
       'use strict';
 
       /* ======================================================================
-         1. INDEXEDDB LAYER (SiteLogProDB v4 — 100% Non-Destructive Upgrade)
+         1. INDEXEDDB LAYER (SiteLogProDB v5 — Non-Destructive Upgrade)
          ====================================================================== */
       const DB_NAME = 'SiteLogProDB';
-      const DB_VERSION = 4;
+      const DB_VERSION = 5;
+      const DATA_STORES = ['locations', 'progress', 'expenses', 'incomes', 'materials'];
+      const ALL_STORES = [...DATA_STORES, 'settings', 'syncMeta', 'localSnapshots', 'tombstones'];
 
       const CHART_PALETTE = [
         '#1d8cf8', '#f59e0b', '#10b981', '#8b5cf6',
@@ -1661,18 +1624,13 @@
         ],
         units: ['sq.m', 'lm', 'pcs', 'bags', 'hrs', '%'],
         currency: 'BHD',
-        lastSavedAt: null
+        updatedAt: null
       };
 
       const DEFAULT_SYNC_META = {
-        clientId: '',
-        autoBackup: true,
-        connected: false,
+        firebaseConfig: { apiKey: '', authDomain: '', projectId: '', appId: '' },
         lastSyncedAt: null,
-        pendingOfflineCount: 0,
-        folderId: null,
-        latestFileId: null,
-        sheetFileId: null
+        pendingOfflineCount: 0
       };
 
       const DB = {
@@ -1682,7 +1640,7 @@
           return new Promise((resolve, reject) => {
             const req = indexedDB.open(DB_NAME, DB_VERSION);
 
-            // Preserves all v1/v2/v3 stores non-destructively
+            // Non-destructive upgrade from v1/v2/v3/v4 to v5
             req.onupgradeneeded = (e) => {
               const db = e.target.result;
               const tx = e.target.transaction;
@@ -1697,10 +1655,12 @@
                 s.createIndex('date', 'date', { unique: false });
                 s.createIndex('worker', 'worker', { unique: false });
                 s.createIndex('locationId', 'locationId', { unique: false });
+                s.createIndex('entryGroupId', 'entryGroupId', { unique: false });
               } else {
                 const s = tx.objectStore('progress');
                 if (!s.indexNames.contains('worker')) s.createIndex('worker', 'worker', { unique: false });
                 if (!s.indexNames.contains('locationId')) s.createIndex('locationId', 'locationId', { unique: false });
+                if (!s.indexNames.contains('entryGroupId')) s.createIndex('entryGroupId', 'entryGroupId', { unique: false });
               }
               if (!db.objectStoreNames.contains('expenses')) {
                 const s = db.createObjectStore('expenses', { keyPath: 'id' });
@@ -1726,6 +1686,10 @@
               }
               if (!db.objectStoreNames.contains('localSnapshots')) {
                 db.createObjectStore('localSnapshots', { keyPath: 'date' });
+              }
+              if (!db.objectStoreNames.contains('tombstones')) {
+                // Tracks deleted record IDs so deletions propagate cleanly across devices
+                db.createObjectStore('tombstones', { keyPath: 'key' });
               }
             };
 
@@ -1768,8 +1732,20 @@
             req.onerror = () => reject(req.error);
           });
         },
-        async saveSetting(key, value) { await this.put('settings', { key, value }); },
-        async saveSyncMeta(key, value) { await this.put('syncMeta', { key, value }); }
+        async saveSetting(key, value) {
+          await this.put('settings', { key, value });
+        },
+        async saveSyncMeta(key, value) {
+          await this.put('syncMeta', { key, value });
+        },
+        async recordTombstone(storeName, id) {
+          await this.put('tombstones', {
+            key: `${storeName}::${id}`,
+            store: storeName,
+            id,
+            deletedAt: new Date().toISOString()
+          });
+        }
       };
 
       /* ======================================================================
@@ -1782,15 +1758,23 @@
         expenses: [],
         incomes: [],
         materials: [],
+        tombstones: [],
         localSnapshots: [],
         settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
         syncMeta: JSON.parse(JSON.stringify(DEFAULT_SYNC_META)),
+        authMode: 'login',
+        fb: {
+          loaded: false,
+          app: null,
+          auth: null,
+          db: null,
+          user: null,
+          unsubscribers: [],
+          sdk: null
+        },
         isSyncing: false,
-        accessToken: null,
-        tokenExpiry: 0,
-        tokenClient: null,
-        linkedExcelHandle: null,
         completedOrdersOpen: false,
+        fbConfigOpen: false,
         guideOpen: false,
         expandedUnits: {},
         filters: {
@@ -1931,29 +1915,13 @@
         return entries.length ? entries.map(([u, v]) => `${formatNum(v)} ${u}`).join(' + ') : '0';
       }
 
-      function copyTextSafe(text) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand('copy');
-          showToast('Copied to clipboard');
-        } catch (err) {
-          showToast('Copy failed — select manually');
-        }
-        document.body.removeChild(ta);
-      }
-
       let toastTimer = null;
       function showToast(msg) {
         const el = document.getElementById('toast');
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 2700);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
       }
 
       function showConfirm(title, message, okLabel = 'Confirm') {
@@ -1998,7 +1966,6 @@
         const recDate = (completedOrder.receivedAt || completedOrder.date || '').slice(0, 10);
         if (!recDate) return '';
 
-        // Find the earliest order of the same item placed AFTER this order was received
         const nextOrder = state.materials
           .filter((m) => m.id !== completedOrder.id && (m.itemName || '').trim().toLowerCase() === norm)
           .filter((m) => (m.date || '') >= recDate && (m.createdAt || '') > (completedOrder.createdAt || ''))
@@ -2011,7 +1978,7 @@
       }
 
       /* ======================================================================
-         4. PERIOD FINANCIAL & PRODUCTION METRICS (DAILY/WEEKLY/MONTHLY/ALL-TIME)
+         4. PERIOD FINANCIAL & PRODUCTION METRICS
          ====================================================================== */
       function computePeriodMetrics(tf, refDate = todayStr()) {
         const today = refDate || todayStr();
@@ -2054,7 +2021,7 @@
       }
 
       /* ======================================================================
-         5. UNIT COMPLETION STATS CALCULATOR
+         5. AUDIT FIX #3: AUTHORITATIVE LABOUR COST (NO DOUBLE-COUNTING)
          ====================================================================== */
       function computeUnitStats(unit) {
         const unitLabel = getLocationLabel(unit);
@@ -2093,11 +2060,15 @@
         let linkedWageExpenses = 0;
         state.expenses.forEach((e) => {
           const isLinked = (e.locationId && e.locationId === unit.id) || (!e.locationId && e.locationLabel === unitLabel);
-          const isWage = (e.category || '').toLowerCase().includes('wage') || (e.category || '').toLowerCase().includes('labour');
+          const catLow = (e.category || '').toLowerCase();
+          const isWage = catLow.includes('wage') || catLow.includes('labour') || catLow.includes('advance');
           if (isLinked && isWage) linkedWageExpenses += Number(e.amount) || 0;
         });
 
-        const autoLabour = progressLabour + linkedWageExpenses;
+        // AUTHORITATIVE RULE: Actual Wage Expenses take priority; NEVER add both.
+        const useActualWages = linkedWageExpenses > 0;
+        const authoritativeLabour = useActualWages ? linkedWageExpenses : progressLabour;
+        const labourSource = useActualWages ? 'Actual Wage Expenses' : 'Estimated from Progress';
         const totalAreaStr = summarizeAreas(matchedProg);
 
         if (unit.manualStats && unit.manualStats.enabled) {
@@ -2113,6 +2084,7 @@
             totalAreaStr,
             earnedIncome: inc,
             labourCost: lab,
+            labourSource: 'Manual Override',
             netProfit: inc - lab
           };
         }
@@ -2125,13 +2097,14 @@
           totalHours,
           totalAreaStr,
           earnedIncome,
-          labourCost: autoLabour,
-          netProfit: earnedIncome - autoLabour
+          labourCost: authoritativeLabour,
+          labourSource,
+          netProfit: earnedIncome - authoritativeLabour
         };
       }
 
       /* ======================================================================
-         6. ZERO-DEPENDENCY MASTER EXCEL (.XLS SpreadsheetML 2003) GENERATOR & PARSER
+         6. AUDIT FIX #4 & #6: HARDENED EXCEL (.XLS) & SAFE RESTORE VALIDATION
          ====================================================================== */
       function buildExportPayload() {
         return {
@@ -2157,7 +2130,7 @@
       }
 
       function base64ToUtf8(b64) {
-        const bin = atob(b64);
+        const bin = atob(b64.replace(/\s+/g, ''));
         const bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         return new TextDecoder().decode(bytes);
@@ -2177,16 +2150,15 @@
 
       function generateMasterExcelXML() {
         const cur = state.settings.currency || 'BHD';
-
-        // 1. Profit_Loss_Summary
         const periods = [
           ['Daily (Today)', computePeriodMetrics('day')],
           ['Weekly (Last 7 Days)', computePeriodMetrics('week')],
           ['Monthly (This Month)', computePeriodMetrics('month')],
           ['All-Time', computePeriodMetrics('lifetime')]
         ];
+
         const s1Rows = [
-          xlRow(['ENASS SiteLog Pro — Profit & Loss Summary', `Currency: ${cur}`, `Exported: ${new Date().toLocaleString()}`], true),
+          xlRow(['ENASS SiteLog Pro v5 — Profit & Loss Summary', `Currency: ${cur}`, `Exported: ${new Date().toLocaleString()}`], true),
           xlRow(['Period', 'Total_Work_Area', `Earned_Income (${cur})`, `Total_Expense (${cur})`, `Net_Profit_Loss (${cur})`], true),
           ...periods.map(([lbl, m]) => xlRow([lbl, m.workAreaStr, Number(m.totalIncome.toFixed(3)), Number(m.totalExpense.toFixed(3)), Number(m.netProfit.toFixed(3))])),
           xlRow([]),
@@ -2194,31 +2166,28 @@
           ...Object.entries(periods[3][1].catTotals).map(([cat, amt]) => xlRow([cat, Number(amt.toFixed(3))]))
         ];
 
-        // 2. Daily_Work_Progress
         const s2Rows = [
-          xlRow(['Date', 'Worker', 'Floor_Flat_Area', 'Work_Type', 'Area_Qty', 'Unit', 'Hours', `Rate (${cur})`, `Earned_Income (${cur})`, `Est_Labour_Cost (${cur})`, 'Remarks'], true),
+          xlRow(['Date', 'Group_ID', 'Worker', 'Floor_Flat_Area', 'Work_Type', 'Area_Qty', 'Unit', 'Hours', `Rate (${cur})`, `Earned_Income (${cur})`, `Est_Labour_Cost (${cur})`, 'Remarks'], true),
           ...state.progress.map((p) => xlRow([
-            p.date || '', p.worker || '', p.locationLabel || 'General Site',
+            p.date || '', p.entryGroupId || p.id || '', p.worker || '', p.locationLabel || 'General Site',
             p.workTypeName || p.task || '', Number(p.quantity) || 0, p.unit || '',
             Number(p.hoursWorked) || 0, Number(p.unitRate) || 0,
             Number(p.earnedIncome) || 0, Number(p.labourCost) || 0, p.remarks || ''
           ]))
         ];
 
-        // 3. Area_Completion
         const s3Rows = [
-          xlRow(['Floor_Flat_Area', 'Status', 'Workers', 'Days_Taken', 'Total_Hours', 'Total_Area', `Earned_Income (${cur})`, `Labour_Cost (${cur})`, `Net_Profit_Loss (${cur})`], true),
+          xlRow(['Floor_Flat_Area', 'Status', 'Workers', 'Days_Taken', 'Total_Hours', 'Total_Area', `Earned_Income (${cur})`, `Labour_Cost (${cur})`, 'Labour_Source', `Net_Profit_Loss (${cur})`], true),
           ...state.locations.map((u) => {
             const st = computeUnitStats(u);
             return xlRow([
               getLocationLabel(u), u.status, `${st.workersCount} (${st.workerNames.join(', ')})`,
               st.daysTaken, Number(st.totalHours.toFixed(2)), st.totalAreaStr,
-              Number(st.earnedIncome.toFixed(3)), Number(st.labourCost.toFixed(3)), Number(st.netProfit.toFixed(3))
+              Number(st.earnedIncome.toFixed(3)), Number(st.labourCost.toFixed(3)), st.labourSource, Number(st.netProfit.toFixed(3))
             ]);
           })
         ];
 
-        // 4. Expenses_and_Income
         const finRowsData = [
           ...state.expenses.map((e) => ({
             date: e.date || '', type: 'Expense', cat: e.category || '', desc: e.description || '',
@@ -2235,7 +2204,6 @@
           ...finRowsData.map((r) => xlRow([r.date, r.type, r.cat, r.desc, r.worker, r.area, r.amt, r.method]))
         ];
 
-        // 5. Orders_and_Longevity
         const s5Rows = [
           xlRow(['Item', 'Qty', 'Unit', 'Ordered_Date', 'Status', 'Received_Date_Time', 'Longevity_Notes', 'Area_Note'], true),
           ...state.materials.map((m) => xlRow([
@@ -2245,19 +2213,16 @@
           ]))
         ];
 
-        // 6. App_Restore_Data (Chunked base64 JSON payload for 100% lossless restore)
         const b64 = utf8ToBase64(JSON.stringify(buildExportPayload()));
         const chunkSize = 15000;
         const chunks = [];
-        for (let i = 0; i < b64.length; i += chunkSize) {
-          chunks.push(b64.slice(i, i + chunkSize));
-        }
+        for (let i = 0; i < b64.length; i += chunkSize) chunks.push(b64.slice(i, i + chunkSize));
         const s6Rows = [
-          xlRow(['SITELOG_PRO_RESTORE_V4', 'DO_NOT_EDIT_THIS_TAB'], true),
+          xlRow(['SITELOG_PRO_RESTORE_V5', 'DO_NOT_EDIT_THIS_TAB'], true),
           ...chunks.map((c, idx) => xlRow([`CHUNK_${idx}`, c]))
         ];
 
-        return `<?xml version="1.0" encoding="UTF-8"?>
+        return `\uFEFF<?xml version="1.0" encoding="UTF-8"?>
 <?mso-application progid="Excel.Sheet"?>
 <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
  xmlns:o="urn:schemas-microsoft-com:office:office"
@@ -2279,8 +2244,12 @@
       }
 
       function parseMasterExcelBackup(xmlText) {
+        const cleanXml = xmlText.replace(/^\uFEFF/, '');
         const parser = new DOMParser();
-        const doc = parser.parseFromString(xmlText, 'application/xml');
+        const doc = parser.parseFromString(cleanXml, 'application/xml');
+        if (doc.getElementsByTagName('parsererror').length > 0) {
+          throw new Error('Corrupted Excel XML file');
+        }
         const worksheets = Array.from(doc.getElementsByTagName('Worksheet'));
         const restoreWs = worksheets.find((ws) => {
           const name = ws.getAttribute('ss:Name') || ws.getAttribute('Name') || '';
@@ -2295,29 +2264,310 @@
           if (cells.length >= 2) b64 += cells[1].textContent || '';
         }
         if (!b64) throw new Error('No restore data found inside Excel file');
-        const jsonStr = base64ToUtf8(b64);
-        return JSON.parse(jsonStr);
+        return JSON.parse(base64ToUtf8(b64));
+      }
+
+      function validateBackupPayload(parsed) {
+        if (!parsed || typeof parsed !== 'object' || !parsed.data || typeof parsed.data !== 'object') {
+          throw new Error('Invalid backup format: missing data object');
+        }
+        for (const store of DATA_STORES) {
+          if (parsed.data[store] !== undefined && !Array.isArray(parsed.data[store])) {
+            throw new Error(`Invalid backup format: "${store}" must be an array`);
+          }
+          const arr = parsed.data[store] || [];
+          for (const item of arr) {
+            if (!item || typeof item !== 'object' || !item.id) {
+              throw new Error(`Invalid record found in "${store}" (missing id)`);
+            }
+          }
+        }
+        if (parsed.data.settings && typeof parsed.data.settings !== 'object') {
+          throw new Error('Invalid backup format: settings must be an object');
+        }
+        return true;
+      }
+
+      async function restorePayloadToLocal(parsed, label = 'Backup') {
+        validateBackupPayload(parsed);
+
+        // Execute full restore inside a single atomic IndexedDB transaction
+        await new Promise((resolve, reject) => {
+          const tx = DB.instance.transaction([...DATA_STORES, 'settings', 'tombstones'], 'readwrite');
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error || new Error('IndexedDB restore transaction failed'));
+          tx.onabort = () => reject(tx.error || new Error('IndexedDB restore transaction aborted'));
+
+          for (const store of DATA_STORES) {
+            const os = tx.objectStore(store);
+            os.clear();
+            const list = Array.isArray(parsed.data[store]) ? parsed.data[store] : [];
+            for (const item of list) os.put(item);
+          }
+
+          if (parsed.data.settings && typeof parsed.data.settings === 'object') {
+            const sOs = tx.objectStore('settings');
+            for (const [k, v] of Object.entries(parsed.data.settings)) {
+              sOs.put({ key: k, value: v });
+            }
+            sOs.put({ key: 'updatedAt', value: new Date().toISOString() });
+          }
+          tx.objectStore('tombstones').clear();
+        });
+
+        await loadAllData();
+        await saveLocalDailySnapshot();
+        renderAll();
+        if (state.fb.user && navigator.onLine) {
+          pushAllToFirestore({ silent: true });
+        }
+        showToast(`${label} verified & restored!`);
       }
 
       function downloadFile(filename, content, mime) {
-        const blob = new Blob([content], { type: mime });
+        const blob = new Blob([content], { type: `${mime};charset=utf-8` });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
         a.download = filename;
+        a.rel = 'noopener';
         document.body.appendChild(a);
         a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setTimeout(() => {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 1200);
       }
 
       /* ======================================================================
-         7. SYNC ENGINE: LOCAL SNAPSHOTS + LINKED EXCEL + SAME-FILE GOOGLE SHEET
+         7. FIREBASE AUTH (EMAIL/PASSWORD) & REAL-TIME FIRESTORE SYNC ENGINE
          ====================================================================== */
+      function hasValidFirebaseConfig() {
+        const c = state.syncMeta.firebaseConfig || {};
+        return Boolean(c.apiKey && c.authDomain && c.projectId && c.appId);
+      }
+
+      function updateSyncBadgeUI() {
+        const pill = document.getElementById('header-sync-pill');
+        const text = document.getElementById('header-sync-text');
+        const heroBadge = document.getElementById('cloud-hero-badge');
+        const emailEl = document.getElementById('cloud-account-email');
+        const lastSyncEl = document.getElementById('cloud-last-sync');
+        const loggedOutBox = document.getElementById('fb-auth-logged-out');
+        const loggedInBox = document.getElementById('fb-auth-logged-in');
+
+        const user = state.fb.user;
+        const pending = Number(state.syncMeta.pendingOfflineCount) || 0;
+
+        pill.className = 'sync-pill';
+        if (state.isSyncing) {
+          pill.classList.add('state-syncing');
+          text.textContent = 'Syncing...';
+          heroBadge.className = 'badge badge-blue';
+          heroBadge.textContent = 'Syncing...';
+        } else if (user && !navigator.onLine) {
+          pill.classList.add('state-pending');
+          text.textContent = pending > 0 ? `Offline (${pending})` : 'Offline';
+          heroBadge.className = 'badge badge-amber';
+          heroBadge.textContent = 'Offline Queue';
+        } else if (user && pending > 0) {
+          pill.classList.add('state-pending');
+          text.textContent = `Pending (${pending})`;
+          heroBadge.className = 'badge badge-amber';
+          heroBadge.textContent = `Pending (${pending})`;
+        } else if (user) {
+          pill.classList.add('state-synced');
+          text.textContent = 'Synced';
+          heroBadge.className = 'badge badge-green';
+          heroBadge.textContent = 'Live Sync ON';
+        } else {
+          pill.classList.add('state-local');
+          text.textContent = 'Local Only';
+          heroBadge.className = 'badge badge-slate';
+          heroBadge.textContent = 'Local Only';
+        }
+
+        if (emailEl) emailEl.textContent = user ? (user.email || 'Signed In') : 'Not signed in';
+        if (lastSyncEl) lastSyncEl.textContent = formatDateTimeFull(state.syncMeta.lastSyncedAt);
+        if (loggedOutBox && loggedInBox) {
+          loggedOutBox.style.display = user ? 'none' : 'block';
+          loggedInBox.style.display = user ? 'block' : 'none';
+        }
+      }
+
+      async function initFirebaseIfConfigured() {
+        if (!hasValidFirebaseConfig() || !navigator.onLine) return false;
+        if (state.fb.loaded && state.fb.auth) return true;
+
+        try {
+          const [appMod, authMod, fsMod] = await Promise.all([
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+          ]);
+
+          const cfg = state.syncMeta.firebaseConfig;
+          const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(cfg);
+          const auth = authMod.getAuth(app);
+          const db = fsMod.getFirestore(app);
+
+          // Stay logged in permanently across browser restarts
+          await authMod.setPersistence(auth, authMod.browserLocalPersistence);
+
+          state.fb.app = app;
+          state.fb.auth = auth;
+          state.fb.db = db;
+          state.fb.sdk = { authMod, fsMod };
+          state.fb.loaded = true;
+
+          authMod.onAuthStateChanged(auth, async (user) => {
+            state.fb.user = user || null;
+            detachFirestoreListeners();
+            updateSyncBadgeUI();
+            if (user) {
+              attachFirestoreListeners(user.uid);
+              await pushAllToFirestore({ silent: true });
+            }
+          });
+
+          return true;
+        } catch (err) {
+          console.error('Firebase init error:', err);
+          return false;
+        }
+      }
+
+      function detachFirestoreListeners() {
+        state.fb.unsubscribers.forEach((u) => { try { u(); } catch (_) {} });
+        state.fb.unsubscribers = [];
+      }
+
+      function attachFirestoreListeners(uidStr) {
+        if (!state.fb.db || !state.fb.sdk) return;
+        const { collection, doc, onSnapshot } = state.fb.sdk.fsMod;
+        const db = state.fb.db;
+
+        // 1. Listen to all 5 data collections for real-time adds, edits & deletions
+        DATA_STORES.forEach((storeName) => {
+          const colRef = collection(db, 'users', uidStr, 'sitelog', 'data', storeName);
+          const unsub = onSnapshot(colRef, async (snap) => {
+            let changed = false;
+            const remoteIds = new Set();
+            const tombMap = new Map(state.tombstones.filter((t) => t.store === storeName).map((t) => [t.id, t]));
+
+            for (const docSnap of snap.docs) {
+              const rItem = docSnap.data();
+              if (!rItem || !rItem.id) continue;
+              remoteIds.add(rItem.id);
+
+              // Respect newer local tombstone
+              const tomb = tombMap.get(rItem.id);
+              if (tomb && (tomb.deletedAt || '') > (rItem.updatedAt || '')) continue;
+
+              const localItem = state[storeName].find((x) => x.id === rItem.id);
+              if (!localItem || (rItem.updatedAt || '') > (localItem.updatedAt || '')) {
+                await DB.put(storeName, rItem);
+                changed = true;
+              }
+            }
+
+            // Propagate remote deletions cleanly (if item was previously synced and removed remotely)
+            for (const change of snap.docChanges()) {
+              if (change.type === 'removed') {
+                const remId = change.doc.id;
+                const existsLocally = state[storeName].some((x) => x.id === remId);
+                if (existsLocally) {
+                  await DB.delete(storeName, remId);
+                  changed = true;
+                }
+              }
+            }
+
+            if (changed) {
+              await loadAllData();
+              renderAll();
+            }
+            const now = new Date().toISOString();
+            state.syncMeta.lastSyncedAt = now;
+            await DB.saveSyncMeta('lastSyncedAt', now);
+            updateSyncBadgeUI();
+          }, (err) => {
+            console.warn(`Firestore listener error (${storeName}):`, err);
+          });
+          state.fb.unsubscribers.push(unsub);
+        });
+
+        // 2. Listen to application settings document
+        const settingsRef = doc(db, 'users', uidStr, 'sitelog', 'settings');
+        const unsubSet = onSnapshot(settingsRef, async (docSnap) => {
+          if (!docSnap.exists()) return;
+          const rSet = docSnap.data();
+          if (rSet && (rSet.updatedAt || '') > (state.settings.updatedAt || '')) {
+            for (const key of Object.keys(DEFAULT_SETTINGS)) {
+              if (rSet[key] !== undefined) await DB.saveSetting(key, rSet[key]);
+            }
+            await loadAllData();
+            renderAll();
+          }
+        }, (err) => {
+          console.warn('Firestore settings listener error:', err);
+        });
+        state.fb.unsubscribers.push(unsubSet);
+      }
+
+      async function pushAllToFirestore({ silent = false } = {}) {
+        if (!state.fb.user || !state.fb.db || !navigator.onLine) {
+          updateSyncBadgeUI();
+          return;
+        }
+
+        state.isSyncing = true;
+        updateSyncBadgeUI();
+
+        try {
+          const { doc, setDoc, deleteDoc } = state.fb.sdk.fsMod;
+          const db = state.fb.db;
+          const uidStr = state.fb.user.uid;
+
+          // 1. Propagate local deletions (tombstones) to Firestore first
+          for (const tomb of state.tombstones) {
+            const ref = doc(db, 'users', uidStr, 'sitelog', 'data', tomb.store, tomb.id);
+            await deleteDoc(ref);
+            await DB.delete('tombstones', tomb.key);
+          }
+
+          // 2. Push all 5 collections
+          for (const storeName of DATA_STORES) {
+            for (const item of state[storeName]) {
+              const ref = doc(db, 'users', uidStr, 'sitelog', 'data', storeName, item.id);
+              await setDoc(ref, item, { merge: true });
+            }
+          }
+
+          // 3. Push settings
+          const setRef = doc(db, 'users', uidStr, 'sitelog', 'settings');
+          await setDoc(setRef, state.settings, { merge: true });
+
+          const now = new Date().toISOString();
+          state.syncMeta.lastSyncedAt = now;
+          state.syncMeta.pendingOfflineCount = 0;
+          await DB.saveSyncMeta('lastSyncedAt', now);
+          await DB.saveSyncMeta('pendingOfflineCount', 0);
+          await loadAllData();
+
+          if (!silent) showToast('Cloud sync complete!');
+        } catch (err) {
+          console.error('Firestore push error:', err);
+          if (!silent) showToast(err.message || 'Cloud sync failed');
+        } finally {
+          state.isSyncing = false;
+          updateSyncBadgeUI();
+        }
+      }
+
       async function saveLocalDailySnapshot() {
         try {
           const today = todayStr();
-          const payload = buildExportPayload();
           await DB.put('localSnapshots', {
             date: today,
             savedAt: new Date().toISOString(),
@@ -2326,354 +2576,45 @@
               expenses: state.expenses.length,
               locations: state.locations.length
             },
-            payload
+            payload: buildExportPayload()
           });
-
           const allSnaps = await DB.getAll('localSnapshots');
           allSnaps.sort((a, b) => b.date.localeCompare(a.date));
           for (let i = 5; i < allSnaps.length; i++) await DB.delete('localSnapshots', allSnaps[i].date);
           state.localSnapshots = allSnaps.slice(0, 5);
-
-          // Auto-overwrite linked local Excel (.xls) file if user linked one
-          if (state.linkedExcelHandle) {
-            try {
-              const writable = await state.linkedExcelHandle.createWritable();
-              await writable.write(generateMasterExcelXML());
-              await writable.close();
-            } catch (fsErr) {
-              console.warn('Linked Excel write skipped:', fsErr);
-            }
-          }
         } catch (err) {
           console.error('Local snapshot error:', err);
         }
       }
 
-      function updateSyncBadgeUI() {
-        const pill = document.getElementById('header-sync-pill');
-        const text = document.getElementById('header-sync-text');
-        const heroBadge = document.getElementById('cloud-hero-badge');
-        const lastSyncEl = document.getElementById('cloud-last-sync');
-        const pendEl = document.getElementById('cloud-pending-count');
-        const openWrap = document.getElementById('open-sheet-wrap');
-        const openLink = document.getElementById('btn-open-live-sheet');
-
-        const pending = Number(state.syncMeta.pendingOfflineCount) || 0;
-        const connected = Boolean(state.syncMeta.connected && state.accessToken && Date.now() < state.tokenExpiry);
-        const hasClient = Boolean(state.syncMeta.clientId);
-
-        pill.className = 'sync-pill';
-        if (state.isSyncing) {
-          pill.classList.add('state-syncing');
-          text.textContent = 'Syncing...';
-          heroBadge.className = 'badge badge-blue';
-          heroBadge.textContent = 'Syncing...';
-        } else if (pending > 0 && (state.syncMeta.connected || hasClient)) {
-          pill.classList.add('state-pending');
-          text.textContent = `Pending (${pending})`;
-          heroBadge.className = 'badge badge-amber';
-          heroBadge.textContent = `Pending (${pending})`;
-        } else if (connected) {
-          pill.classList.add('state-synced');
-          const t = formatTimeShort(state.syncMeta.lastSyncedAt);
-          text.textContent = t ? `Synced ${t}` : 'Synced';
-          heroBadge.className = 'badge badge-green';
-          heroBadge.textContent = 'Connected';
-        } else if (state.syncMeta.connected) {
-          pill.classList.add('state-pending');
-          text.textContent = 'Reconnect';
-          heroBadge.className = 'badge badge-amber';
-          heroBadge.textContent = 'Reconnect';
-        } else {
-          pill.classList.add('state-local');
-          text.textContent = 'Local Only';
-          heroBadge.className = 'badge badge-slate';
-          heroBadge.textContent = 'Local Only';
+      let syncDebounce = null;
+      async function onDataChanged(settingsChanged = false) {
+        if (settingsChanged) {
+          const now = new Date().toISOString();
+          state.settings.updatedAt = now;
+          await DB.saveSetting('updatedAt', now);
         }
-
-        if (lastSyncEl) lastSyncEl.textContent = formatDateTimeFull(state.syncMeta.lastSyncedAt);
-        if (pendEl) pendEl.textContent = `${pending} pending`;
-
-        if (state.syncMeta.sheetFileId) {
-          openWrap.style.display = 'block';
-          openLink.href = `https://docs.google.com/spreadsheets/d/${state.syncMeta.sheetFileId}/edit`;
-        } else {
-          openWrap.style.display = 'none';
-        }
-      }
-
-      let autoSyncTimer = null;
-      async function onDataChanged() {
-        const now = new Date().toISOString();
-        state.settings.lastSavedAt = now;
-        await DB.saveSetting('lastSavedAt', now);
         await loadAllData();
         await saveLocalDailySnapshot();
 
-        if (state.syncMeta.connected || state.syncMeta.clientId) {
+        if (state.fb.user) {
           state.syncMeta.pendingOfflineCount = (Number(state.syncMeta.pendingOfflineCount) || 0) + 1;
           await DB.saveSyncMeta('pendingOfflineCount', state.syncMeta.pendingOfflineCount);
-        }
-        updateSyncBadgeUI();
-
-        if (state.syncMeta.autoBackup && state.syncMeta.connected && state.accessToken && navigator.onLine) {
-          clearTimeout(autoSyncTimer);
-          autoSyncTimer = setTimeout(() => pushToGoogleDrive({ silent: true }), 2500);
-        }
-      }
-
-      function loadGISLibrary() {
-        return new Promise((resolve, reject) => {
-          if (window.google && window.google.accounts && window.google.accounts.oauth2) { resolve(); return; }
-          if (!navigator.onLine) { reject(new Error('Device is offline')); return; }
-          const script = document.createElement('script');
-          script.src = 'https://accounts.google.com/gsi/client';
-          script.async = true;
-          script.defer = true;
-          script.onload = () => resolve();
-          script.onerror = () => reject(new Error('Failed to load Google Sign-In'));
-          document.head.appendChild(script);
-        });
-      }
-
-      async function connectGoogleDrive() {
-        if (window.location.protocol === 'file:') {
-          showToast('Google OAuth requires HTTPS (GitHub Pages)');
-          return;
-        }
-        const clientId = (document.getElementById('gdrive-client-id').value || state.syncMeta.clientId || '').trim();
-        if (!clientId) { showToast('Paste your Google Client ID first'); return; }
-        if (!navigator.onLine) { showToast('You are offline'); return; }
-
-        state.syncMeta.clientId = clientId;
-        await DB.saveSyncMeta('clientId', clientId);
-
-        try {
-          showToast('Loading Google Sign-In...');
-          await loadGISLibrary();
-          state.tokenClient = window.google.accounts.oauth2.initTokenClient({
-            client_id: clientId,
-            scope: 'https://www.googleapis.com/auth/drive.file',
-            callback: async (res) => {
-              if (res.error) { showToast(`Auth Error: ${res.error}`); return; }
-              state.accessToken = res.access_token;
-              state.tokenExpiry = Date.now() + ((Number(res.expires_in) || 3500) * 1000);
-              state.syncMeta.connected = true;
-              await DB.saveSyncMeta('connected', true);
-              updateSyncBadgeUI();
-              showToast('Connected to Google Drive!');
-              if (state.syncMeta.pendingOfflineCount > 0) pushToGoogleDrive({ silent: false });
-            }
-          });
-          state.tokenClient.requestAccessToken({ prompt: 'consent' });
-        } catch (err) {
-          showToast(err.message || 'Could not connect Google Drive');
-        }
-      }
-
-      async function disconnectGoogleDrive() {
-        state.accessToken = null;
-        state.tokenExpiry = 0;
-        state.syncMeta.connected = false;
-        await DB.saveSyncMeta('connected', false);
-        updateSyncBadgeUI();
-        showToast('Disconnected from Google Drive');
-      }
-
-      async function driveFetch(url, options = {}) {
-        if (!state.accessToken || Date.now() >= state.tokenExpiry) {
-          throw new Error('Drive session expired — tap Connect Google Drive');
-        }
-        const headers = Object.assign({ Authorization: `Bearer ${state.accessToken}` }, options.headers || {});
-        const res = await fetch(url, Object.assign({}, options, { headers }));
-        if (res.status === 401) {
-          state.accessToken = null;
-          state.tokenExpiry = 0;
           updateSyncBadgeUI();
-          throw new Error('Token expired — reconnect Google Drive');
-        }
-        if (!res.ok) throw new Error(`Drive API error (${res.status})`);
-        return res;
-      }
-
-      async function ensureDriveFolder() {
-        const q = encodeURIComponent("name='SiteLogPro_Backups' and mimeType='application/vnd.google-apps.folder' and trashed=false");
-        const listRes = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`);
-        const listData = await listRes.json();
-        if (listData.files && listData.files.length > 0) {
-          state.syncMeta.folderId = listData.files[0].id;
-          await DB.saveSyncMeta('folderId', state.syncMeta.folderId);
-          return state.syncMeta.folderId;
-        }
-        const createRes = await driveFetch('https://www.googleapis.com/drive/v3/files', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: 'SiteLogPro_Backups', mimeType: 'application/vnd.google-apps.folder' })
-        });
-        const created = await createRes.json();
-        state.syncMeta.folderId = created.id;
-        await DB.saveSyncMeta('folderId', created.id);
-        return created.id;
-      }
-
-      async function findDriveFile(folderId, filename) {
-        const safe = filename.replace(/'/g, "\\'");
-        const q = encodeURIComponent(`name='${safe}' and '${folderId}' in parents and trashed=false`);
-        const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`);
-        const data = await res.json();
-        return (data.files && data.files.length > 0) ? data.files[0] : null;
-      }
-
-      async function upsertDriveMultipart(folderId, existingId, metadata, mediaMime, contentStr) {
-        const boundary = 'enass_sitelog_' + Date.now();
-        const body =
-          `--${boundary}\r\n` +
-          `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
-          `${JSON.stringify(metadata)}\r\n` +
-          `--${boundary}\r\n` +
-          `Content-Type: ${mediaMime}\r\n\r\n` +
-          `${contentStr}\r\n` +
-          `--${boundary}--`;
-
-        const url = existingId
-          ? `https://www.googleapis.com/upload/drive/v3/files/${existingId}?uploadType=multipart`
-          : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`;
-
-        const res = await driveFetch(url, {
-          method: existingId ? 'PATCH' : 'POST',
-          headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
-          body
-        });
-        return res.json();
-      }
-
-      async function pushToGoogleDrive({ silent = false } = {}) {
-        if (!navigator.onLine) {
-          if (!silent) showToast('Offline — queued for auto-sync');
-          updateSyncBadgeUI();
-          return;
-        }
-        if (!state.accessToken || Date.now() >= state.tokenExpiry) {
-          if (!silent) showToast('Tap Connect Google Drive first');
-          updateSyncBadgeUI();
-          return;
-        }
-
-        state.isSyncing = true;
-        updateSyncBadgeUI();
-
-        try {
-          const folderId = await ensureDriveFolder();
-
-          // 1. Update the EXACT SAME native Google Sheet ("SiteLogPro_Master_Sheet")
-          let sheetId = state.syncMeta.sheetFileId;
-          if (!sheetId) {
-            const existingSheet = await findDriveFile(folderId, 'SiteLogPro_Master_Sheet');
-            if (existingSheet) sheetId = existingSheet.id;
+          if (navigator.onLine) {
+            clearTimeout(syncDebounce);
+            syncDebounce = setTimeout(() => pushAllToFirestore({ silent: true }), 1200);
           }
-          const excelXml = generateMasterExcelXML();
-          const sheetMeta = sheetId
-            ? { name: 'SiteLogPro_Master_Sheet', mimeType: 'application/vnd.google-apps.spreadsheet' }
-            : { name: 'SiteLogPro_Master_Sheet', mimeType: 'application/vnd.google-apps.spreadsheet', parents: [folderId] };
-          const sheetRes = await upsertDriveMultipart(folderId, sheetId, sheetMeta, 'application/vnd.ms-excel', excelXml);
-          state.syncMeta.sheetFileId = sheetRes.id;
-          await DB.saveSyncMeta('sheetFileId', sheetRes.id);
-
-          // 2. Also keep sitelog-pro-latest.json synced for fast multi-device Pull & Merge
-          const existingJson = await findDriveFile(folderId, 'sitelog-pro-latest.json');
-          const jsonMeta = existingJson
-            ? { name: 'sitelog-pro-latest.json', mimeType: 'application/json' }
-            : { name: 'sitelog-pro-latest.json', mimeType: 'application/json', parents: [folderId] };
-          const jsonRes = await upsertDriveMultipart(folderId, existingJson ? existingJson.id : null, jsonMeta, 'application/json', JSON.stringify(buildExportPayload(), null, 2));
-
-          const now = new Date().toISOString();
-          state.syncMeta.lastSyncedAt = now;
-          state.syncMeta.pendingOfflineCount = 0;
-          state.syncMeta.latestFileId = jsonRes.id;
-          await DB.saveSyncMeta('lastSyncedAt', now);
-          await DB.saveSyncMeta('pendingOfflineCount', 0);
-          await DB.saveSyncMeta('latestFileId', jsonRes.id);
-
-          if (!silent) showToast('Google Sheet updated!');
-        } catch (err) {
-          console.error('Drive push error:', err);
-          if (!silent) showToast(err.message || 'Drive sync failed');
-        } finally {
-          state.isSyncing = false;
+        } else {
           updateSyncBadgeUI();
         }
-      }
-
-      async function pullAndSmartMergeFromDrive() {
-        if (!navigator.onLine || !state.accessToken) {
-          showToast('Connect Google Drive while online first');
-          return;
-        }
-        state.isSyncing = true;
-        updateSyncBadgeUI();
-        try {
-          const folderId = await ensureDriveFolder();
-          const file = await findDriveFile(folderId, 'sitelog-pro-latest.json');
-          if (!file) { showToast('No cloud backup found yet'); return; }
-          const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`);
-          const remote = await res.json();
-          if (!remote || !remote.data) throw new Error('Invalid cloud backup');
-
-          const stores = ['locations', 'progress', 'expenses', 'incomes', 'materials'];
-          let merged = 0;
-          for (const store of stores) {
-            const localList = await DB.getAll(store);
-            const remoteList = Array.isArray(remote.data[store]) ? remote.data[store] : [];
-            const map = new Map(localList.map((x) => [x.id, x]));
-            remoteList.forEach((rItem) => {
-              if (!rItem || !rItem.id) return;
-              const lItem = map.get(rItem.id);
-              if (!lItem || (rItem.updatedAt || '') > (lItem.updatedAt || '')) {
-                map.set(rItem.id, rItem);
-                merged++;
-              }
-            });
-            for (const item of map.values()) await DB.put(store, item);
-          }
-
-          await loadAllData();
-          await saveLocalDailySnapshot();
-          await pushToGoogleDrive({ silent: true });
-          renderAll();
-          showToast(`Smart Merge complete (${merged} updated)`);
-        } catch (err) {
-          showToast(err.message || 'Merge failed');
-        } finally {
-          state.isSyncing = false;
-          updateSyncBadgeUI();
-        }
-      }
-
-      async function restorePayloadToLocal(parsed, label = 'Backup') {
-        const stores = ['locations', 'progress', 'expenses', 'incomes', 'materials'];
-        for (const store of stores) {
-          await DB.clear(store);
-          const list = Array.isArray(parsed.data[store]) ? parsed.data[store] : [];
-          for (const item of list) {
-            if (item && item.id) await DB.put(store, item);
-          }
-        }
-        if (parsed.data.settings && typeof parsed.data.settings === 'object') {
-          for (const [k, v] of Object.entries(parsed.data.settings)) {
-            await DB.saveSetting(k, v);
-          }
-        }
-        await loadAllData();
-        await saveLocalDailySnapshot();
-        renderAll();
-        showToast(`${label} restored successfully!`);
       }
 
       /* ======================================================================
          8. LOAD ALL DATA FROM INDEXEDDB
          ====================================================================== */
       async function loadAllData() {
-        const [locations, progress, expenses, incomes, materials, settingsRows, syncRows, snapshots] = await Promise.all([
+        const [locations, progress, expenses, incomes, materials, settingsRows, syncRows, snapshots, tombstones] = await Promise.all([
           DB.getAll('locations'),
           DB.getAll('progress'),
           DB.getAll('expenses'),
@@ -2681,7 +2622,8 @@
           DB.getAll('materials'),
           DB.getAll('settings'),
           DB.getAll('syncMeta'),
-          DB.getAll('localSnapshots')
+          DB.getAll('localSnapshots'),
+          DB.getAll('tombstones')
         ]);
 
         state.locations = locations.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
@@ -2690,6 +2632,7 @@
         state.incomes = incomes.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
         state.materials = materials.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
         state.localSnapshots = snapshots.sort((a, b) => b.date.localeCompare(a.date));
+        state.tombstones = tombstones;
 
         const sMap = {};
         settingsRows.forEach((r) => { sMap[r.key] = r.value; });
@@ -2706,6 +2649,9 @@
 
         const mMap = JSON.parse(JSON.stringify(DEFAULT_SYNC_META));
         syncRows.forEach((r) => { mMap[r.key] = r.value; });
+        if (!mMap.firebaseConfig || typeof mMap.firebaseConfig !== 'object') {
+          mMap.firebaseConfig = { apiKey: '', authDomain: '', projectId: '', appId: '' };
+        }
         state.syncMeta = mMap;
       }
 
@@ -2722,7 +2668,7 @@
         renderSyncTab();
       }
 
-      /* --- TAB 1: PROGRESS --- */
+      /* --- TAB 1: PROGRESS (GROUPED BY entryGroupId) --- */
       function renderProgress() {
         document.getElementById('prog-date-input').value = state.filters.progDate;
         document.getElementById('prog-all-dates').classList.toggle('active', state.filters.progAllDates);
@@ -2740,34 +2686,66 @@
 
         const container = document.getElementById('prog-list');
         if (!filtered.length) {
-          container.innerHTML = `<div class="empty-state"><p>No work logged${state.filters.progAllDates ? '' : ' for ' + escapeHtml(state.filters.progDate)}</p><span>Tap + to log worker production (supports multiple work types &amp; 10h default).</span></div>`;
+          container.innerHTML = `<div class="empty-state"><p>No work logged${state.filters.progAllDates ? '' : ' for ' + escapeHtml(state.filters.progDate)}</p><span>Tap + to log worker production (multi-work-type with per-row hours).</span></div>`;
           return;
         }
 
-        container.innerHTML = filtered.map((p) => `
-          <div class="item-card">
-            <div class="item-header">
-              <div>
-                <div class="item-title">${escapeHtml(p.worker || 'Worker')}</div>
-                <div class="item-sub">${escapeHtml(p.locationLabel || 'General Site')}</div>
+        // Group progress records by entryGroupId (fallback to id for legacy v1-v4 records)
+        const groups = [];
+        const groupMap = new Map();
+        filtered.forEach((p) => {
+          const gid = p.entryGroupId || p.id;
+          if (!groupMap.has(gid)) {
+            const g = { groupId: gid, date: p.date, worker: p.worker, locationLabel: p.locationLabel, remarks: p.remarks, items: [] };
+            groupMap.set(gid, g);
+            groups.push(g);
+          }
+          groupMap.get(gid).items.push(p);
+        });
+
+        container.innerHTML = groups.map((g) => {
+          const gIncome = g.items.reduce((s, x) => s + (Number(x.earnedIncome) || 0), 0);
+          const gHours = g.items.reduce((s, x) => s + (Number(x.hoursWorked) || 0), 0);
+          const isMulti = g.items.length > 1;
+
+          return `
+            <div class="item-card">
+              <div class="item-header">
+                <div>
+                  <div class="item-title">${escapeHtml(g.worker || 'Worker')}</div>
+                  <div class="item-sub">${escapeHtml(g.locationLabel || 'General Site')}</div>
+                </div>
+                <span class="badge badge-green">${formatMoney(gIncome)}</span>
               </div>
-              <span class="badge badge-amber">${formatNum(p.quantity)} ${escapeHtml(p.unit || '')}</span>
-            </div>
-            <div class="item-meta">
-              <span class="badge badge-blue">${escapeHtml(p.workTypeName || p.task || 'Work')}</span>
-              <span class="badge badge-green">Earned: ${formatMoney(p.earnedIncome || 0)}</span>
-              <span class="badge badge-slate">${formatNum(p.hoursWorked || 0)}h</span>
-            </div>
-            ${p.remarks ? `<div class="item-sub" style="margin-top:6px;font-style:italic;">Note: ${escapeHtml(p.remarks)}</div>` : ''}
-            <div class="item-footer">
-              <span class="item-date">${escapeHtml(p.date)}</span>
-              <div class="card-actions">
-                <button type="button" class="btn-mini btn-edit" data-action="edit-progress" data-id="${escapeHtml(p.id)}">Edit</button>
-                <button type="button" class="btn-mini btn-delete" data-action="del-progress" data-id="${escapeHtml(p.id)}">Delete</button>
+
+              ${isMulti ? `
+                <div class="group-sub-list">
+                  ${g.items.map((it) => `
+                    <div class="group-sub-item">
+                      <span><strong>${escapeHtml(it.workTypeName || it.task || 'Work')}</strong> (${formatNum(it.quantity)} ${escapeHtml(it.unit || '')})</span>
+                      <span>${formatNum(it.hoursWorked || 0)}h • <strong class="text-green">${formatMoney(it.earnedIncome || 0)}</strong></span>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `
+                <div class="item-meta">
+                  <span class="badge badge-blue">${escapeHtml(g.items[0].workTypeName || g.items[0].task || 'Work')}</span>
+                  <span class="badge badge-amber">${formatNum(g.items[0].quantity)} ${escapeHtml(g.items[0].unit || '')}</span>
+                  <span class="badge badge-slate">${formatNum(gHours)}h</span>
+                </div>
+              `}
+
+              ${g.remarks ? `<div class="item-sub" style="margin-top:6px;font-style:italic;">Note: ${escapeHtml(g.remarks)}</div>` : ''}
+              <div class="item-footer">
+                <span class="item-date">${escapeHtml(g.date)}${isMulti ? ` • ${g.items.length} tasks • ${formatNum(gHours)}h total` : ''}</span>
+                <div class="card-actions">
+                  <button type="button" class="btn-mini btn-edit" data-action="edit-progress-group" data-id="${escapeHtml(g.groupId)}">Edit</button>
+                  <button type="button" class="btn-mini btn-delete" data-action="del-progress-group" data-id="${escapeHtml(g.groupId)}">Delete</button>
+                </div>
               </div>
             </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
 
       /* --- TAB 2: FINANCE --- */
@@ -2801,7 +2779,7 @@
             state.progress.forEach((p) => {
               if (state.filters.finDate && p.date !== state.filters.finDate) return;
               feed.push({
-                kind: 'prog_income', id: p.id, date: p.date || '', createdAt: p.createdAt || '',
+                kind: 'prog_income', id: p.entryGroupId || p.id, date: p.date || '', createdAt: p.createdAt || '',
                 title: `${p.workTypeName || p.task || 'Work'} (${formatNum(p.quantity)} ${p.unit || ''})`,
                 subtitle: `${p.worker || 'Worker'} • ${p.locationLabel || 'General Site'}`,
                 amount: Number(p.earnedIncome) || 0, badge: 'Work Income'
@@ -2843,7 +2821,7 @@
         container.innerHTML = feed.map((item) => {
           const isInc = item.kind !== 'expense';
           const actions = item.kind === 'prog_income'
-            ? `<button type="button" class="btn-mini btn-edit" data-action="edit-progress" data-id="${escapeHtml(item.id)}">Edit Work</button>`
+            ? `<button type="button" class="btn-mini btn-edit" data-action="edit-progress-group" data-id="${escapeHtml(item.id)}">Edit Work</button>`
             : item.kind === 'manual_income'
               ? `<button type="button" class="btn-mini btn-edit" data-action="edit-income" data-id="${escapeHtml(item.id)}">Edit</button><button type="button" class="btn-mini btn-delete" data-action="del-income" data-id="${escapeHtml(item.id)}">Delete</button>`
               : `<button type="button" class="btn-mini btn-edit" data-action="edit-expense" data-id="${escapeHtml(item.id)}">Edit</button><button type="button" class="btn-mini btn-delete" data-action="del-expense" data-id="${escapeHtml(item.id)}">Delete</button>`;
@@ -2867,14 +2845,13 @@
         }).join('');
       }
 
-      /* --- TAB 3: ORDERS (WITH REORDER HISTORY & RECEIVED TIMESTAMPS + LONGEVITY) --- */
+      /* --- TAB 3: ORDERS --- */
       function renderOrders() {
         const unitSel = document.getElementById('qo-unit');
         const curU = unitSel.value;
         unitSel.innerHTML = state.settings.units.map((u) => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
         if (curU && state.settings.units.includes(curU)) unitSel.value = curU;
 
-        // Populate datalist of unique previous item names
         const uniqueNames = Array.from(new Set(state.materials.map((m) => m.itemName).filter(Boolean)));
         document.getElementById('order-item-history').innerHTML = uniqueNames.map((n) => `<option value="${escapeHtml(n)}"></option>`).join('');
 
@@ -2888,7 +2865,7 @@
 
         const pendEl = document.getElementById('orders-pending-list');
         if (!pending.length) {
-          pendEl.innerHTML = `<div class="empty-state"><p>No pending orders</p><span>Add items above — if you ordered an item before, its reorder history will appear automatically.</span></div>`;
+          pendEl.innerHTML = `<div class="empty-state"><p>No pending orders</p><span>Add items above — previously ordered items show reorder history automatically.</span></div>`;
         } else {
           pendEl.innerHTML = pending.map((m) => {
             const prev = getPreviousOrderInfo(m.itemName, m.id);
@@ -3002,7 +2979,7 @@
                   <div class="unit-breakdown-header">
                     <span class="unit-breakdown-title">
                       ${u.status === 'Completed' ? 'Completion Breakdown' : 'Live Unit Stats'}
-                      ${stats.isManual ? '<span class="badge badge-purple" style="margin-left:4px;">Manual</span>' : '<span class="badge badge-blue" style="margin-left:4px;">Auto</span>'}
+                      <span class="badge ${stats.isManual ? 'badge-purple' : 'badge-blue'}">${escapeHtml(stats.labourSource)}</span>
                     </span>
                     <button type="button" class="btn-mini btn-edit" data-action="manual-unit-stats" data-id="${escapeHtml(u.id)}">Adjust Stats</button>
                   </div>
@@ -3011,7 +2988,11 @@
                     <div class="unit-stat-cell"><div class="unit-stat-label">Total Hours</div><div class="unit-stat-val">${formatNum(stats.totalHours)} hrs</div></div>
                     <div class="unit-stat-cell"><div class="unit-stat-label">Work Area</div><div class="unit-stat-val text-amber">${escapeHtml(stats.totalAreaStr)}</div></div>
                     <div class="unit-stat-cell"><div class="unit-stat-label">Earned Income</div><div class="unit-stat-val text-green">${formatMoney(stats.earnedIncome)}</div></div>
-                    <div class="unit-stat-cell"><div class="unit-stat-label">Labour Cost</div><div class="unit-stat-val text-red">${formatMoney(stats.labourCost)}</div></div>
+                    <div class="unit-stat-cell">
+                      <div class="unit-stat-label">Labour Cost</div>
+                      <div class="unit-stat-val text-red">${formatMoney(stats.labourCost)}</div>
+                      <div class="unit-stat-note">${escapeHtml(stats.labourSource)}</div>
+                    </div>
                     <div class="unit-stat-cell"><div class="unit-stat-label">Net Profit</div><div class="unit-stat-val ${stats.netProfit >= 0 ? 'text-green' : 'text-red'}">${stats.netProfit >= 0 ? '+' : ''}${formatMoney(stats.netProfit)}</div></div>
                   </div>
                   <div class="unit-workers-line">
@@ -3033,7 +3014,7 @@
         }).join('');
       }
 
-      /* --- TAB 5: EXPANDED REPORTS --- */
+      /* --- TAB 5: REPORTS --- */
       function renderReports() {
         const tf = state.filters.repTimeframe;
         const tfLabels = { day: `Daily (${state.filters.repDate})`, week: 'Weekly (7d)', month: 'This Month', lifetime: 'All-Time' };
@@ -3043,7 +3024,6 @@
           b.classList.toggle('active', b.dataset.tf === tf);
         });
 
-        // 1. Active Period Financial & Production Overview
         const activeM = computePeriodMetrics(tf, state.filters.repDate);
         document.getElementById('rep-ov-area').textContent = activeM.workAreaStr;
         document.getElementById('rep-ov-income').textContent = formatMoney(activeM.totalIncome);
@@ -3052,7 +3032,6 @@
         netEl.textContent = `${activeM.netProfit >= 0 ? '+' : ''}${formatMoney(activeM.netProfit)}`;
         netEl.className = `summary-value ${activeM.netProfit >= 0 ? 'text-green' : 'text-red'}`;
 
-        // Expense Category Breakdown Bars
         const catsEl = document.getElementById('rep-expense-cats');
         const catEntries = Object.entries(activeM.catTotals).sort((a, b) => b[1] - a[1]);
         if (!catEntries.length) {
@@ -3072,7 +3051,6 @@
           `).join('');
         }
 
-        // 4-Period Comparison Table
         const compareRows = [
           ['Daily', computePeriodMetrics('day', todayStr())],
           ['Weekly (7d)', computePeriodMetrics('week', todayStr())],
@@ -3089,7 +3067,6 @@
           </tr>
         `).join('');
 
-        // 2. Worker Productivity SVG Chart
         const dateInp = document.getElementById('rep-date-input');
         dateInp.value = state.filters.repDate;
         dateInp.style.display = tf === 'day' ? 'block' : 'none';
@@ -3196,30 +3173,29 @@
         }).join('');
       }
 
-      /* --- TAB 6: SYNC, EXCEL BACKUP & SETTINGS --- */
+      /* --- TAB 6: SYNC & SETTINGS --- */
       function renderSyncTab() {
-        document.getElementById('file-protocol-warn').style.display = window.location.protocol === 'file:' ? 'block' : 'none';
-        document.getElementById('gdrive-client-id').value = state.syncMeta.clientId || '';
-        document.getElementById('toggle-auto-backup').checked = Boolean(state.syncMeta.autoBackup);
-        document.getElementById('current-origin-text').textContent = window.location.origin || 'file://';
+        const cfg = state.syncMeta.firebaseConfig || {};
+        document.getElementById('fbc-apiKey').value = cfg.apiKey || '';
+        document.getElementById('fbc-authDomain').value = cfg.authDomain || '';
+        document.getElementById('fbc-projectId').value = cfg.projectId || '';
+        document.getElementById('fbc-appId').value = cfg.appId || '';
         document.getElementById('set-currency').value = state.settings.currency || 'BHD';
+
+        document.querySelectorAll('#fb-auth-mode-tabs button').forEach((b) => {
+          b.classList.toggle('active', b.dataset.amode === state.authMode);
+        });
+        document.getElementById('fb-auth-submit-btn').textContent = state.authMode === 'login' ? 'Log In & Sync' : 'Create Free Account';
+
+        const cToggle = document.getElementById('fb-config-toggle');
+        const cBody = document.getElementById('fb-config-body');
+        cToggle.classList.toggle('open', state.fbConfigOpen);
+        cBody.classList.toggle('open', state.fbConfigOpen);
 
         const gToggle = document.getElementById('guide-toggle');
         const gBody = document.getElementById('guide-body');
         gToggle.classList.toggle('open', state.guideOpen);
         gBody.classList.toggle('open', state.guideOpen);
-
-        const lfBtn = document.getElementById('btn-link-local-excel');
-        const lfStatus = document.getElementById('linked-file-status');
-        if (typeof window.showSaveFilePicker !== 'function') {
-          lfBtn.style.display = 'none';
-          lfStatus.textContent = 'Tip: On mobile browsers, tap "Download Master Excel (.xls)" at the end of the day to save your single backup file.';
-        } else {
-          lfBtn.style.display = 'inline-flex';
-          lfStatus.textContent = state.linkedExcelHandle
-            ? `Auto-updating same local Excel file: ${state.linkedExcelHandle.name}`
-            : 'Desktop/Supported Browser: Link one .xls file to auto-overwrite on every change.';
-        }
 
         const snapEl = document.getElementById('local-snapshots-list');
         if (!state.localSnapshots.length) {
@@ -3241,24 +3217,24 @@
           { key: 'areaTypes', label: 'Area Types (Room, Master Bath...)', placeholder: 'Add area type...' },
           { key: 'units', label: 'Measurement Units', placeholder: 'Add unit...' }
         ];
-        document.getElementById('master-lists-container').innerHTML = listConfigs.map((cfg) => `
+        document.getElementById('master-lists-container').innerHTML = listConfigs.map((itemCfg) => `
           <div class="form-group" style="padding-top:10px;border-top:1px solid var(--border-light);">
-            <label class="form-label">${escapeHtml(cfg.label)}</label>
+            <label class="form-label">${escapeHtml(itemCfg.label)}</label>
             <div class="chip-list">
-              ${(state.settings[cfg.key] || []).map((item, idx) => `
-                <span class="chip">${escapeHtml(item)}<button type="button" data-action="chip-del" data-key="${cfg.key}" data-idx="${idx}">&times;</button></span>
+              ${(state.settings[itemCfg.key] || []).map((item, idx) => `
+                <span class="chip">${escapeHtml(item)}<button type="button" data-action="chip-del" data-key="${itemCfg.key}" data-idx="${idx}">&times;</button></span>
               `).join('')}
             </div>
             <div class="inline-add">
-              <input type="text" id="chip-inp-${cfg.key}" placeholder="${escapeHtml(cfg.placeholder)}">
-              <button type="button" data-action="chip-add" data-key="${cfg.key}">+ Add</button>
+              <input type="text" id="chip-inp-${itemCfg.key}" placeholder="${escapeHtml(itemCfg.placeholder)}">
+              <button type="button" data-action="chip-add" data-key="${itemCfg.key}">+ Add</button>
             </div>
           </div>
         `).join('');
       }
 
       /* ======================================================================
-         10. MODALS & FORMS (MULTI-WORK-TYPE + 10HR DEFAULT)
+         10. MODALS & FORMS (AUDIT FIX #1 & #2: entryGroupId + PER-ROW HOURS)
          ====================================================================== */
       const formModal = document.getElementById('form-modal');
       const modalTitle = document.getElementById('modal-title');
@@ -3284,88 +3260,75 @@
         return `<option value="">-- Select Saved Unit --</option>${opts.join('')}<option value="__CUSTOM__" ${isCustom ? 'selected' : ''}>+ Custom Location Text</option>`;
       }
 
-      /* --- A. PROGRESS FORM (MULTI-WORK-TYPE + 10HR DEFAULT) --- */
-      function openProgressForm(editItem = null) {
-        const isEdit = Boolean(editItem);
+      /* --- A. PROGRESS FORM (GROUPED EDITING + PER-ROW HOURS) --- */
+      function openProgressForm(editGroupItems = null) {
+        const isEdit = Array.isArray(editGroupItems) && editGroupItems.length > 0;
         const firstW = state.settings.workers[0] || { name: '', dailyWage: 0 };
-        const firstR = state.settings.workRates[0] || { id: '', name: '', rate: 0, unit: 'sq.m' };
-
-        const p = editItem || {
+        const base = isEdit ? editGroupItems[0] : {
           date: state.filters.progDate || todayStr(),
           worker: firstW.name,
           locationId: '',
           locationLabel: '',
-          workTypeId: firstR.id,
-          workTypeName: firstR.name,
-          quantity: '',
-          unit: firstR.unit || 'sq.m',
-          unitRate: firstR.rate || 0,
-          earnedIncome: 0,
-          hoursWorked: 10, // 10hr DEFAULT
           remarks: ''
         };
+        const groupId = isEdit ? (base.entryGroupId || base.id) : uid('grp');
 
         const workerOpts = state.settings.workers.map((w) =>
-          `<option value="${escapeHtml(w.name)}" ${w.name === p.worker ? 'selected' : ''}>${escapeHtml(w.name)}${w.dailyWage > 0 ? ` (${formatMoney(w.dailyWage)}/day)` : ''}</option>`
+          `<option value="${escapeHtml(w.name)}" ${w.name === base.worker ? 'selected' : ''}>${escapeHtml(w.name)}${w.dailyWage > 0 ? ` (${formatMoney(w.dailyWage)}/day)` : ''}</option>`
         ).join('');
 
-        const isCustomLoc = !p.locationId && p.locationLabel && !state.locations.some((l) => getLocationLabel(l) === p.locationLabel);
+        const isCustomLoc = !base.locationId && base.locationLabel && !state.locations.some((l) => getLocationLabel(l) === base.locationLabel);
 
-        openModal(isEdit ? 'Edit Work Progress' : 'Log Daily Work Progress', `
+        openModal(isEdit ? 'Edit Work Progress Submission' : 'Log Daily Work Progress', `
           <form id="progress-form">
             <div class="form-row">
               <div class="form-group">
                 <label class="form-label">Date</label>
-                <input type="date" name="date" class="form-control" value="${escapeHtml(p.date)}" required>
+                <input type="date" name="date" class="form-control" value="${escapeHtml(base.date)}" required>
               </div>
               <div class="form-group">
-                <label class="form-label">Total Hours (Default 10h)</label>
-                <input type="number" step="any" min="0" name="hoursWorked" id="pf-hours" class="form-control" value="${escapeHtml(p.hoursWorked ?? 10)}" required>
+                <label class="form-label">Worker</label>
+                <select name="worker" id="pf-worker" class="form-control" required>${workerOpts}</select>
               </div>
             </div>
 
-            <div class="form-group">
-              <label class="form-label">Worker</label>
-              <select name="worker" id="pf-worker" class="form-control" required>${workerOpts}</select>
-              <div class="inline-add">
-                <input type="text" id="pf-new-worker" placeholder="Quick add worker name...">
-                <button type="button" id="pf-add-worker-btn">+ Add</button>
-              </div>
+            <div class="inline-add" style="margin-top:-4px;margin-bottom:10px;">
+              <input type="text" id="pf-new-worker" placeholder="Quick add worker name...">
+              <button type="button" id="pf-add-worker-btn">+ Add Worker</button>
             </div>
 
             <div class="form-group">
               <label class="form-label">Unit / Area</label>
               <select name="locationId" id="pf-loc-select" class="form-control">
-                ${buildUnitSelectOptions(p.locationId, p.locationLabel)}
+                ${buildUnitSelectOptions(base.locationId, base.locationLabel)}
               </select>
-              <input type="text" name="customLocation" id="pf-loc-custom" class="form-control" style="margin-top:6px;${isCustomLoc ? '' : 'display:none;'}" placeholder="e.g., L4 - Flat A - Master Bathroom" value="${escapeHtml(isCustomLoc ? p.locationLabel : '')}">
+              <input type="text" name="customLocation" id="pf-loc-custom" class="form-control" style="margin-top:6px;${isCustomLoc ? '' : 'display:none;'}" placeholder="e.g., L4 - Flat A - Master Bathroom" value="${escapeHtml(isCustomLoc ? base.locationLabel : '')}">
             </div>
 
-            <div class="section-title" style="margin-top:4px;">Work Types &amp; Quantities</div>
+            <div class="section-title" style="margin-top:4px;">Work Types, Quantities &amp; Hours (Per Row)</div>
             <div id="wt-rows-container"></div>
 
-            ${!isEdit ? `
-              <button type="button" class="btn btn-outline" id="btn-add-wt-row" style="min-height:38px;margin-bottom:12px;border-style:dashed;color:var(--brand-blue-dark);border-color:var(--brand-blue);">
-                + Add Another Work Type
-              </button>
-            ` : ''}
+            <button type="button" class="btn btn-outline" id="btn-add-wt-row" style="min-height:38px;margin-bottom:12px;border-style:dashed;color:var(--brand-blue-dark);border-color:var(--brand-blue);">
+              + Add Another Work Type
+            </button>
 
             <div class="live-preview-box">
-              <span>Total Earned Income</span>
-              <span id="pf-total-earned">${formatMoney(p.earnedIncome || 0)}</span>
+              <span>Total: <span id="pf-total-hours">10h</span></span>
+              <span id="pf-total-earned">0</span>
             </div>
 
             <div class="form-group">
               <label class="form-label">Remarks (Optional)</label>
-              <textarea name="remarks" class="form-control" placeholder="Site notes or delays...">${escapeHtml(p.remarks || '')}</textarea>
+              <textarea name="remarks" class="form-control" placeholder="Site notes or delays...">${escapeHtml(base.remarks || '')}</textarea>
             </div>
 
-            <button type="submit" class="btn btn-primary">${isEdit ? 'Update Progress' : 'Save Progress'}</button>
+            <button type="submit" class="btn btn-primary">${isEdit ? 'Update Submission' : 'Save Progress'}</button>
           </form>
         `);
 
         const rowsContainer = document.getElementById('wt-rows-container');
         const totalEarnedEl = document.getElementById('pf-total-earned');
+        const totalHoursEl = document.getElementById('pf-total-hours');
 
         const buildRateOptions = (selId, selName) => state.settings.workRates.map((r) =>
           `<option value="${escapeHtml(r.id)}" ${(r.id === selId || r.name === selName) ? 'selected' : ''}>${escapeHtml(r.name)} (${formatMoney(r.rate)}/${escapeHtml(r.unit)})</option>`
@@ -3373,35 +3336,46 @@
 
         const recalcAllRows = () => {
           let grand = 0;
-          rowsContainer.querySelectorAll('.wt-row-card').forEach((card) => {
+          let sumHrs = 0;
+          rowsContainer.querySelectorAll('.wt-row-card').forEach((card, i) => {
+            card.querySelector('.wt-row-num').textContent = `Work Item #${i + 1}`;
             const sel = card.querySelector('.wt-sel');
             const qty = Number(card.querySelector('.wt-qty').value) || 0;
+            const hrs = Number(card.querySelector('.wt-hrs').value) || 0;
             const r = getWorkRateObj(sel.value);
             const rate = r ? Number(r.rate) || 0 : 0;
             const unit = r ? r.unit : 'sq.m';
             const earned = Number((qty * rate).toFixed(currencyDecimals()));
             grand += earned;
+            sumHrs += hrs;
             card.querySelector('.wt-unit-lbl').textContent = `${unit} @ ${formatMoney(rate)}`;
             card.querySelector('.wt-earned-lbl').textContent = formatMoney(earned);
           });
+          totalHoursEl.textContent = `${formatNum(sumHrs)}h`;
           totalEarnedEl.textContent = formatMoney(grand);
         };
 
         const addWorkTypeRow = (initial = null) => {
-          const idx = rowsContainer.querySelectorAll('.wt-row-card').length + 1;
+          const existingCount = rowsContainer.querySelectorAll('.wt-row-card').length;
           const rObj = initial ? getWorkRateObj(initial.workTypeId || initial.workTypeName) : (state.settings.workRates[0] || null);
+          // Default 10h for first row, 0h (editable) for additional rows so user controls exact hours
+          const defaultHrs = initial ? (initial.hoursWorked ?? 10) : (existingCount === 0 ? 10 : 0);
+
           const div = document.createElement('div');
           div.className = 'wt-row-card';
+          div.dataset.existingId = initial ? (initial.id || '') : '';
+          div.dataset.createdAt = initial ? (initial.createdAt || '') : '';
           div.innerHTML = `
             <div class="wt-row-top">
-              <span class="wt-row-num">Work Item #${idx}</span>
-              ${idx > 1 ? `<button type="button" class="wt-row-remove" title="Remove">&times;</button>` : ''}
+              <span class="wt-row-num">Work Item #${existingCount + 1}</span>
+              ${existingCount > 0 ? `<button type="button" class="wt-row-remove" title="Remove">&times;</button>` : ''}
             </div>
-            <div class="wt-row-grid">
-              <select class="form-control wt-sel" style="min-height:40px;font-size:0.86rem;">
+            <div class="wt-row-grid-3">
+              <select class="form-control wt-sel" style="min-height:40px;font-size:0.84rem;">
                 ${buildRateOptions(rObj ? rObj.id : '', initial ? initial.workTypeName : '')}
               </select>
               <input type="number" step="any" min="0" class="form-control wt-qty" style="min-height:40px;" placeholder="Qty" value="${initial ? escapeHtml(initial.quantity) : ''}" required>
+              <input type="number" step="any" min="0" class="form-control wt-hrs" style="min-height:40px;" placeholder="Hrs" value="${escapeHtml(defaultHrs)}" required>
             </div>
             <div class="wt-row-earned">
               <span class="wt-unit-lbl"></span>
@@ -3411,15 +3385,19 @@
           rowsContainer.appendChild(div);
           div.querySelector('.wt-sel').addEventListener('change', recalcAllRows);
           div.querySelector('.wt-qty').addEventListener('input', recalcAllRows);
+          div.querySelector('.wt-hrs').addEventListener('input', recalcAllRows);
           const rm = div.querySelector('.wt-row-remove');
           if (rm) rm.onclick = () => { div.remove(); recalcAllRows(); };
           recalcAllRows();
         };
 
-        addWorkTypeRow(isEdit ? p : null);
+        if (isEdit) {
+          editGroupItems.forEach((it) => addWorkTypeRow(it));
+        } else {
+          addWorkTypeRow(null);
+        }
 
-        const addBtn = document.getElementById('btn-add-wt-row');
-        if (addBtn) addBtn.onclick = () => addWorkTypeRow();
+        document.getElementById('btn-add-wt-row').onclick = () => addWorkTypeRow(null);
 
         const locSel = document.getElementById('pf-loc-select');
         const locCustom = document.getElementById('pf-loc-custom');
@@ -3452,60 +3430,61 @@
             if (found) { finalLocId = found.id; finalLocLabel = getLocationLabel(found); }
           }
 
-          const totalHours = Number(fd.get('hoursWorked')) || 0;
           const workerName = fd.get('worker');
           const wObj = getWorkerObj(workerName);
           const dailyWage = wObj ? Number(wObj.dailyWage) || 0 : 0;
           const now = new Date().toISOString();
 
           const cards = Array.from(rowsContainer.querySelectorAll('.wt-row-card'));
-          const items = cards.map((card) => {
+          const keptIds = new Set();
+
+          for (const card of cards) {
             const r = getWorkRateObj(card.querySelector('.wt-sel').value);
             const qty = Number(card.querySelector('.wt-qty').value) || 0;
+            const rowHours = Number(card.querySelector('.wt-hrs').value) || 0;
             const rate = r ? Number(r.rate) || 0 : 0;
-            return {
-              workTypeId: r ? r.id : null,
-              workTypeName: r ? r.name : 'Work',
-              qty,
-              unit: r ? r.unit : 'sq.m',
-              rate,
-              earned: Number((qty * rate).toFixed(currencyDecimals()))
-            };
-          });
-
-          // Distribute total hours proportionally by quantity (or evenly if total qty is 0)
-          const sumQty = items.reduce((s, it) => s + it.qty, 0);
-          for (let i = 0; i < items.length; i++) {
-            const it = items[i];
-            const share = sumQty > 0 ? (it.qty / sumQty) : (1 / items.length);
-            const rowHours = Number((totalHours * share).toFixed(2));
+            const earned = Number((qty * rate).toFixed(currencyDecimals()));
             const rowLabour = dailyWage > 0 ? Number(((dailyWage / 10) * rowHours).toFixed(currencyDecimals())) : 0;
 
+            const recId = card.dataset.existingId || uid('prog');
+            keptIds.add(recId);
+
             await DB.put('progress', {
-              id: (isEdit && i === 0) ? editItem.id : uid('prog'),
+              id: recId,
+              entryGroupId: groupId,
               date: fd.get('date'),
               worker: workerName,
               locationId: finalLocId,
               locationLabel: finalLocLabel,
-              workTypeId: it.workTypeId,
-              workTypeName: it.workTypeName,
-              task: it.workTypeName,
-              quantity: it.qty,
-              unit: it.unit,
-              unitRate: it.rate,
-              earnedIncome: it.earned,
+              workTypeId: r ? r.id : null,
+              workTypeName: r ? r.name : 'Work',
+              task: r ? r.name : 'Work',
+              quantity: qty,
+              unit: r ? r.unit : 'sq.m',
+              unitRate: rate,
+              earnedIncome: earned,
               hoursWorked: rowHours,
               labourCost: rowLabour,
               remarks: (fd.get('remarks') || '').trim(),
-              createdAt: (isEdit && i === 0) ? editItem.createdAt : now,
+              createdAt: card.dataset.createdAt || now,
               updatedAt: now
             });
+          }
+
+          // If editing a group and user removed rows, delete those removed rows + record tombstones
+          if (isEdit) {
+            for (const oldItem of editGroupItems) {
+              if (!keptIds.has(oldItem.id)) {
+                await DB.delete('progress', oldItem.id);
+                await DB.recordTombstone('progress', oldItem.id);
+              }
+            }
           }
 
           closeModal();
           await onDataChanged();
           renderAll();
-          showToast(isEdit ? 'Progress updated' : `Saved ${items.length} work item(s)`);
+          showToast(isEdit ? 'Submission updated' : `Saved ${cards.length} work item(s)`);
         };
       }
 
@@ -3729,7 +3708,7 @@
             const ex = state.settings.workRates.find((r) => r.name.toLowerCase() === name.toLowerCase());
             if (ex) { ex.rate = rate; ex.unit = unit; } else state.settings.workRates.push({ id: uid('wr'), name, rate, unit });
             await DB.saveSetting('workRates', state.settings.workRates);
-            await onDataChanged();
+            await onDataChanged(true);
             modalBody.innerHTML = renderRatesBody(); bind(); showToast(`Saved "${name}"`);
           };
           document.getElementById('add-worker-wage-form').onsubmit = async (e) => {
@@ -3740,21 +3719,21 @@
             const ex = getWorkerObj(name);
             if (ex) ex.dailyWage = wage; else state.settings.workers.push({ name, dailyWage: wage });
             await DB.saveSetting('workers', state.settings.workers);
-            await onDataChanged();
+            await onDataChanged(true);
             modalBody.innerHTML = renderRatesBody(); bind(); showToast(`Saved "${name}"`);
           };
           modalBody.querySelectorAll('[data-wage-idx]').forEach((inp) => {
             inp.onchange = async () => {
               state.settings.workers[Number(inp.dataset.wageIdx)].dailyWage = Number(inp.value) || 0;
               await DB.saveSetting('workers', state.settings.workers);
-              await onDataChanged(); showToast('Wage updated');
+              await onDataChanged(true); showToast('Wage updated');
             };
           });
           modalBody.querySelectorAll('[data-rate-del]').forEach((btn) => {
             btn.onclick = async () => {
               state.settings.workRates.splice(Number(btn.dataset.rateDel), 1);
               await DB.saveSetting('workRates', state.settings.workRates);
-              await onDataChanged(); modalBody.innerHTML = renderRatesBody(); bind();
+              await onDataChanged(true); modalBody.innerHTML = renderRatesBody(); bind();
             };
           });
           modalBody.querySelectorAll('[data-worker-del]').forEach((btn) => {
@@ -3762,7 +3741,7 @@
               if (state.settings.workers.length <= 1) { showToast('Keep at least one worker'); return; }
               state.settings.workers.splice(Number(btn.dataset.workerDel), 1);
               await DB.saveSetting('workers', state.settings.workers);
-              await onDataChanged(); modalBody.innerHTML = renderRatesBody(); bind();
+              await onDataChanged(true); modalBody.innerHTML = renderRatesBody(); bind();
             };
           });
         };
@@ -3808,7 +3787,7 @@
         document.getElementById('fin-filter-category').addEventListener('change', (e) => { state.filters.finCategory = e.target.value; renderFinance(); });
         document.getElementById('fin-clear-filters').addEventListener('click', () => { state.filters.finDate = ''; state.filters.finCategory = 'ALL'; renderFinance(); });
 
-        // Orders: Live Reorder History Notice as user types
+        // Orders
         const qoName = document.getElementById('qo-name');
         const qoNotice = document.getElementById('qo-reorder-notice');
         qoName.addEventListener('input', () => {
@@ -3850,26 +3829,75 @@
         document.getElementById('rep-filter-worktype').addEventListener('change', (e) => { state.filters.repWorkType = e.target.value; renderReports(); });
         document.getElementById('rep-filter-unit').addEventListener('change', (e) => { state.filters.repUnit = e.target.value; renderReports(); });
 
-        // Sync & Single-File Excel Backup
+        // Firebase Auth & Config
+        document.querySelectorAll('#fb-auth-mode-tabs button').forEach((b) => {
+          b.addEventListener('click', () => { state.authMode = b.dataset.amode; renderSyncTab(); });
+        });
+
+        document.getElementById('fb-config-toggle').addEventListener('click', () => { state.fbConfigOpen = !state.fbConfigOpen; renderSyncTab(); });
+        document.getElementById('guide-toggle').addEventListener('click', () => { state.guideOpen = !state.guideOpen; renderSyncTab(); });
+
+        document.getElementById('fb-config-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const cfg = {
+            apiKey: document.getElementById('fbc-apiKey').value.trim(),
+            authDomain: document.getElementById('fbc-authDomain').value.trim(),
+            projectId: document.getElementById('fbc-projectId').value.trim(),
+            appId: document.getElementById('fbc-appId').value.trim()
+          };
+          state.syncMeta.firebaseConfig = cfg;
+          await DB.saveSyncMeta('firebaseConfig', cfg);
+          state.fb.loaded = false;
+          const ok = await initFirebaseIfConfigured();
+          showToast(ok ? 'Firebase Config saved & ready!' : 'Config saved (will connect when online)');
+        });
+
+        document.getElementById('fb-auth-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (!navigator.onLine) { showToast('Internet required to log in'); return; }
+          if (!hasValidFirebaseConfig()) {
+            state.fbConfigOpen = true;
+            renderSyncTab();
+            showToast('Enter your free Firebase Project Config first');
+            return;
+          }
+          const ready = await initFirebaseIfConfigured();
+          if (!ready || !state.fb.auth) { showToast('Could not initialize Firebase — check config'); return; }
+
+          const email = document.getElementById('fb-email').value.trim();
+          const pass = document.getElementById('fb-password').value;
+          const { signInWithEmailAndPassword, createUserWithEmailAndPassword } = state.fb.sdk.authMod;
+
+          try {
+            showToast(state.authMode === 'login' ? 'Signing in...' : 'Creating account...');
+            if (state.authMode === 'login') {
+              await signInWithEmailAndPassword(state.fb.auth, email, pass);
+              showToast('Logged in! Real-time sync active.');
+            } else {
+              await createUserWithEmailAndPassword(state.fb.auth, email, pass);
+              showToast('Account created! Real-time sync active.');
+            }
+            document.getElementById('fb-password').value = '';
+          } catch (err) {
+            showToast(err.message ? err.message.replace('Firebase: ', '') : 'Authentication failed');
+          }
+        });
+
+        document.getElementById('btn-fb-sync-now').addEventListener('click', () => pushAllToFirestore({ silent: false }));
+        document.getElementById('btn-fb-logout').addEventListener('click', async () => {
+          if (state.fb.auth && state.fb.sdk) {
+            await state.fb.sdk.authMod.signOut(state.fb.auth);
+            detachFirestoreListeners();
+            state.fb.user = null;
+            updateSyncBadgeUI();
+            showToast('Logged out (local data kept safely)');
+          }
+        });
+
+        // Excel & JSON Backups
         document.getElementById('btn-excel-download').addEventListener('click', () => {
           downloadFile('SiteLogPro_Master_Backup.xls', generateMasterExcelXML(), 'application/vnd.ms-excel');
           showToast('Master Excel (.xls) downloaded!');
-        });
-
-        document.getElementById('btn-link-local-excel').addEventListener('click', async () => {
-          if (typeof window.showSaveFilePicker !== 'function') { showToast('Not supported on this browser'); return; }
-          try {
-            const handle = await window.showSaveFilePicker({
-              suggestedName: 'SiteLogPro_Master_Backup.xls',
-              types: [{ description: 'Excel Workbook (.xls)', accept: { 'application/vnd.ms-excel': ['.xls'] } }]
-            });
-            state.linkedExcelHandle = handle;
-            await saveLocalDailySnapshot();
-            renderSyncTab();
-            showToast(`Linked local Excel: ${handle.name}`);
-          } catch (err) {
-            if (err.name !== 'AbortError') showToast('Could not link file');
-          }
         });
 
         document.getElementById('btn-json-download').addEventListener('click', () => {
@@ -3884,54 +3912,51 @@
           if (!file) return;
           try {
             const text = await file.text();
-            let parsed = null;
-            if (file.name.toLowerCase().endsWith('.json') || text.trim().startsWith('{')) {
-              parsed = JSON.parse(text);
-            } else {
-              parsed = parseMasterExcelBackup(text);
-            }
-            if (!parsed || !parsed.data) throw new Error('Invalid backup structure');
-            const ok = await showConfirm('Restore Backup?', `Replace all current device data with "${file.name}"?`, 'Restore');
+            const parsed = (file.name.toLowerCase().endsWith('.json') || text.trim().startsWith('{'))
+              ? JSON.parse(text)
+              : parseMasterExcelBackup(text);
+            validateBackupPayload(parsed);
+            const ok = await showConfirm('Restore Verified Backup?', `Replace all current device data with "${file.name}"?`, 'Restore');
             if (!ok) return;
             await restorePayloadToLocal(parsed, file.name);
           } catch (err) {
-            showToast(err.message || 'Could not restore file');
+            showToast(err.message || 'Invalid backup file');
           }
         });
 
-        document.getElementById('btn-save-client-id').addEventListener('click', async () => {
-          const cid = document.getElementById('gdrive-client-id').value.trim();
-          state.syncMeta.clientId = cid;
-          await DB.saveSyncMeta('clientId', cid);
-          updateSyncBadgeUI(); showToast('Client ID saved');
-        });
-        document.getElementById('btn-gdrive-connect').addEventListener('click', connectGoogleDrive);
-        document.getElementById('btn-gdrive-disconnect').addEventListener('click', disconnectGoogleDrive);
-        document.getElementById('toggle-auto-backup').addEventListener('change', async (e) => {
-          state.syncMeta.autoBackup = e.target.checked;
-          await DB.saveSyncMeta('autoBackup', state.syncMeta.autoBackup);
-          showToast(state.syncMeta.autoBackup ? 'Auto-Backup ON' : 'Auto-Backup OFF');
-        });
-        document.getElementById('btn-drive-push').addEventListener('click', () => pushToGoogleDrive({ silent: false }));
-        document.getElementById('btn-drive-merge').addEventListener('click', pullAndSmartMergeFromDrive);
-        document.getElementById('guide-toggle').addEventListener('click', () => { state.guideOpen = !state.guideOpen; renderSyncTab(); });
-        document.getElementById('btn-copy-origin').addEventListener('click', () => copyTextSafe(window.location.origin || ''));
-
+        // Settings & Audit Fix #5: Clean Clear-Data with Double Confirmation
         document.getElementById('set-currency').addEventListener('change', async (e) => {
           state.settings.currency = e.target.value;
           await DB.saveSetting('currency', state.settings.currency);
-          await onDataChanged(); renderAll(); showToast(`Currency: ${state.settings.currency}`);
+          await onDataChanged(true); renderAll(); showToast(`Currency: ${state.settings.currency}`);
         });
         document.getElementById('btn-settings-rates').addEventListener('click', openRatesModal);
+
         document.getElementById('btn-clear-all-data').addEventListener('click', async () => {
-          if (!await showConfirm('Clear All Local Data?', 'This permanently deletes all records on this device.', 'Clear Everything')) return;
-          await Promise.all([DB.clear('locations'), DB.clear('progress'), DB.clear('expenses'), DB.clear('incomes'), DB.clear('materials')]);
-          await onDataChanged(); renderAll(); showToast('All local data cleared');
+          const first = await showConfirm('Clear All Local Data?', 'This permanently deletes all records, settings, and snapshots on this device.', 'Continue');
+          if (!first) return;
+          const second = await showConfirm('Final Confirmation', 'Are you 100% sure? Download an Excel or JSON backup first if needed.', 'Delete Everything');
+          if (!second) return;
+
+          await Promise.all(ALL_STORES.map((s) => DB.clear(s)));
+          state.locations = [];
+          state.progress = [];
+          state.expenses = [];
+          state.incomes = [];
+          state.materials = [];
+          state.tombstones = [];
+          state.localSnapshots = [];
+          state.settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+          state.syncMeta = JSON.parse(JSON.stringify(DEFAULT_SYNC_META));
+          await loadAllData();
+          renderAll();
+          showToast('All local data cleanly wiped');
         });
 
         window.addEventListener('online', () => {
           updateSyncBadgeUI();
-          if (state.syncMeta.connected && state.accessToken && state.syncMeta.pendingOfflineCount > 0) pushToGoogleDrive({ silent: false });
+          if (state.fb.user) pushAllToFirestore({ silent: false });
+          else initFirebaseIfConfigured();
         });
         window.addEventListener('offline', () => { updateSyncBadgeUI(); showToast('Offline mode active'); });
 
@@ -3941,13 +3966,37 @@
           if (!btn) return;
           const action = btn.dataset.action, id = btn.dataset.id;
 
-          if (action === 'edit-progress') { const it = state.progress.find((x) => x.id === id); if (it) openProgressForm(it); }
-          else if (action === 'del-progress') { if (await showConfirm('Delete Progress?', 'Remove this work log?', 'Delete')) { await DB.delete('progress', id); await onDataChanged(); renderAll(); showToast('Deleted'); } }
-          else if (action === 'edit-expense') { const it = state.expenses.find((x) => x.id === id); if (it) openExpenseForm(it); }
-          else if (action === 'del-expense') { if (await showConfirm('Delete Expense?', 'Remove this expense?', 'Delete')) { await DB.delete('expenses', id); await onDataChanged(); renderAll(); showToast('Deleted'); } }
-          else if (action === 'edit-income') { const it = state.incomes.find((x) => x.id === id); if (it) openIncomeForm(it); }
-          else if (action === 'del-income') { if (await showConfirm('Delete Income?', 'Remove this manual income?', 'Delete')) { await DB.delete('incomes', id); await onDataChanged(); renderAll(); showToast('Deleted'); } }
-          else if (action === 'mark-received') {
+          if (action === 'edit-progress-group') {
+            const grpItems = state.progress.filter((x) => (x.entryGroupId || x.id) === id);
+            if (grpItems.length) openProgressForm(grpItems);
+          } else if (action === 'del-progress-group') {
+            const grpItems = state.progress.filter((x) => (x.entryGroupId || x.id) === id);
+            if (!grpItems.length) return;
+            const msg = grpItems.length > 1
+              ? `Remove all ${grpItems.length} work items in this grouped submission?`
+              : 'Remove this work log?';
+            if (await showConfirm('Delete Work Progress?', msg, 'Delete')) {
+              for (const it of grpItems) {
+                await DB.delete('progress', it.id);
+                await DB.recordTombstone('progress', it.id);
+              }
+              await onDataChanged(); renderAll(); showToast('Deleted');
+            }
+          } else if (action === 'edit-expense') {
+            const it = state.expenses.find((x) => x.id === id); if (it) openExpenseForm(it);
+          } else if (action === 'del-expense') {
+            if (await showConfirm('Delete Expense?', 'Remove this expense?', 'Delete')) {
+              await DB.delete('expenses', id); await DB.recordTombstone('expenses', id);
+              await onDataChanged(); renderAll(); showToast('Deleted');
+            }
+          } else if (action === 'edit-income') {
+            const it = state.incomes.find((x) => x.id === id); if (it) openIncomeForm(it);
+          } else if (action === 'del-income') {
+            if (await showConfirm('Delete Income?', 'Remove this manual income?', 'Delete')) {
+              await DB.delete('incomes', id); await DB.recordTombstone('incomes', id);
+              await onDataChanged(); renderAll(); showToast('Deleted');
+            }
+          } else if (action === 'mark-received') {
             const it = state.materials.find((x) => x.id === id); if (!it) return;
             const now = new Date().toISOString();
             it.status = 'Received'; it.receivedAt = now; it.updatedAt = now;
@@ -3956,30 +4005,44 @@
             const it = state.materials.find((x) => x.id === id); if (!it) return;
             it.status = 'Pending'; it.receivedAt = null; it.updatedAt = new Date().toISOString();
             await DB.put('materials', it); await onDataChanged(); renderOrders(); showToast('Restored to Pending');
-          } else if (action === 'edit-order') { const it = state.materials.find((x) => x.id === id); if (it) openOrderForm(it); }
-          else if (action === 'del-order') { if (await showConfirm('Delete Order?', 'Remove this order item?', 'Delete')) { await DB.delete('materials', id); await onDataChanged(); renderOrders(); showToast('Deleted'); } }
-          else if (action === 'cycle-unit') {
+          } else if (action === 'edit-order') {
+            const it = state.materials.find((x) => x.id === id); if (it) openOrderForm(it);
+          } else if (action === 'del-order') {
+            if (await showConfirm('Delete Order?', 'Remove this order item?', 'Delete')) {
+              await DB.delete('materials', id); await DB.recordTombstone('materials', id);
+              await onDataChanged(); renderOrders(); showToast('Deleted');
+            }
+          } else if (action === 'cycle-unit') {
             const u = state.locations.find((x) => x.id === id); if (!u) return;
             const cyc = ['Not Started', 'In Progress', 'Completed'];
             u.status = cyc[(cyc.indexOf(u.status) + 1) % cyc.length];
             u.updatedAt = new Date().toISOString();
             await DB.put('locations', u); await onDataChanged(); renderUnits(); showToast(`${getLocationLabel(u)} → ${u.status}`);
-          } else if (action === 'toggle-unit-stats') { state.expandedUnits[id] = !state.expandedUnits[id]; renderUnits(); }
-          else if (action === 'manual-unit-stats') { const u = state.locations.find((x) => x.id === id); if (u) openManualUnitStatsModal(u); }
-          else if (action === 'edit-unit') { const u = state.locations.find((x) => x.id === id); if (u) openUnitForm(u); }
-          else if (action === 'del-unit') { if (await showConfirm('Delete Unit?', 'Remove this unit?', 'Delete')) { await DB.delete('locations', id); await onDataChanged(); renderAll(); showToast('Deleted'); } }
-          else if (action === 'restore-local-snap') {
+          } else if (action === 'toggle-unit-stats') {
+            state.expandedUnits[id] = !state.expandedUnits[id]; renderUnits();
+          } else if (action === 'manual-unit-stats') {
+            const u = state.locations.find((x) => x.id === id); if (u) openManualUnitStatsModal(u);
+          } else if (action === 'edit-unit') {
+            const u = state.locations.find((x) => x.id === id); if (u) openUnitForm(u);
+          } else if (action === 'del-unit') {
+            if (await showConfirm('Delete Unit?', 'Remove this unit?', 'Delete')) {
+              await DB.delete('locations', id); await DB.recordTombstone('locations', id);
+              await onDataChanged(); renderAll(); showToast('Deleted');
+            }
+          } else if (action === 'restore-local-snap') {
             const snap = state.localSnapshots.find((s) => s.date === id); if (!snap) return;
-            if (await showConfirm('Restore Snapshot?', `Restore data from ${snap.date}?`, 'Restore')) await restorePayloadToLocal(snap.payload, `Snapshot ${snap.date}`);
+            if (await showConfirm('Restore Snapshot?', `Restore data from ${snap.date}?`, 'Restore')) {
+              await restorePayloadToLocal(snap.payload, `Snapshot ${snap.date}`);
+            }
           } else if (action === 'chip-add') {
             const key = btn.dataset.key, inp = document.getElementById(`chip-inp-${key}`), val = (inp.value || '').trim();
             if (val && !state.settings[key].includes(val)) {
-              state.settings[key].push(val); await DB.saveSetting(key, state.settings[key]); await onDataChanged(); renderAll();
+              state.settings[key].push(val); await DB.saveSetting(key, state.settings[key]); await onDataChanged(true); renderAll();
             }
           } else if (action === 'chip-del') {
             const key = btn.dataset.key, idx = Number(btn.dataset.idx);
             if (state.settings[key].length <= 1) { showToast('Keep at least one item'); return; }
-            state.settings[key].splice(idx, 1); await DB.saveSetting(key, state.settings[key]); await onDataChanged(); renderAll();
+            state.settings[key].splice(idx, 1); await DB.saveSetting(key, state.settings[key]); await onDataChanged(true); renderAll();
           }
         });
       }
@@ -3990,8 +4053,10 @@
           await loadAllData();
           bindEvents();
           renderAll();
+          // Silently initialize Firebase if configured (zero popups on startup)
+          initFirebaseIfConfigured();
         } catch (err) {
-          console.error('ENASS SiteLog Pro v4 init error:', err);
+          console.error('ENASS SiteLog Pro v5 init error:', err);
           showToast('Storage error — open in Chrome or Safari');
         }
       }
