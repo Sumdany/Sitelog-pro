@@ -1403,7 +1403,7 @@
 
         <!-- Collapsible Firebase Project Config -->
         <button type="button" class="collapsible-header" id="fb-config-toggle" aria-expanded="false" style="margin-top:12px;">
-          <span>Firebase Project Config (Free Spark Plan)</span>
+          <span>Advanced: Custom Firebase Config (Optional)</span>
           <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
         <div class="collapsible-body" id="fb-config-body">
@@ -1618,17 +1618,17 @@
           'Bathroom',
           'Room',
           'Kitchen',
-          'Living Room',
-          'Corridor',
-          'Balcony'
-        ],
-        units: ['sq.m', 'lm', 'pcs', 'bags', 'hrs', '%'],
-        currency: 'BHD',
-        updatedAt: null
+      const DEFAULT_FIREBASE_CONFIG = {
+        apiKey: "AIzaSyCEZVHZ7NqSgbiUjIG006kZ7lo1z5iT6ug",
+        authDomain: "sitelog-bd241.firebaseapp.com",
+        projectId: "sitelog-bd241",
+        storageBucket: "sitelog-bd241.firebasestorage.app",
+        messagingSenderId: "466471040114",
+        appId: "1:466471040114:web:2649e70df731706b043eeb"
       };
 
       const DEFAULT_SYNC_META = {
-        firebaseConfig: { apiKey: '', authDomain: '', projectId: '', appId: '' },
+        firebaseConfig: { ...DEFAULT_FIREBASE_CONFIG },
         lastSyncedAt: null,
         pendingOfflineCount: 0
       };
@@ -2334,16 +2334,16 @@
         document.body.appendChild(a);
         a.click();
         setTimeout(() => {
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-        }, 1200);
+      function getActiveFirebaseConfig() {
+        const c = state.syncMeta.firebaseConfig || {};
+        if (c.apiKey && c.authDomain && c.projectId && c.appId) {
+          return c;
+        }
+        return DEFAULT_FIREBASE_CONFIG;
       }
 
-      /* ======================================================================
-         7. FIREBASE AUTH (EMAIL/PASSWORD) & REAL-TIME FIRESTORE SYNC ENGINE
-         ====================================================================== */
       function hasValidFirebaseConfig() {
-        const c = state.syncMeta.firebaseConfig || {};
+        const c = getActiveFirebaseConfig();
         return Boolean(c.apiKey && c.authDomain && c.projectId && c.appId);
       }
 
@@ -2406,7 +2406,7 @@
             import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
           ]);
 
-          const cfg = state.syncMeta.firebaseConfig;
+          const cfg = getActiveFirebaseConfig();
           const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(cfg);
           const auth = authMod.getAuth(app);
           const db = fsMod.getFirestore(app);
@@ -2649,8 +2649,9 @@
 
         const mMap = JSON.parse(JSON.stringify(DEFAULT_SYNC_META));
         syncRows.forEach((r) => { mMap[r.key] = r.value; });
-        if (!mMap.firebaseConfig || typeof mMap.firebaseConfig !== 'object') {
-          mMap.firebaseConfig = { apiKey: '', authDomain: '', projectId: '', appId: '' };
+        const fc = mMap.firebaseConfig;
+        if (!fc || typeof fc !== 'object' || !fc.apiKey || !fc.authDomain || !fc.projectId || !fc.appId) {
+          mMap.firebaseConfig = { ...DEFAULT_FIREBASE_CONFIG };
         }
         state.syncMeta = mMap;
       }
@@ -3839,12 +3840,15 @@
 
         document.getElementById('fb-config-form').addEventListener('submit', async (e) => {
           e.preventDefault();
-          const cfg = {
+          const raw = {
             apiKey: document.getElementById('fbc-apiKey').value.trim(),
             authDomain: document.getElementById('fbc-authDomain').value.trim(),
             projectId: document.getElementById('fbc-projectId').value.trim(),
             appId: document.getElementById('fbc-appId').value.trim()
           };
+          const cfg = (raw.apiKey && raw.authDomain && raw.projectId && raw.appId)
+            ? raw
+            : { ...DEFAULT_FIREBASE_CONFIG };
           state.syncMeta.firebaseConfig = cfg;
           await DB.saveSyncMeta('firebaseConfig', cfg);
           state.fb.loaded = false;
