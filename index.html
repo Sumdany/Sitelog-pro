@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b1120">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>ENASS — SiteLog Pro v5</title>
+  <title>ENASS — SiteLog Pro v6</title>
   <style>
     /* ==========================================================================
        1. DESIGN TOKENS & RESET (Exact ENASS v4 Navy/Blue/Silver Theme)
@@ -324,13 +324,16 @@
 
     .kpi-strip {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       background: linear-gradient(135deg, #0b1120 0%, #172554 100%);
       color: #ffffff;
       border-radius: var(--radius);
       padding: 11px;
       margin-bottom: 12px;
+    }
+    @media (min-width: 520px) {
+      .kpi-strip { grid-template-columns: repeat(4, 1fr); }
     }
 
     .kpi-strip-item {
@@ -992,14 +995,111 @@
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-height);
       background: #ffffff; border-top: 1px solid var(--border-light);
-      display: grid; grid-template-columns: repeat(6, 1fr);
+      display: grid; grid-template-columns: repeat(5, 1fr);
       z-index: 100; box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.08);
       padding-bottom: env(safe-area-inset-bottom, 0);
     }
     .nav-btn {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 3px; color: var(--text-muted); font-size: 0.62rem; font-weight: 700;
-      padding: 5px 1px; position: relative; white-space: nowrap;
+      gap: 3px; color: var(--text-muted); font-size: 0.68rem; font-weight: 700;
+      padding: 6px 2px; position: relative; white-space: nowrap;
+    }
+
+    /* v6 Additions: Tile Control, Site Store, Worker Wage Bar, Serial Progress Bars */
+    .header-gear-btn {
+      width: 34px; height: 34px; border-radius: var(--radius-sm);
+      background: rgba(148, 163, 184, 0.16); color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .header-gear-btn:active { background: rgba(148, 163, 184, 0.28); }
+    .header-gear-btn.active {
+      background: rgba(29, 140, 248, 0.28); color: #ffffff; border-color: rgba(29, 140, 248, 0.6);
+    }
+    .subtab-view { display: none; }
+    .subtab-view.active { display: block; animation: fadeIn 0.15s ease; }
+
+    .tile-metrics-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      margin-top: 8px;
+    }
+    .tile-metric-box {
+      background: var(--bg-subtle); border: 1px solid var(--border-light);
+      border-radius: 8px; padding: 6px 4px; text-align: center;
+    }
+    .tile-metric-lbl {
+      font-size: 0.62rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted);
+    }
+    .tile-metric-val {
+      font-size: 0.88rem; font-weight: 800; margin-top: 1px;
+    }
+    .tile-checks-box {
+      margin-top: 8px; background: var(--bg-subtle); border: 1px solid var(--border-light);
+      border-radius: 9px; padding: 8px 10px;
+    }
+    .tile-check-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      font-size: 0.77rem; padding: 4px 0; border-bottom: 1px dashed var(--border-light);
+    }
+    .tile-check-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .date-group-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.76rem; font-weight: 800; color: var(--text-secondary);
+      text-transform: uppercase; letter-spacing: 0.5px;
+      margin: 12px 0 6px 2px; padding: 4px 8px;
+      background: var(--bg-muted); border-radius: 8px;
+    }
+    .qty-stepper {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--bg-app); border: 1px solid var(--border); border-radius: 8px; padding: 2px;
+    }
+    .qty-stepper button {
+      width: 28px; height: 28px; border-radius: 6px; background: #ffffff;
+      font-weight: 900; font-size: 0.95rem; color: var(--text-primary);
+      display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+    .qty-stepper span {
+      min-width: 44px; text-align: center; font-weight: 800; font-size: 0.82rem; padding: 0 4px;
+    }
+
+    .wage-info-banner {
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
+      border-radius: 9px; padding: 7px 10px; font-size: 0.78rem; font-weight: 700;
+      margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .wage-info-banner.warn {
+      background: #fef3c7; border-color: #fcd34d; color: #92400e;
+    }
+
+    .serial-worker-row {
+      padding: 11px 0; border-bottom: 1px solid var(--border-light);
+    }
+    .serial-worker-row:last-child { border-bottom: none; padding-bottom: 2px; }
+    .serial-worker-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;
+    }
+    .serial-prog-track {
+      width: 100%; height: 14px; background: var(--bg-muted); border-radius: 999px;
+      overflow: hidden; position: relative; margin-bottom: 6px;
+    }
+    .serial-prog-fill {
+      height: 100%; border-radius: 999px; transition: width 0.25s ease;
+    }
+    .serial-worker-sub {
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+      font-size: 0.74rem; color: var(--text-secondary); font-weight: 600;
+    }
+    .date-range-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;
+    }
+    .date-range-box label {
+      display: block; font-size: 0.7rem; font-weight: 700; color: var(--text-muted); margin-bottom: 3px; text-transform: uppercase;
+    }
+    .date-range-box input {
+      width: 100%; height: 38px; padding: 0 8px; border-radius: 9px;
+      border: 1px solid var(--border); background: #ffffff; font-size: 0.84rem; font-weight: 700;
     }
     .nav-btn.active { color: var(--brand-blue-dark); }
     .nav-btn.active::before {
@@ -1113,6 +1213,9 @@
         <span class="sync-dot"></span>
         <span id="header-sync-text">Local Only</span>
       </button>
+      <button type="button" class="header-gear-btn" id="header-settings-btn" title="Sync, Backup & Settings" aria-label="Settings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
     </div>
   </header>
 
@@ -1138,16 +1241,20 @@
 
       <div class="kpi-strip">
         <div class="kpi-strip-item">
-          <div class="kpi-strip-label">Work Area</div>
-          <div class="kpi-strip-val val-amber" id="prog-kpi-output">0</div>
-        </div>
-        <div class="kpi-strip-item">
-          <div class="kpi-strip-label">Total Hours</div>
-          <div class="kpi-strip-val" id="prog-kpi-hours">0h</div>
+          <div class="kpi-strip-label">Work Area &amp; Hours</div>
+          <div class="kpi-strip-val val-amber" id="prog-kpi-output">0 (0h)</div>
         </div>
         <div class="kpi-strip-item">
           <div class="kpi-strip-label">Earned Income</div>
-          <div class="kpi-strip-val val-green" id="prog-kpi-income">0</div>
+          <div class="kpi-strip-val" id="prog-kpi-income">0</div>
+        </div>
+        <div class="kpi-strip-item">
+          <div class="kpi-strip-label">Worker Wages</div>
+          <div class="kpi-strip-val val-red" id="prog-kpi-wage">0</div>
+        </div>
+        <div class="kpi-strip-item">
+          <div class="kpi-strip-label">Net Profit</div>
+          <div class="kpi-strip-val val-green" id="prog-kpi-net">0</div>
         </div>
       </div>
 
@@ -1199,36 +1306,128 @@
       <div id="fin-list"></div>
     </section>
 
-    <!-- TAB 3: ORDERS -->
-    <section id="tab-orders" class="tab-view">
-      <div class="card">
-        <div class="form-label" style="margin-bottom:6px;">Quick Add Purchase / Order Item</div>
-        <form id="quick-order-form">
-          <div style="display:flex;gap:6px;margin-bottom:6px;">
-            <input type="text" id="qo-name" list="order-item-history" class="form-control" style="min-height:40px;flex:2;" placeholder="Item name (e.g., Tile Adhesive 20kg)" autocomplete="off" required>
-            <datalist id="order-item-history"></datalist>
-            <input type="number" step="any" min="0" id="qo-qty" class="form-control" style="min-height:40px;width:74px;" placeholder="Qty" required>
-            <select id="qo-unit" class="form-control" style="min-height:40px;width:82px;"></select>
-          </div>
-          <div id="qo-reorder-notice" class="reorder-notice"></div>
-          <div style="display:flex;gap:6px;">
-            <input type="text" id="qo-note" class="form-control" style="min-height:38px;flex:1;font-size:0.84rem;" placeholder="Target Area / Note (optional)">
-            <button type="submit" class="btn btn-primary" style="width:auto;min-height:38px;padding:0 16px;">+ Order</button>
-          </div>
-        </form>
+    <!-- TAB 3: MATERIALS & INVENTORY HUB (Tile Control | Site Store | Orders) -->
+    <section id="tab-materials" class="tab-view">
+      <div class="segmented" id="mat-subtabs" style="margin-bottom:12px;">
+        <button type="button" data-msub="tiles" class="active">Tile Control</button>
+        <button type="button" data-msub="store">Site Store</button>
+        <button type="button" data-msub="orders">Orders</button>
       </div>
 
-      <div class="section-title">
-        <span>Active / Pending Orders (<span id="orders-pending-count">0</span>)</span>
-      </div>
-      <div id="orders-pending-list"></div>
+      <!-- SUB-TAB 3A: COMPANY TILE DAILY UPDATE & ANTI-WASTE AUDIT -->
+      <div id="msub-tiles" class="subtab-view active">
+        <div class="summary-grid-3">
+          <div class="summary-box">
+            <div class="summary-label">Provided</div>
+            <div class="summary-value text-blue" id="tile-kpi-provided">0</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-label">Current Balance</div>
+            <div class="summary-value text-amber" id="tile-kpi-balance">0</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-label">Damaged / Waste</div>
+            <div class="summary-value text-red" id="tile-kpi-damaged">0</div>
+          </div>
+        </div>
 
-      <button type="button" class="collapsible-header" id="orders-completed-toggle" aria-expanded="false">
-        <span>Completed / Received Orders (<span id="orders-completed-count">0</span>)</span>
-        <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-      </button>
-      <div class="collapsible-body" id="orders-completed-body">
-        <div id="orders-completed-list"></div>
+        <div class="filter-row" style="margin-bottom:8px;">
+          <input type="search" id="tile-search" placeholder="Search flat, floor, or tile size (e.g. 600x600)...">
+          <button type="button" class="btn btn-primary" id="btn-add-tile-supply" style="width:auto;min-height:40px;padding:0 14px;">+ Add Tile Supply</button>
+        </div>
+
+        <div class="pill-row" id="tile-filter-pills">
+          <button type="button" class="filter-pill active" data-tfilter="ALL">All Flats</button>
+          <button type="button" class="filter-pill" data-tfilter="Active">Active Work</button>
+          <button type="button" class="filter-pill" data-tfilter="Completed Leftover">Completed Leftovers</button>
+          <button type="button" class="filter-pill" data-tfilter="Shortage">Shortage / Alert</button>
+        </div>
+
+        <div id="tile-list"></div>
+      </div>
+
+      <!-- SUB-TAB 3B: SITE STORE ITEMS LIST (DATE-WISE) -->
+      <div id="msub-store" class="subtab-view">
+        <div class="summary-grid-3">
+          <div class="summary-box">
+            <div class="summary-label">Store Entries</div>
+            <div class="summary-value" id="store-kpi-total">0</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-label">In Stock</div>
+            <div class="summary-value text-green" id="store-kpi-instock">0</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-label">Low / Out</div>
+            <div class="summary-value text-red" id="store-kpi-low">0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="form-label" style="margin-bottom:6px;">Quick Add Site Store Item</div>
+          <form id="quick-store-form">
+            <div style="display:grid;grid-template-columns:1.1fr 1.5fr;gap:6px;margin-bottom:6px;">
+              <input type="date" id="qs-date" class="form-control" style="min-height:40px;font-size:0.84rem;" required>
+              <input type="text" id="qs-name" list="store-item-history" class="form-control" style="min-height:40px;" placeholder="Item (e.g., Tile Spacers, Adhesive)" autocomplete="off" required>
+              <datalist id="store-item-history"></datalist>
+            </div>
+            <div style="display:grid;grid-template-columns:0.8fr 0.9fr 1.1fr;gap:6px;margin-bottom:6px;">
+              <input type="number" step="any" min="0" id="qs-qty" class="form-control" style="min-height:40px;" placeholder="Qty" required>
+              <select id="qs-unit" class="form-control" style="min-height:40px;"></select>
+              <select id="qs-status" class="form-control" style="min-height:40px;font-size:0.84rem;">
+                <option value="In Stock">In Stock</option>
+                <option value="Stock In">Stock In</option>
+                <option value="Issued">Issued / Out</option>
+                <option value="Low Stock">Low Stock</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="qs-note" class="form-control" style="min-height:38px;flex:1;font-size:0.84rem;" placeholder="Store shelf / note (optional)">
+              <button type="submit" class="btn btn-primary" style="width:auto;min-height:38px;padding:0 16px;">+ Add</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="filter-row">
+          <input type="date" id="store-filter-date" title="Filter by Date">
+          <input type="search" id="store-search" placeholder="Search store items...">
+          <button type="button" class="toggle-pill" id="store-clear-filters">All Dates</button>
+        </div>
+
+        <div id="store-list"></div>
+      </div>
+
+      <!-- SUB-TAB 3C: ORDERS -->
+      <div id="msub-orders" class="subtab-view">
+        <div class="card">
+          <div class="form-label" style="margin-bottom:6px;">Quick Add Purchase / Order Item</div>
+          <form id="quick-order-form">
+            <div style="display:flex;gap:6px;margin-bottom:6px;">
+              <input type="text" id="qo-name" list="order-item-history" class="form-control" style="min-height:40px;flex:2;" placeholder="Item name (e.g., Tile Adhesive 20kg)" autocomplete="off" required>
+              <datalist id="order-item-history"></datalist>
+              <input type="number" step="any" min="0" id="qo-qty" class="form-control" style="min-height:40px;width:74px;" placeholder="Qty" required>
+              <select id="qo-unit" class="form-control" style="min-height:40px;width:82px;"></select>
+            </div>
+            <div id="qo-reorder-notice" class="reorder-notice"></div>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="qo-note" class="form-control" style="min-height:38px;flex:1;font-size:0.84rem;" placeholder="Target Area / Note (optional)">
+              <button type="submit" class="btn btn-primary" style="width:auto;min-height:38px;padding:0 16px;">+ Order</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="section-title">
+          <span>Active / Pending Orders (<span id="orders-pending-count">0</span>)</span>
+        </div>
+        <div id="orders-pending-list"></div>
+
+        <button type="button" class="collapsible-header" id="orders-completed-toggle" aria-expanded="false">
+          <span>Completed / Received Orders (<span id="orders-completed-count">0</span>)</span>
+          <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="collapsible-body" id="orders-completed-body">
+          <div id="orders-completed-list"></div>
+        </div>
       </div>
     </section>
 
@@ -1267,18 +1466,50 @@
     <section id="tab-reports" class="tab-view">
       <div class="card">
         <div class="card-title">
-          <span>Financial &amp; Production Overview</span>
-          <span class="badge badge-blue" id="rep-active-period-badge">Today</span>
+          <span>Worker Progress Ranking (High → Low)</span>
+          <span class="badge badge-blue" id="rep-active-period-badge">Daily</span>
         </div>
 
-        <div class="segmented cols-4" id="rep-timeframe-tabs" style="margin-top:8px;">
+        <div class="segmented" id="rep-timeframe-tabs" style="margin-top:8px;">
           <button type="button" data-tf="day" class="active">Daily</button>
-          <button type="button" data-tf="week">Weekly</button>
-          <button type="button" data-tf="month">Monthly</button>
-          <button type="button" data-tf="lifetime">All-Time</button>
+          <button type="button" data-tf="lifetime">Lifetime</button>
+          <button type="button" data-tf="range">From – To</button>
         </div>
 
-        <div class="summary-grid-2" style="margin-bottom:10px;">
+        <div id="rep-day-wrap" class="filter-row" style="margin-bottom:8px;">
+          <input type="date" id="rep-date-input" title="Select Date">
+        </div>
+
+        <div id="rep-range-wrap" class="date-range-row" style="display:none;">
+          <div class="date-range-box">
+            <label for="rep-from-date">From Date</label>
+            <input type="date" id="rep-from-date">
+          </div>
+          <div class="date-range-box">
+            <label for="rep-to-date">To Date</label>
+            <input type="date" id="rep-to-date">
+          </div>
+        </div>
+
+        <div class="filter-row" style="margin-bottom:10px;">
+          <select id="rep-filter-worktype">
+            <option value="ALL">All Work Types</option>
+          </select>
+          <select id="rep-filter-unit">
+            <option value="ALL">All Units / Areas</option>
+          </select>
+        </div>
+
+        <div id="rep-chart-container"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Financial &amp; Production Overview</span>
+          <span class="badge badge-slate" id="rep-fin-period-badge">Daily</span>
+        </div>
+
+        <div class="summary-grid-2" style="margin-top:8px;margin-bottom:10px;">
           <div class="summary-box">
             <div class="summary-label">Total Work Area</div>
             <div class="summary-value text-amber" id="rep-ov-area">0</div>
@@ -1288,7 +1519,7 @@
             <div class="summary-value text-green" id="rep-ov-income">0</div>
           </div>
           <div class="summary-box">
-            <div class="summary-label">Total Expenses</div>
+            <div class="summary-label">Total Expenses &amp; Wages</div>
             <div class="summary-value text-red" id="rep-ov-expense">0</div>
           </div>
           <div class="summary-box">
@@ -1297,7 +1528,7 @@
           </div>
         </div>
 
-        <div class="section-title" style="margin-top:6px;">Expense Category Breakdown</div>
+        <div class="section-title" style="margin-top:6px;">Expense &amp; Wage Breakdown</div>
         <div id="rep-expense-cats" style="margin-bottom:12px;"></div>
 
         <div class="section-title" style="margin-top:6px;">All Periods Comparison</div>
@@ -1315,34 +1546,6 @@
             <tbody id="rep-compare-tbody"></tbody>
           </table>
         </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title" style="margin-bottom:10px;">Worker Productivity Chart (High → Low)</div>
-
-        <div class="filter-row">
-          <input type="date" id="rep-date-input" title="Select Date">
-          <select id="rep-filter-worktype">
-            <option value="ALL">All Work Types</option>
-          </select>
-          <select id="rep-filter-unit">
-            <option value="ALL">All Units / Areas</option>
-          </select>
-        </div>
-
-        <div class="summary-grid-2">
-          <div class="summary-box">
-            <div class="summary-label">Top Performer</div>
-            <div class="summary-value text-green" id="rep-kpi-top">—</div>
-          </div>
-          <div class="summary-box">
-            <div class="summary-label">Lowest Performer</div>
-            <div class="summary-value text-red" id="rep-kpi-low">—</div>
-          </div>
-        </div>
-
-        <div id="rep-legend" class="legend-wrap"></div>
-        <div id="rep-chart-container"></div>
       </div>
     </section>
 
@@ -1515,31 +1718,27 @@
     </svg>
   </button>
 
-  <!-- 6-TAB BOTTOM NAVIGATION BAR -->
+  <!-- 5-TAB BOTTOM NAVIGATION BAR (Industry-Standard Mobile Construction UX) -->
   <nav class="bottom-nav" aria-label="Main Navigation">
     <button type="button" class="nav-btn active" data-tab="progress">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
       <span>Progress</span>
     </button>
-    <button type="button" class="nav-btn" data-tab="finance">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-      <span>Finance</span>
-    </button>
-    <button type="button" class="nav-btn" data-tab="orders">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-      <span>Orders</span>
-    </button>
     <button type="button" class="nav-btn" data-tab="units">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><line x1="8" y1="6" x2="8.01" y2="6"/><line x1="16" y1="6" x2="16.01" y2="6"/><line x1="12" y1="6" x2="12.01" y2="6"/><line x1="12" y1="10" x2="12.01" y2="10"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><line x1="8" y1="6" x2="8.01" y2="6"/><line x1="16" y1="6" x2="16.01" y2="6"/><line x1="12" y1="6" x2="12.01" y2="6"/><line x1="12" y1="10" x2="12.01" y2="10"/></svg>
       <span>Units</span>
     </button>
-    <button type="button" class="nav-btn" data-tab="reports">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-      <span>Reports</span>
+    <button type="button" class="nav-btn" data-tab="materials">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+      <span>Materials</span>
     </button>
-    <button type="button" class="nav-btn" data-tab="sync">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
-      <span>Sync</span>
+    <button type="button" class="nav-btn" data-tab="finance">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <span>Finance</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="reports">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Reports</span>
     </button>
   </nav>
 
@@ -1582,8 +1781,8 @@
          1. INDEXEDDB LAYER (SiteLogProDB v5 — Non-Destructive Upgrade)
          ====================================================================== */
       const DB_NAME = 'SiteLogProDB';
-      const DB_VERSION = 5;
-      const DATA_STORES = ['locations', 'progress', 'expenses', 'incomes', 'materials'];
+      const DB_VERSION = 6;
+      const DATA_STORES = ['locations', 'progress', 'expenses', 'incomes', 'materials', 'tileLogs', 'storeItems'];
       const ALL_STORES = [...DATA_STORES, 'settings', 'syncMeta', 'localSnapshots', 'tombstones'];
 
       const CHART_PALETTE = [
@@ -1624,6 +1823,7 @@
           'Staircase'
         ],
         units: ['sq.m', 'lm', 'pcs', 'bags', 'boxes', 'kg', 'liters', 'sets'],
+        tileSizes: ['600×600', '1200×600', '300×600', '800×800', '300×300', '600×1200', '400×400'],
         currency: 'BHD',
         updatedAt: ''
       };
@@ -1697,6 +1897,15 @@
               if (!db.objectStoreNames.contains('localSnapshots')) {
                 db.createObjectStore('localSnapshots', { keyPath: 'date' });
               }
+              if (!db.objectStoreNames.contains('tileLogs')) {
+                const s = db.createObjectStore('tileLogs', { keyPath: 'id' });
+                s.createIndex('date', 'date', { unique: false });
+                s.createIndex('status', 'status', { unique: false });
+              }
+              if (!db.objectStoreNames.contains('storeItems')) {
+                const s = db.createObjectStore('storeItems', { keyPath: 'id' });
+                s.createIndex('date', 'date', { unique: false });
+              }
               if (!db.objectStoreNames.contains('tombstones')) {
                 // Tracks deleted record IDs so deletions propagate cleanly across devices
                 db.createObjectStore('tombstones', { keyPath: 'key' });
@@ -1763,11 +1972,14 @@
          ====================================================================== */
       const state = {
         activeTab: 'progress',
+        activeMatSub: 'tiles',
         locations: [],
         progress: [],
         expenses: [],
         incomes: [],
         materials: [],
+        tileLogs: [],
+        storeItems: [],
         tombstones: [],
         localSnapshots: [],
         settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
@@ -1795,8 +2007,14 @@
           finCategory: 'ALL',
           unitSearch: '',
           unitStatus: 'ALL',
+          tileFilter: 'ALL',
+          tileSearch: '',
+          storeDate: '',
+          storeSearch: '',
           repTimeframe: 'day',
           repDate: todayStr(),
+          repFromDate: shiftDate(todayStr(), -6),
+          repToDate: todayStr(),
           repWorkType: 'ALL',
           repUnit: 'ALL'
         }
@@ -1990,7 +2208,36 @@
       /* ======================================================================
          4. PERIOD FINANCIAL & PRODUCTION METRICS
          ====================================================================== */
-      function computePeriodMetrics(tf, refDate = todayStr()) {
+      function getProgressLabourCost(p) {
+        if (!p) return 0;
+        if (p.labourCost !== undefined && p.labourCost !== null && Number(p.labourCost) > 0) {
+          return Number(p.labourCost);
+        }
+        const w = getWorkerObj(p.worker);
+        const daily = w ? Number(w.dailyWage) || 0 : 0;
+        const hrs = Number(p.hoursWorked) || 0;
+        if (daily > 0 && hrs > 0) {
+          return Number(((daily / 10) * hrs).toFixed(currencyDecimals()));
+        }
+        return 0;
+      }
+
+      function isWageExpenseCategory(cat) {
+        const low = (cat || '').toLowerCase();
+        return low.includes('wage') || low.includes('labour') || low.includes('advance');
+      }
+
+      function getManualWageKeySet(exps) {
+        const keys = new Set();
+        (exps || []).forEach((e) => {
+          if (e.worker && e.date && isWageExpenseCategory(e.category)) {
+            keys.add(`${e.date}::${e.worker.trim().toLowerCase()}`);
+          }
+        });
+        return keys;
+      }
+
+      function computePeriodMetrics(tf, refDate = todayStr(), fromDate = '', toDate = '') {
         const today = refDate || todayStr();
         const weekStart = shiftDate(today, -6);
         const monthPrefix = today.slice(0, 7);
@@ -2000,6 +2247,11 @@
           if (tf === 'day') return d === today;
           if (tf === 'week') return d >= weekStart && d <= today;
           if (tf === 'month') return d.startsWith(monthPrefix);
+          if (tf === 'range') {
+            if (fromDate && d < fromDate) return false;
+            if (toDate && d > toDate) return false;
+            return true;
+          }
           return true;
         };
 
@@ -2010,7 +2262,22 @@
         const progIncome = prog.reduce((s, p) => s + (Number(p.earnedIncome) || 0), 0);
         const manualIncome = incs.reduce((s, i) => s + (Number(i.amount) || 0), 0);
         const totalIncome = progIncome + manualIncome;
-        const totalExpense = exps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+        const manualExpense = exps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+        // Automatically deduct worker wages from progress entries (skipping any date+worker with a manual wage expense to avoid double-counting)
+        const manualWageKeys = getManualWageKeySet(exps);
+        let autoWageTotal = 0;
+        prog.forEach((p) => {
+          const wCost = getProgressLabourCost(p);
+          if (wCost <= 0) return;
+          const key = `${p.date || ''}::${(p.worker || '').trim().toLowerCase()}`;
+          if (!manualWageKeys.has(key)) {
+            autoWageTotal += wCost;
+          }
+        });
+
+        const totalExpense = manualExpense + autoWageTotal;
         const netProfit = totalIncome - totalExpense;
 
         const catTotals = {};
@@ -2018,11 +2285,15 @@
           const c = e.category || 'Miscellaneous';
           catTotals[c] = (catTotals[c] || 0) + (Number(e.amount) || 0);
         });
+        if (autoWageTotal > 0) {
+          catTotals['Worker Wages (Auto)'] = (catTotals['Worker Wages (Auto)'] || 0) + autoWageTotal;
+        }
 
         return {
           workAreaStr: summarizeAreas(prog),
           totalIncome,
           totalExpense,
+          autoWageTotal,
           netProfit,
           catTotals,
           prog,
@@ -2053,14 +2324,7 @@
           totalHours += Number(p.hoursWorked) || 0;
           earnedIncome += Number(p.earnedIncome) || 0;
 
-          if (p.labourCost !== undefined && p.labourCost !== null && Number(p.labourCost) > 0) {
-            progressLabour += Number(p.labourCost);
-          } else {
-            const w = getWorkerObj(p.worker);
-            const daily = w ? Number(w.dailyWage) || 0 : 0;
-            const hrs = Number(p.hoursWorked) || 0;
-            if (daily > 0 && hrs > 0) progressLabour += (daily / 10) * hrs;
-          }
+          progressLabour += getProgressLabourCost(p);
         });
 
         state.incomes.forEach((inc) => {
@@ -2127,6 +2391,8 @@
             expenses: state.expenses,
             incomes: state.incomes,
             materials: state.materials,
+            tileLogs: state.tileLogs,
+            storeItems: state.storeItems,
             settings: state.settings
           }
         };
@@ -2223,6 +2489,25 @@
           ]))
         ];
 
+        const sTileRows = [
+          xlRow(['Date', 'Flat_Unit', 'Tile_Size', 'Company_Provided', 'Availability', 'Latest_Balance', 'Total_Damaged_Waste', 'Used_Installed', 'Status', 'Checks_Count', 'Notes'], true),
+          ...state.tileLogs.map((t) => {
+            const st = getTileSummary(t);
+            return xlRow([
+              t.date || '', t.locationLabel || '', t.tileSize || '', Number(t.providedQty) || 0,
+              t.availability || 'Verified Available', st.latestBalance, st.totalDamaged, st.usedQty,
+              t.status || 'Active', (t.checks || []).length, t.notes || ''
+            ]);
+          })
+        ];
+
+        const sStoreRows = [
+          xlRow(['Date', 'Item_Name', 'Quantity', 'Unit', 'Status', 'Notes'], true),
+          ...state.storeItems.map((s) => xlRow([
+            s.date || '', s.itemName || '', Number(s.quantity) || 0, s.unit || '', s.status || 'In Stock', s.notes || ''
+          ]))
+        ];
+
         const b64 = utf8ToBase64(JSON.stringify(buildExportPayload()));
         const chunkSize = 15000;
         const chunks = [];
@@ -2249,6 +2534,8 @@
   <Worksheet ss:Name="Area_Completion"><Table>${s3Rows.join('')}</Table></Worksheet>
   <Worksheet ss:Name="Expenses_and_Income"><Table>${s4Rows.join('')}</Table></Worksheet>
   <Worksheet ss:Name="Orders_and_Longevity"><Table>${s5Rows.join('')}</Table></Worksheet>
+  <Worksheet ss:Name="Tile_Control_Audit"><Table>${sTileRows.join('')}</Table></Worksheet>
+  <Worksheet ss:Name="Site_Store_Inventory"><Table>${sStoreRows.join('')}</Table></Worksheet>
   <Worksheet ss:Name="App_Restore_Data"><Table>${s6Rows.join('')}</Table></Worksheet>
 </Workbook>`;
       }
@@ -2349,9 +2636,6 @@
         }, 1000);
       }
 
-      /* ======================================================================
-         7. FIREBASE AUTH + REAL-TIME FIRESTORE SYNC
-         ====================================================================== */
       function getActiveFirebaseConfig() {
         const c = state.syncMeta.firebaseConfig || {};
         if (c.apiKey && c.authDomain && c.projectId && c.appId) {
@@ -2632,12 +2916,14 @@
          8. LOAD ALL DATA FROM INDEXEDDB
          ====================================================================== */
       async function loadAllData() {
-        const [locations, progress, expenses, incomes, materials, settingsRows, syncRows, snapshots, tombstones] = await Promise.all([
+        const [locations, progress, expenses, incomes, materials, tileLogs, storeItems, settingsRows, syncRows, snapshots, tombstones] = await Promise.all([
           DB.getAll('locations'),
           DB.getAll('progress'),
           DB.getAll('expenses'),
           DB.getAll('incomes'),
           DB.getAll('materials'),
+          DB.getAll('tileLogs'),
+          DB.getAll('storeItems'),
           DB.getAll('settings'),
           DB.getAll('syncMeta'),
           DB.getAll('localSnapshots'),
@@ -2649,6 +2935,8 @@
         state.expenses = expenses.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
         state.incomes = incomes.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
         state.materials = materials.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+        state.tileLogs = tileLogs.sort((a, b) => (b.updatedAt || b.date || '').localeCompare(a.updatedAt || a.date || ''));
+        state.storeItems = storeItems.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
         state.localSnapshots = snapshots.sort((a, b) => b.date.localeCompare(a.date));
         state.tombstones = tombstones;
 
@@ -2681,10 +2969,219 @@
         updateSyncBadgeUI();
         renderProgress();
         renderFinance();
+        renderTileControl();
+        renderSiteStore();
         renderOrders();
         renderUnits();
         renderReports();
         renderSyncTab();
+      }
+
+      /* --- TILE CONTROL HELPER & RENDERER --- */
+      function getTileSummary(t) {
+        const provided = Number(t.providedQty) || 0;
+        const checks = Array.isArray(t.checks) ? [...t.checks] : [];
+        checks.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
+        const totalDamaged = checks.reduce((s, c) => s + (Number(c.damagedQty) || 0), 0);
+        const latestCheck = checks[0] || null;
+        const startQty = (t.availability === 'Shortage' && t.actualFoundQty !== undefined && t.actualFoundQty !== null && t.actualFoundQty !== '')
+          ? Number(t.actualFoundQty)
+          : provided;
+        const latestBalance = latestCheck ? (Number(latestCheck.balanceQty) || 0) : startQty;
+        const usedQty = Math.max(0, startQty - latestBalance - totalDamaged);
+        return { provided, startQty, latestBalance, totalDamaged, usedQty, latestCheck, checks };
+      }
+
+      function renderTileControl() {
+        document.querySelectorAll('#tile-filter-pills button').forEach((b) => {
+          b.classList.toggle('active', b.dataset.tfilter === state.filters.tileFilter);
+        });
+
+        let totProv = 0, totBal = 0, totDmg = 0;
+        state.tileLogs.forEach((t) => {
+          const st = getTileSummary(t);
+          totProv += st.provided;
+          totBal += st.latestBalance;
+          totDmg += st.totalDamaged;
+        });
+        document.getElementById('tile-kpi-provided').textContent = formatNum(totProv);
+        document.getElementById('tile-kpi-balance').textContent = formatNum(totBal);
+        document.getElementById('tile-kpi-damaged').textContent = formatNum(totDmg);
+
+        const q = (state.filters.tileSearch || '').trim().toLowerCase();
+        const filtered = state.tileLogs.filter((t) => {
+          if (state.filters.tileFilter === 'Active' && t.status !== 'Active') return false;
+          if (state.filters.tileFilter === 'Completed Leftover' && t.status !== 'Completed Leftover') return false;
+          if (state.filters.tileFilter === 'Shortage' && t.availability !== 'Shortage' && getTileSummary(t).totalDamaged <= 0) return false;
+          if (q && !`${t.locationLabel || ''} ${t.tileSize || ''} ${t.notes || ''}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const container = document.getElementById('tile-list');
+        if (!filtered.length) {
+          container.innerHTML = `<div class="empty-state"><p>No company tile records yet</p><span>Tap "+ Add Tile Supply" to log tiles provided in a flat (e.g., 50 × 600×600) and run Morning/Afternoon balance checks.</span></div>`;
+          return;
+        }
+
+        container.innerHTML = filtered.map((t) => {
+          const st = getTileSummary(t);
+          const availBadge = t.availability === 'Verified Available'
+            ? '<span class="badge badge-green">✓ Available</span>'
+            : (t.availability === 'Shortage'
+              ? `<span class="badge badge-red">⚠ Shortage (${formatNum(st.startQty)}/${formatNum(st.provided)})</span>`
+              : '<span class="badge badge-amber">Pending Check</span>');
+
+          const statusBadge = t.status === 'Completed Leftover'
+            ? '<span class="badge badge-purple">Completed • Leftover</span>'
+            : (t.status === 'Returned / Transferred'
+              ? '<span class="badge badge-slate">Returned / Transferred</span>'
+              : '<span class="badge badge-blue">Active Flat</span>');
+
+          const recentChecks = st.checks.slice(0, 4);
+
+          return `
+            <div class="item-card">
+              <div class="item-header">
+                <div>
+                  <div class="item-title">${escapeHtml(t.locationLabel || 'General Flat')}</div>
+                  <div class="item-sub">Size: <strong>${escapeHtml(t.tileSize || '600×600')}</strong> • Supplied: ${escapeHtml(t.date || '')}</div>
+                </div>
+                ${statusBadge}
+              </div>
+
+              <div class="item-meta" style="margin-top:6px;">
+                ${availBadge}
+                ${st.latestCheck ? `<span class="badge badge-slate">Last ${escapeHtml(st.latestCheck.session)}: ${escapeHtml(st.latestCheck.date)}</span>` : '<span class="badge badge-slate">No daily check yet</span>'}
+              </div>
+
+              <div class="tile-metrics-grid">
+                <div class="tile-metric-box">
+                  <div class="tile-metric-lbl">Provided</div>
+                  <div class="tile-metric-val text-blue">${formatNum(st.provided)}</div>
+                </div>
+                <div class="tile-metric-box">
+                  <div class="tile-metric-lbl">Used</div>
+                  <div class="tile-metric-val text-green">${formatNum(st.usedQty)}</div>
+                </div>
+                <div class="tile-metric-box">
+                  <div class="tile-metric-lbl">Balance</div>
+                  <div class="tile-metric-val text-amber">${formatNum(st.latestBalance)}</div>
+                </div>
+                <div class="tile-metric-box">
+                  <div class="tile-metric-lbl">Dmg/Waste</div>
+                  <div class="tile-metric-val text-red">${formatNum(st.totalDamaged)}</div>
+                </div>
+              </div>
+
+              ${recentChecks.length ? `
+                <div class="tile-checks-box">
+                  ${recentChecks.map((c) => `
+                    <div class="tile-check-row">
+                      <span><strong>${escapeHtml(c.date)}</strong> • ${escapeHtml(c.session)}</span>
+                      <span>Bal: <strong class="text-amber">${formatNum(c.balanceQty)}</strong>${Number(c.damagedQty) > 0 ? ` • Dmg: <strong class="text-red">${formatNum(c.damagedQty)}</strong>` : ''}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+
+              ${t.notes ? `<div class="item-sub" style="margin-top:6px;font-style:italic;">Note: ${escapeHtml(t.notes)}</div>` : ''}
+
+              <div class="item-footer">
+                <button type="button" class="btn-mini btn-received" style="padding:6px 11px;font-size:0.76rem;" data-action="add-tile-check" data-id="${escapeHtml(t.id)}">+ Morning / Afternoon Check</button>
+                <div class="card-actions">
+                  <button type="button" class="btn-mini btn-edit" data-action="cycle-tile-status" data-id="${escapeHtml(t.id)}" title="Switch Active / Completed Leftover / Returned">Status ↻</button>
+                  <button type="button" class="btn-mini btn-edit" data-action="edit-tile" data-id="${escapeHtml(t.id)}">Edit</button>
+                  <button type="button" class="btn-mini btn-delete" data-action="del-tile" data-id="${escapeHtml(t.id)}">Delete</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      /* --- SITE STORE (DATE-WISE) RENDERER --- */
+      function renderSiteStore() {
+        const qsDate = document.getElementById('qs-date');
+        if (qsDate && !qsDate.value) qsDate.value = todayStr();
+
+        const unitSel = document.getElementById('qs-unit');
+        if (unitSel) {
+          const curU = unitSel.value;
+          unitSel.innerHTML = state.settings.units.map((u) => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+          if (curU && state.settings.units.includes(curU)) unitSel.value = curU;
+        }
+
+        const hist = document.getElementById('store-item-history');
+        if (hist) {
+          const names = Array.from(new Set(state.storeItems.map((s) => s.itemName).filter(Boolean)));
+          hist.innerHTML = names.map((n) => `<option value="${escapeHtml(n)}"></option>`).join('');
+        }
+
+        document.getElementById('store-filter-date').value = state.filters.storeDate;
+        document.getElementById('store-clear-filters').classList.toggle('active', !state.filters.storeDate && !state.filters.storeSearch);
+
+        document.getElementById('store-kpi-total').textContent = state.storeItems.length;
+        document.getElementById('store-kpi-instock').textContent = state.storeItems.filter((s) => s.status === 'In Stock' || s.status === 'Stock In').length;
+        document.getElementById('store-kpi-low').textContent = state.storeItems.filter((s) => s.status === 'Low Stock' || Number(s.quantity) <= 0).length;
+
+        const q = (state.filters.storeSearch || '').trim().toLowerCase();
+        const filtered = state.storeItems.filter((s) => {
+          if (state.filters.storeDate && s.date !== state.filters.storeDate) return false;
+          if (q && !`${s.itemName || ''} ${s.notes || ''} ${s.status || ''}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const container = document.getElementById('store-list');
+        if (!filtered.length) {
+          container.innerHTML = `<div class="empty-state"><p>No site store items found</p><span>Add items above to keep a date-wise record of your site store inventory.</span></div>`;
+          return;
+        }
+
+        // Group date-wise (newest date first)
+        const byDate = {};
+        filtered.forEach((s) => {
+          const d = s.date || 'No Date';
+          if (!byDate[d]) byDate[d] = [];
+          byDate[d].push(s);
+        });
+        const sortedDates = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
+
+        container.innerHTML = sortedDates.map((d) => {
+          const items = byDate[d];
+          return `
+            <div class="date-group-header">
+              <span>${escapeHtml(d)} (${escapeHtml(formatShortDate(d))})</span>
+              <span>${items.length} ${items.length === 1 ? 'item' : 'items'}</span>
+            </div>
+            ${items.map((s) => {
+              const stBadge = s.status === 'Low Stock' || Number(s.quantity) <= 0
+                ? 'badge-red'
+                : (s.status === 'Issued' ? 'badge-amber' : (s.status === 'Stock In' ? 'badge-blue' : 'badge-green'));
+              return `
+                <div class="item-card">
+                  <div class="item-header">
+                    <div>
+                      <div class="item-title">${escapeHtml(s.itemName)}</div>
+                      ${s.notes ? `<div class="item-sub">${escapeHtml(s.notes)}</div>` : ''}
+                    </div>
+                    <span class="badge ${stBadge}">${escapeHtml(s.status || 'In Stock')}</span>
+                  </div>
+                  <div class="item-footer">
+                    <div class="qty-stepper">
+                      <button type="button" data-action="store-qty-dec" data-id="${escapeHtml(s.id)}" aria-label="Decrease">−</button>
+                      <span>${formatNum(s.quantity)} ${escapeHtml(s.unit || '')}</span>
+                      <button type="button" data-action="store-qty-inc" data-id="${escapeHtml(s.id)}" aria-label="Increase">+</button>
+                    </div>
+                    <div class="card-actions">
+                      <button type="button" class="btn-mini btn-edit" data-action="edit-store" data-id="${escapeHtml(s.id)}">Edit</button>
+                      <button type="button" class="btn-mini btn-delete" data-action="del-store" data-id="${escapeHtml(s.id)}">Delete</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          `;
+        }).join('');
       }
 
       /* --- TAB 1: PROGRESS (GROUPED BY entryGroupId) --- */
@@ -2697,11 +3194,16 @@
           : state.progress.filter((p) => p.date === state.filters.progDate);
 
         const totalInc = filtered.reduce((s, p) => s + (Number(p.earnedIncome) || 0), 0);
+        const totalWage = filtered.reduce((s, p) => s + getProgressLabourCost(p), 0);
+        const totalNet = totalInc - totalWage;
         const totalHrs = filtered.reduce((s, p) => s + (Number(p.hoursWorked) || 0), 0);
 
-        document.getElementById('prog-kpi-output').textContent = summarizeAreas(filtered);
-        document.getElementById('prog-kpi-hours').textContent = `${formatNum(totalHrs)}h`;
+        document.getElementById('prog-kpi-output').textContent = `${summarizeAreas(filtered)} (${formatNum(totalHrs)}h)`;
         document.getElementById('prog-kpi-income').textContent = formatMoney(totalInc);
+        document.getElementById('prog-kpi-wage').textContent = totalWage > 0 ? `-${formatMoney(totalWage)}` : formatMoney(0);
+        const netEl = document.getElementById('prog-kpi-net');
+        netEl.textContent = `${totalNet >= 0 ? '+' : ''}${formatMoney(totalNet)}`;
+        netEl.className = `kpi-strip-val ${totalNet >= 0 ? 'val-green' : 'val-red'}`;
 
         const container = document.getElementById('prog-list');
         if (!filtered.length) {
@@ -2724,6 +3226,8 @@
 
         container.innerHTML = groups.map((g) => {
           const gIncome = g.items.reduce((s, x) => s + (Number(x.earnedIncome) || 0), 0);
+          const gWage = g.items.reduce((s, x) => s + getProgressLabourCost(x), 0);
+          const gNet = gIncome - gWage;
           const gHours = g.items.reduce((s, x) => s + (Number(x.hoursWorked) || 0), 0);
           const isMulti = g.items.length > 1;
 
@@ -2734,17 +3238,20 @@
                   <div class="item-title">${escapeHtml(g.worker || 'Worker')}</div>
                   <div class="item-sub">${escapeHtml(g.locationLabel || 'General Site')}</div>
                 </div>
-                <span class="badge badge-green">${formatMoney(gIncome)}</span>
+                <span class="badge ${gNet >= 0 ? 'badge-green' : 'badge-red'}">Net: ${gNet >= 0 ? '+' : ''}${formatMoney(gNet)}</span>
               </div>
 
               ${isMulti ? `
                 <div class="group-sub-list">
-                  ${g.items.map((it) => `
+                  ${g.items.map((it) => {
+                    const rWage = getProgressLabourCost(it);
+                    return `
                     <div class="group-sub-item">
                       <span><strong>${escapeHtml(it.workTypeName || it.task || 'Work')}</strong> (${formatNum(it.quantity)} ${escapeHtml(it.unit || '')})</span>
-                      <span>${formatNum(it.hoursWorked || 0)}h • <strong class="text-green">${formatMoney(it.earnedIncome || 0)}</strong></span>
+                      <span>${formatNum(it.hoursWorked || 0)}h • <strong class="text-green">${formatMoney(it.earnedIncome || 0)}</strong>${rWage > 0 ? ` • <strong class="text-red">-${formatMoney(rWage)}</strong>` : ''}</span>
                     </div>
-                  `).join('')}
+                  `;
+                  }).join('')}
                 </div>
               ` : `
                 <div class="item-meta">
@@ -2753,6 +3260,11 @@
                   <span class="badge badge-slate">${formatNum(gHours)}h</span>
                 </div>
               `}
+
+              <div class="item-meta" style="margin-top:7px;">
+                <span class="badge badge-slate">Earned: ${formatMoney(gIncome)}</span>
+                <span class="badge ${gWage > 0 ? 'badge-red' : 'badge-slate'}">Wage: ${gWage > 0 ? '-' : ''}${formatMoney(gWage)}</span>
+              </div>
 
               ${g.remarks ? `<div class="item-sub" style="margin-top:6px;font-style:italic;">Note: ${escapeHtml(g.remarks)}</div>` : ''}
               <div class="item-footer">
@@ -2828,6 +3340,24 @@
               amount: Number(e.amount) || 0, badge: e.category
             });
           });
+
+          // Show auto-deducted worker wages from progress (skipping any date+worker with a manual wage expense)
+          if (state.filters.finCategory === 'ALL' || isWageExpenseCategory(state.filters.finCategory)) {
+            const manualWageKeys = getManualWageKeySet(state.expenses);
+            state.progress.forEach((p) => {
+              if (state.filters.finDate && p.date !== state.filters.finDate) return;
+              const wCost = getProgressLabourCost(p);
+              if (wCost <= 0) return;
+              const key = `${p.date || ''}::${(p.worker || '').trim().toLowerCase()}`;
+              if (manualWageKeys.has(key)) return;
+              feed.push({
+                kind: 'auto_wage', id: p.entryGroupId || p.id, date: p.date || '', createdAt: p.createdAt || '',
+                title: `Worker Wage: ${p.worker || 'Worker'} (${formatNum(p.hoursWorked || 0)}h)`,
+                subtitle: `Auto-deducted • ${p.locationLabel || 'General Site'}`,
+                amount: wCost, badge: 'Worker Wage (Auto)'
+              });
+            });
+          }
         }
         feed.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
 
@@ -2838,8 +3368,8 @@
         }
 
         container.innerHTML = feed.map((item) => {
-          const isInc = item.kind !== 'expense';
-          const actions = item.kind === 'prog_income'
+          const isInc = item.kind === 'prog_income' || item.kind === 'manual_income';
+          const actions = (item.kind === 'prog_income' || item.kind === 'auto_wage')
             ? `<button type="button" class="btn-mini btn-edit" data-action="edit-progress-group" data-id="${escapeHtml(item.id)}">Edit Work</button>`
             : item.kind === 'manual_income'
               ? `<button type="button" class="btn-mini btn-edit" data-action="edit-income" data-id="${escapeHtml(item.id)}">Edit</button><button type="button" class="btn-mini btn-delete" data-action="del-income" data-id="${escapeHtml(item.id)}">Delete</button>`
@@ -3033,17 +3563,29 @@
         }).join('');
       }
 
-      /* --- TAB 5: REPORTS --- */
+      /* --- TAB 5: REPORTS (Serial Worker Progress Bars + Daily / Lifetime / From-To) --- */
       function renderReports() {
         const tf = state.filters.repTimeframe;
-        const tfLabels = { day: `Daily (${state.filters.repDate})`, week: 'Weekly (7d)', month: 'This Month', lifetime: 'All-Time' };
-        document.getElementById('rep-active-period-badge').textContent = tfLabels[tf];
+        const fromD = state.filters.repFromDate;
+        const toD = state.filters.repToDate;
+
+        const badgeLabel = tf === 'day'
+          ? `Daily (${state.filters.repDate})`
+          : (tf === 'range' ? `${fromD || '...'} → ${toD || '...'}` : 'Lifetime (All-Time)');
+        document.getElementById('rep-active-period-badge').textContent = badgeLabel;
+        document.getElementById('rep-fin-period-badge').textContent = badgeLabel;
 
         document.querySelectorAll('#rep-timeframe-tabs button').forEach((b) => {
           b.classList.toggle('active', b.dataset.tf === tf);
         });
 
-        const activeM = computePeriodMetrics(tf, state.filters.repDate);
+        document.getElementById('rep-day-wrap').style.display = tf === 'day' ? 'flex' : 'none';
+        document.getElementById('rep-range-wrap').style.display = tf === 'range' ? 'grid' : 'none';
+        document.getElementById('rep-date-input').value = state.filters.repDate;
+        document.getElementById('rep-from-date').value = fromD;
+        document.getElementById('rep-to-date').value = toD;
+
+        const activeM = computePeriodMetrics(tf, state.filters.repDate, fromD, toD);
         document.getElementById('rep-ov-area').textContent = activeM.workAreaStr;
         document.getElementById('rep-ov-income').textContent = formatMoney(activeM.totalIncome);
         document.getElementById('rep-ov-expense').textContent = formatMoney(activeM.totalExpense);
@@ -3054,7 +3596,7 @@
         const catsEl = document.getElementById('rep-expense-cats');
         const catEntries = Object.entries(activeM.catTotals).sort((a, b) => b[1] - a[1]);
         if (!catEntries.length) {
-          catsEl.innerHTML = `<div class="item-sub" style="text-align:center;padding:6px;">No expenses recorded for this period.</div>`;
+          catsEl.innerHTML = `<div class="item-sub" style="text-align:center;padding:6px;">No expenses or wages recorded for this period.</div>`;
         } else {
           const maxCat = Math.max(...catEntries.map((c) => c[1]), 1);
           catsEl.innerHTML = catEntries.map(([cat, amt], idx) => `
@@ -3071,10 +3613,10 @@
         }
 
         const compareRows = [
-          ['Daily', computePeriodMetrics('day', todayStr())],
-          ['Weekly (7d)', computePeriodMetrics('week', todayStr())],
-          ['Monthly', computePeriodMetrics('month', todayStr())],
-          ['All-Time', computePeriodMetrics('lifetime', todayStr())]
+          ['Daily (Today)', computePeriodMetrics('day', todayStr())],
+          ['Last 7 Days', computePeriodMetrics('week', todayStr())],
+          ['This Month', computePeriodMetrics('month', todayStr())],
+          ['Lifetime', computePeriodMetrics('lifetime', todayStr())]
         ];
         document.getElementById('rep-compare-tbody').innerHTML = compareRows.map(([lbl, m]) => `
           <tr>
@@ -3085,10 +3627,6 @@
             <td class="${m.netProfit >= 0 ? 'text-green' : 'text-red'}" style="font-weight:800;">${m.netProfit >= 0 ? '+' : ''}${formatMoney(m.netProfit)}</td>
           </tr>
         `).join('');
-
-        const dateInp = document.getElementById('rep-date-input');
-        dateInp.value = state.filters.repDate;
-        dateInp.style.display = tf === 'day' ? 'block' : 'none';
 
         const wtSel = document.getElementById('rep-filter-worktype');
         const wtNames = new Set(state.settings.workRates.map((r) => r.name));
@@ -3109,84 +3647,64 @@
           return true;
         });
 
-        const legendEl = document.getElementById('rep-legend');
         const chartEl = document.getElementById('rep-chart-container');
-
         if (!filtered.length) {
-          document.getElementById('rep-kpi-top').textContent = '—';
-          document.getElementById('rep-kpi-low').textContent = '—';
-          legendEl.innerHTML = '';
-          chartEl.innerHTML = `<div class="empty-state" style="border:none;padding:20px 8px;"><p>No worker production data for this filter</p><span>Switch period or log daily work progress.</span></div>`;
+          chartEl.innerHTML = `<div class="empty-state" style="border:none;padding:20px 8px;"><p>No worker progress data for this period</p><span>Switch between Daily, Lifetime, or From – To dates above.</span></div>`;
           return;
         }
 
         const workerMap = {};
-        const segKeys = new Set();
-        let grandTotal = 0;
-
         filtered.forEach((p) => {
           const wName = p.worker || 'Unassigned';
           const qty = Number(p.quantity) || 0;
+          const hrs = Number(p.hoursWorked) || 0;
+          const inc = Number(p.earnedIncome) || 0;
+          const wage = getProgressLabourCost(p);
           const unit = p.unit || 'sq.m';
-          const segKey = `${p.locationLabel || 'General Site'} (${p.workTypeName || p.task || 'Work'})`;
-          segKeys.add(segKey);
-          grandTotal += qty;
-          if (!workerMap[wName]) workerMap[wName] = { worker: wName, total: 0, units: new Set(), segments: {} };
-          workerMap[wName].total += qty;
+          const wt = p.workTypeName || p.task || 'Work';
+
+          if (!workerMap[wName]) {
+            workerMap[wName] = { worker: wName, totalQty: 0, totalHours: 0, earned: 0, wage: 0, units: new Set(), breakdown: {} };
+          }
+          workerMap[wName].totalQty += qty;
+          workerMap[wName].totalHours += hrs;
+          workerMap[wName].earned += inc;
+          workerMap[wName].wage += wage;
           workerMap[wName].units.add(unit);
-          if (!workerMap[wName].segments[segKey]) workerMap[wName].segments[segKey] = { key: segKey, qty: 0, unit };
-          workerMap[wName].segments[segKey].qty += qty;
+          const bKey = `${wt} (${unit})`;
+          workerMap[wName].breakdown[bKey] = (workerMap[wName].breakdown[bKey] || 0) + qty;
         });
 
-        const ranked = Object.values(workerMap).sort((a, b) => b.total - a.total);
-        const maxVal = Math.max(...ranked.map((r) => r.total), 1);
-        const avgVal = grandTotal / ranked.length;
-        const colorMap = {};
-        Array.from(segKeys).forEach((k, idx) => { colorMap[k] = CHART_PALETTE[idx % CHART_PALETTE.length]; });
-
-        document.getElementById('rep-kpi-top').textContent = `${ranked[0].worker} (${formatNum(ranked[0].total)})`;
-        document.getElementById('rep-kpi-low').textContent = `${ranked[ranked.length - 1].worker} (${formatNum(ranked[ranked.length - 1].total)})`;
-
-        legendEl.innerHTML = Array.from(segKeys).map((k) => `
-          <span class="legend-item"><span class="legend-swatch" style="background:${colorMap[k]};"></span><span>${escapeHtml(k)}</span></span>
-        `).join('');
+        // Serial ranking from highest work output to lowest
+        const ranked = Object.values(workerMap).sort((a, b) => b.totalQty - a.totalQty || b.earned - a.earned);
+        const maxQty = Math.max(...ranked.map((r) => r.totalQty), 1);
 
         chartEl.innerHTML = ranked.map((w, idx) => {
-          let tier = '<span class="badge badge-amber">Average</span>';
-          if (ranked.length === 1 || w.total >= avgVal * 1.15 || idx === 0) tier = '<span class="badge badge-green">High</span>';
-          else if (w.total <= avgVal * 0.85 || (ranked.length > 2 && idx === ranked.length - 1)) tier = '<span class="badge badge-red">Low</span>';
-
-          const segList = Object.values(w.segments).sort((a, b) => b.qty - a.qty);
-          let cursorX = 0;
-          const rects = segList.map((seg) => {
-            const width = (seg.qty / maxVal) * 100;
-            const r = `<rect x="${cursorX.toFixed(2)}" y="2" width="${Math.max(width, 0.8).toFixed(2)}" height="20" fill="${colorMap[seg.key]}" rx="2"><title>${escapeHtml(seg.key)}: ${formatNum(seg.qty)} ${escapeHtml(seg.unit)}</title></rect>`;
-            cursorX += width;
-            return r;
-          }).join('');
+          const pct = Math.max(Math.round((w.totalQty / maxQty) * 100), 4);
           const uLabel = w.units.size === 1 ? Array.from(w.units)[0] : 'units';
+          const net = w.earned - w.wage;
+          const barColor = CHART_PALETTE[idx % CHART_PALETTE.length];
+          const pills = Object.entries(w.breakdown).sort((a, b) => b[1] - a[1]).map(([k, v]) =>
+            `<span class="area-pill"><span class="area-pill-dot" style="background:${barColor};"></span><span>${escapeHtml(k)}: <strong>${formatNum(v)}</strong></span></span>`
+          ).join('');
 
           return `
-            <div class="worker-chart-row">
-              <div class="worker-chart-head">
+            <div class="serial-worker-row">
+              <div class="serial-worker-top">
                 <div class="worker-name-wrap">
                   <span class="worker-rank">#${idx + 1}</span>
-                  <strong style="font-size:0.93rem;">${escapeHtml(w.worker)}</strong>
-                  ${tier}
+                  <strong style="font-size:0.94rem;">${escapeHtml(w.worker)}</strong>
                 </div>
-                <span class="worker-total-label">${formatNum(w.total)} ${escapeHtml(uLabel)}</span>
+                <span class="worker-total-label">${formatNum(w.totalQty)} ${escapeHtml(uLabel)} <span style="font-size:0.75rem;color:var(--text-muted);font-weight:700;">(${pct}%)</span></span>
               </div>
-              <div class="svg-bar-wrap">
-                <svg viewBox="0 0 100 24" preserveAspectRatio="none"><rect x="0" y="2" width="100" height="20" fill="#e2e8f0" rx="4"></rect>${rects}</svg>
+              <div class="serial-prog-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+                <div class="serial-prog-fill" style="width:${pct}%;background:${barColor};"></div>
               </div>
-              <div class="area-pills">
-                ${segList.map((seg) => `
-                  <span class="area-pill">
-                    <span class="area-pill-dot" style="background:${colorMap[seg.key]};"></span>
-                    <span>${escapeHtml(seg.key)}: <strong>${formatNum(seg.qty)} ${escapeHtml(seg.unit)}</strong></span>
-                  </span>
-                `).join('')}
+              <div class="serial-worker-sub">
+                <span>${formatNum(w.totalHours)}h worked</span>
+                <span>Earned: <strong class="text-green">${formatMoney(w.earned)}</strong> • Wage: <strong class="text-red">-${formatMoney(w.wage)}</strong> • Net: <strong class="${net >= 0 ? 'text-green' : 'text-red'}">${net >= 0 ? '+' : ''}${formatMoney(net)}</strong></span>
               </div>
+              <div class="area-pills" style="margin-top:6px;">${pills}</div>
             </div>
           `;
         }).join('');
@@ -3234,7 +3752,8 @@
         const listConfigs = [
           { key: 'expenseCategories', label: 'Expense Categories', placeholder: 'Add category...' },
           { key: 'areaTypes', label: 'Area Types (Room, Master Bath...)', placeholder: 'Add area type...' },
-          { key: 'units', label: 'Measurement Units', placeholder: 'Add unit...' }
+          { key: 'units', label: 'Measurement Units', placeholder: 'Add unit...' },
+          { key: 'tileSizes', label: 'Tile Sizes (600×600, 1200×600...)', placeholder: 'Add tile size...' }
         ];
         document.getElementById('master-lists-container').innerHTML = listConfigs.map((itemCfg) => `
           <div class="form-group" style="padding-top:10px;border-top:1px solid var(--border-light);">
@@ -3311,9 +3830,11 @@
               </div>
             </div>
 
-            <div class="inline-add" style="margin-top:-4px;margin-bottom:10px;">
-              <input type="text" id="pf-new-worker" placeholder="Quick add worker name...">
-              <button type="button" id="pf-add-worker-btn">+ Add Worker</button>
+            <div id="pf-wage-banner" class="wage-info-banner"></div>
+            <div class="inline-add" style="margin-top:-2px;margin-bottom:10px;">
+              <input type="text" id="pf-new-worker" placeholder="Quick add worker...">
+              <input type="number" step="any" min="0" id="pf-new-worker-wage" placeholder="Wage/day" style="max-width:92px;">
+              <button type="button" id="pf-add-worker-btn">+ Add</button>
             </div>
 
             <div class="form-group">
@@ -3331,9 +3852,19 @@
               + Add Another Work Type
             </button>
 
-            <div class="live-preview-box">
-              <span>Total: <span id="pf-total-hours">10h</span></span>
-              <span id="pf-total-earned">0</span>
+            <div class="live-preview-box" style="flex-direction:column;align-items:stretch;gap:4px;">
+              <div style="display:flex;justify-content:space-between;font-size:0.8rem;">
+                <span>Earned (<span id="pf-total-hours">10h</span>)</span>
+                <span id="pf-total-earned">0</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:#991b1b;">
+                <span>Worker Wage Deduction</span>
+                <span id="pf-total-wage">-0</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;border-top:1px dashed #6ee7b7;padding-top:4px;font-size:0.9rem;">
+                <span>Net Profit</span>
+                <span id="pf-total-net">0</span>
+              </div>
             </div>
 
             <div class="form-group">
@@ -3347,7 +3878,10 @@
 
         const rowsContainer = document.getElementById('wt-rows-container');
         const totalEarnedEl = document.getElementById('pf-total-earned');
+        const totalWageEl = document.getElementById('pf-total-wage');
+        const totalNetEl = document.getElementById('pf-total-net');
         const totalHoursEl = document.getElementById('pf-total-hours');
+        const workerSelEl = document.getElementById('pf-worker');
 
         const buildRateOptions = (selId, selName) => state.settings.workRates.map((r) =>
           `<option value="${escapeHtml(r.id)}" ${(r.id === selId || r.name === selName) ? 'selected' : ''}>${escapeHtml(r.name)} (${formatMoney(r.rate)}/${escapeHtml(r.unit)})</option>`
@@ -3356,6 +3890,9 @@
         const recalcAllRows = () => {
           let grand = 0;
           let sumHrs = 0;
+          const wObj = getWorkerObj(workerSelEl.value);
+          const dailyWage = wObj ? Number(wObj.dailyWage) || 0 : 0;
+
           rowsContainer.querySelectorAll('.wt-row-card').forEach((card, i) => {
             card.querySelector('.wt-row-num').textContent = `Work Item #${i + 1}`;
             const sel = card.querySelector('.wt-sel');
@@ -3370,9 +3907,26 @@
             card.querySelector('.wt-unit-lbl').textContent = `${unit} @ ${formatMoney(rate)}`;
             card.querySelector('.wt-earned-lbl').textContent = formatMoney(earned);
           });
+
+          const wageBannerEl = document.getElementById('pf-wage-banner');
+          if (wageBannerEl) {
+            if (dailyWage > 0) {
+              wageBannerEl.className = 'wage-info-banner';
+              wageBannerEl.innerHTML = `<span>Worker Rate: <strong>${formatMoney(dailyWage)}/day</strong> (${formatMoney(dailyWage / 10)}/hr)</span><span>Auto-deducted</span>`;
+            } else {
+              wageBannerEl.className = 'wage-info-banner warn';
+              wageBannerEl.innerHTML = `<span>⚠ No daily wage set for ${escapeHtml(workerSelEl.value || 'worker')}</span><span>Set in Rates</span>`;
+            }
+          }
+          const totalWage = dailyWage > 0 ? Number(((dailyWage / 10) * sumHrs).toFixed(currencyDecimals())) : 0;
+          const net = grand - totalWage;
           totalHoursEl.textContent = `${formatNum(sumHrs)}h`;
           totalEarnedEl.textContent = formatMoney(grand);
+          totalWageEl.textContent = totalWage > 0 ? `-${formatMoney(totalWage)}` : formatMoney(0);
+          totalNetEl.textContent = `${net >= 0 ? '+' : ''}${formatMoney(net)}`;
+          totalNetEl.style.color = net >= 0 ? '#065f46' : '#dc2626';
         };
+        workerSelEl.addEventListener('change', recalcAllRows);
 
         const addWorkTypeRow = (initial = null) => {
           const existingCount = rowsContainer.querySelectorAll('.wt-row-card').length;
@@ -3424,18 +3978,26 @@
 
         document.getElementById('pf-add-worker-btn').onclick = async () => {
           const inp = document.getElementById('pf-new-worker');
+          const wageInp = document.getElementById('pf-new-worker-wage');
           const name = inp.value.trim();
+          const wage = Number(wageInp.value) || 0;
           if (!name) return;
-          if (!getWorkerObj(name)) {
-            state.settings.workers.push({ name, dailyWage: 0 });
-            await DB.saveSetting('workers', state.settings.workers);
+          const existing = getWorkerObj(name);
+          if (existing) {
+            if (wage > 0) existing.dailyWage = wage;
+          } else {
+            state.settings.workers.push({ name, dailyWage: wage });
           }
+          await DB.saveSetting('workers', state.settings.workers);
+          await onDataChanged(true);
           const wSel = document.getElementById('pf-worker');
           wSel.innerHTML = state.settings.workers.map((w) =>
             `<option value="${escapeHtml(w.name)}" ${w.name === name ? 'selected' : ''}>${escapeHtml(w.name)}${w.dailyWage > 0 ? ` (${formatMoney(w.dailyWage)}/day)` : ''}</option>`
           ).join('');
           inp.value = '';
-          showToast(`Added worker "${name}"`);
+          wageInp.value = '';
+          recalcAllRows();
+          showToast(`Added worker "${name}"${wage > 0 ? ` (${formatMoney(wage)}/day)` : ''}`);
         };
 
         document.getElementById('progress-form').onsubmit = async (e) => {
@@ -3611,6 +4173,15 @@
       function openUnitForm(editItem = null) {
         const isEdit = Boolean(editItem);
         const u = editItem || { building: '', flat: '', areaType: state.settings.areaTypes[0] || 'Master Bathroom', status: 'Not Started', notes: '' };
+
+        const buildAreaSelect = (selectedVal) =>
+          state.settings.areaTypes.map((a) => `<option value="${escapeHtml(a)}" ${a === selectedVal ? 'selected' : ''}>${escapeHtml(a)}</option>`).join('');
+
+        const buildAreaChips = () =>
+          state.settings.areaTypes.map((a, idx) =>
+            `<span class="chip">${escapeHtml(a)}<button type="button" data-uf-area-del="${idx}" title="Remove area type">&times;</button></span>`
+          ).join('');
+
         openModal(isEdit ? 'Edit Site Unit' : 'Add Site Unit / Area', `
           <form id="unit-form">
             <div class="form-row">
@@ -3618,13 +4189,68 @@
               <div class="form-group"><label class="form-label">Flat</label><input type="text" name="flat" class="form-control" placeholder="e.g., Flat A" value="${escapeHtml(u.flat)}" required></div>
             </div>
             <div class="form-row">
-              <div class="form-group"><label class="form-label">Area Type</label><select name="areaType" class="form-control">${state.settings.areaTypes.map((a) => `<option value="${escapeHtml(a)}" ${a === u.areaType ? 'selected' : ''}>${escapeHtml(a)}</option>`).join('')}</select></div>
-              <div class="form-group"><label class="form-label">Status</label><select name="status" class="form-control">${['Not Started', 'In Progress', 'Completed'].map((s) => `<option value="${s}" ${u.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+              <div class="form-group">
+                <label class="form-label">Area Type</label>
+                <select name="areaType" id="uf-area-select" class="form-control">${buildAreaSelect(u.areaType)}</select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-control">${['Not Started', 'In Progress', 'Completed'].map((s) => `<option value="${s}" ${u.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+              </div>
             </div>
+
+            <div class="form-group" style="background:var(--bg-subtle);border:1px solid var(--border-light);border-radius:10px;padding:10px;">
+              <label class="form-label" style="margin-bottom:4px;">Add or Remove Area Types</label>
+              <div class="inline-add" style="margin-top:0;margin-bottom:8px;">
+                <input type="text" id="uf-new-area-inp" placeholder="e.g., Majlis, Lobby, Store Room...">
+                <button type="button" id="uf-add-area-btn">+ Add Area</button>
+              </div>
+              <div class="chip-list" id="uf-area-chips" style="margin:0;">${buildAreaChips()}</div>
+            </div>
+
             <div class="form-group"><label class="form-label">Notes</label><textarea name="notes" class="form-control">${escapeHtml(u.notes || '')}</textarea></div>
             <button type="submit" class="btn btn-primary">${isEdit ? 'Update Unit' : 'Save Unit'}</button>
           </form>
         `);
+
+        const refreshAreaUI = (selectName) => {
+          const sel = document.getElementById('uf-area-select');
+          const cur = selectName || sel.value;
+          sel.innerHTML = buildAreaSelect(state.settings.areaTypes.includes(cur) ? cur : state.settings.areaTypes[0]);
+          const chipsWrap = document.getElementById('uf-area-chips');
+          chipsWrap.innerHTML = buildAreaChips();
+          bindChipDeletes();
+        };
+
+        const bindChipDeletes = () => {
+          modalBody.querySelectorAll('[data-uf-area-del]').forEach((btn) => {
+            btn.onclick = async () => {
+              if (state.settings.areaTypes.length <= 1) { showToast('Keep at least one area type'); return; }
+              const idx = Number(btn.dataset.ufAreaDel);
+              const removed = state.settings.areaTypes.splice(idx, 1)[0];
+              await DB.saveSetting('areaTypes', state.settings.areaTypes);
+              await onDataChanged(true);
+              refreshAreaUI();
+              showToast(`Removed "${removed}"`);
+            };
+          });
+        };
+        bindChipDeletes();
+
+        document.getElementById('uf-add-area-btn').onclick = async () => {
+          const inp = document.getElementById('uf-new-area-inp');
+          const val = (inp.value || '').trim();
+          if (!val) return;
+          if (!state.settings.areaTypes.includes(val)) {
+            state.settings.areaTypes.push(val);
+            await DB.saveSetting('areaTypes', state.settings.areaTypes);
+            await onDataChanged(true);
+          }
+          inp.value = '';
+          refreshAreaUI(val);
+          showToast(`Added area type "${val}"`);
+        };
+
         document.getElementById('unit-form').onsubmit = async (e) => {
           e.preventDefault();
           const fd = new FormData(e.target);
@@ -3636,6 +4262,285 @@
             createdAt: isEdit ? (editItem.createdAt || now) : now, updatedAt: now
           });
           closeModal(); await onDataChanged(); renderAll(); showToast('Unit saved');
+        };
+      }
+
+      /* --- C. TILE CONTROL MODALS (Add/Edit Company Supply & Morning/Afternoon Checks) --- */
+      function openTileSupplyForm(editItem = null) {
+        const isEdit = Boolean(editItem);
+        const t = editItem || {
+          date: todayStr(), locationId: '', locationLabel: '',
+          tileSize: (state.settings.tileSizes || ['600×600'])[0],
+          providedQty: '', availability: 'Verified Available', actualFoundQty: '',
+          status: 'Active', notes: ''
+        };
+        const isCustomLoc = !t.locationId && t.locationLabel && !state.locations.some((l) => getLocationLabel(l) === t.locationLabel);
+
+        const buildSizeOpts = (selSize) =>
+          (state.settings.tileSizes || ['600×600', '1200×600']).map((sz) =>
+            `<option value="${escapeHtml(sz)}" ${sz === selSize ? 'selected' : ''}>${escapeHtml(sz)}</option>`
+          ).join('');
+
+        openModal(isEdit ? 'Edit Flat Tile Supply' : 'Company Tile Supply (Flat)', `
+          <form id="tile-supply-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Supply Date</label>
+                <input type="date" name="date" class="form-control" value="${escapeHtml(t.date || todayStr())}" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Flat Status</label>
+                <select name="status" class="form-control">
+                  ${['Active', 'Completed Leftover', 'Returned / Transferred'].map((s) => `<option value="${s}" ${t.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Flat / Unit</label>
+              <select name="locationId" id="tf-loc-select" class="form-control">
+                ${buildUnitSelectOptions(t.locationId, t.locationLabel)}
+              </select>
+              <input type="text" name="customLocation" id="tf-loc-custom" class="form-control" style="margin-top:6px;${isCustomLoc ? '' : 'display:none;'}" placeholder="e.g., L7 - Flat A" value="${escapeHtml(isCustomLoc ? t.locationLabel : '')}">
+            </div>
+
+            <div class="inline-add" style="margin-top:-2px;margin-bottom:10px;">
+              <input type="text" id="tf-new-size" placeholder="Add new tile size (e.g., 900×900)...">
+              <button type="button" id="tf-add-size-btn">+ Size</button>
+            </div>
+
+            <div class="section-title" style="margin-top:4px;">Tile Sizes &amp; Company Provided Quantities</div>
+            <div id="tf-rows-container"></div>
+
+            ${!isEdit ? `<button type="button" class="btn btn-outline" id="btn-add-tile-row" style="min-height:38px;margin-bottom:12px;border-style:dashed;color:var(--brand-blue-dark);border-color:var(--brand-blue);">+ Add Another Tile Size for This Flat</button>` : ''}
+
+            <div class="form-group">
+              <label class="form-label">Notes (Optional)</label>
+              <textarea name="notes" class="form-control" placeholder="e.g., Stacked near master bath, check boxes...">${escapeHtml(t.notes || '')}</textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">${isEdit ? 'Update Tile Record' : 'Save Company Tile Supply'}</button>
+          </form>
+        `);
+
+        const rowsWrap = document.getElementById('tf-rows-container');
+        const locSel = document.getElementById('tf-loc-select');
+        const locCustom = document.getElementById('tf-loc-custom');
+        locSel.onchange = () => { locCustom.style.display = locSel.value === '__CUSTOM__' ? 'block' : 'none'; };
+
+        const addTileRow = (initData = null) => {
+          const count = rowsWrap.querySelectorAll('.wt-row-card').length;
+          const div = document.createElement('div');
+          div.className = 'wt-row-card';
+          const availVal = initData ? (initData.availability || 'Verified Available') : 'Verified Available';
+          div.innerHTML = `
+            <div class="wt-row-top">
+              <span class="wt-row-num">Tile Batch #${count + 1}</span>
+              ${(!isEdit && count > 0) ? `<button type="button" class="wt-row-remove">&times;</button>` : ''}
+            </div>
+            <div class="form-row" style="margin-bottom:6px;">
+              <div>
+                <label class="form-label">Tile Size</label>
+                <select class="form-control tf-size-sel" style="min-height:40px;">${buildSizeOpts(initData ? initData.tileSize : '')}</select>
+              </div>
+              <div>
+                <label class="form-label">Provided Qty (pcs)</label>
+                <input type="number" step="any" min="0" class="form-control tf-prov-qty" style="min-height:40px;" placeholder="e.g., 50" value="${initData ? escapeHtml(initData.providedQty) : ''}" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label class="form-label">Availability Check</label>
+                <select class="form-control tf-avail-sel" style="min-height:38px;font-size:0.84rem;">
+                  ${['Verified Available', 'Pending Check', 'Shortage'].map((a) => `<option value="${a}" ${a === availVal ? 'selected' : ''}>${a}</option>`).join('')}
+                </select>
+              </div>
+              <div class="tf-found-wrap" style="${availVal === 'Shortage' ? '' : 'display:none;'}">
+                <label class="form-label">Actual Found Qty</label>
+                <input type="number" step="any" min="0" class="form-control tf-found-qty" style="min-height:38px;" placeholder="Actual pcs" value="${initData && initData.actualFoundQty !== undefined ? escapeHtml(initData.actualFoundQty) : ''}">
+              </div>
+            </div>
+          `;
+          rowsWrap.appendChild(div);
+          const avSel = div.querySelector('.tf-avail-sel');
+          const fWrap = div.querySelector('.tf-found-wrap');
+          avSel.onchange = () => { fWrap.style.display = avSel.value === 'Shortage' ? 'block' : 'none'; };
+          const rm = div.querySelector('.wt-row-remove');
+          if (rm) rm.onclick = () => div.remove();
+        };
+
+        addTileRow(isEdit ? t : null);
+        const addBtn = document.getElementById('btn-add-tile-row');
+        if (addBtn) addBtn.onclick = () => addTileRow(null);
+
+        document.getElementById('tf-add-size-btn').onclick = async () => {
+          const inp = document.getElementById('tf-new-size');
+          const val = (inp.value || '').trim();
+          if (!val) return;
+          if (!state.settings.tileSizes.includes(val)) {
+            state.settings.tileSizes.push(val);
+            await DB.saveSetting('tileSizes', state.settings.tileSizes);
+            await onDataChanged(true);
+          }
+          rowsWrap.querySelectorAll('.tf-size-sel').forEach((sel, idx, all) => {
+            const prev = idx === all.length - 1 ? val : sel.value;
+            sel.innerHTML = buildSizeOpts(prev);
+          });
+          inp.value = '';
+          showToast(`Added tile size "${val}"`);
+        };
+
+        document.getElementById('tile-supply-form').onsubmit = async (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const selLocId = fd.get('locationId');
+          let finalLocId = null, finalLocLabel = 'General Flat';
+          if (selLocId === '__CUSTOM__') finalLocLabel = (fd.get('customLocation') || '').trim() || 'General Flat';
+          else if (selLocId) {
+            const found = state.locations.find((l) => l.id === selLocId);
+            if (found) { finalLocId = found.id; finalLocLabel = getLocationLabel(found); }
+          }
+
+          const now = new Date().toISOString();
+          const cards = Array.from(rowsWrap.querySelectorAll('.wt-row-card'));
+          for (const card of cards) {
+            const tileSize = card.querySelector('.tf-size-sel').value;
+            const providedQty = Number(card.querySelector('.tf-prov-qty').value) || 0;
+            const availability = card.querySelector('.tf-avail-sel').value;
+            const foundRaw = card.querySelector('.tf-found-qty').value;
+            const actualFoundQty = availability === 'Shortage' && foundRaw !== '' ? Number(foundRaw) : null;
+
+            await DB.put('tileLogs', {
+              id: isEdit ? editItem.id : uid('tile'),
+              date: fd.get('date'),
+              locationId: finalLocId,
+              locationLabel: finalLocLabel,
+              tileSize,
+              providedQty,
+              availability,
+              actualFoundQty,
+              status: fd.get('status'),
+              checks: isEdit ? (editItem.checks || []) : [],
+              notes: (fd.get('notes') || '').trim(),
+              createdAt: isEdit ? (editItem.createdAt || now) : now,
+              updatedAt: now
+            });
+          }
+
+          closeModal();
+          await onDataChanged();
+          renderAll();
+          showToast(isEdit ? 'Tile record updated' : `Saved ${cards.length} tile supply batch(es)`);
+        };
+      }
+
+      function openTileCheckModal(tileRec) {
+        const st = getTileSummary(tileRec);
+        const hr = new Date().getHours();
+        const defaultSession = hr < 13 ? 'Morning Check' : 'Afternoon Check';
+
+        openModal(`Daily Tile Check — ${tileRec.tileSize}`, `
+          <div style="background:var(--bg-subtle);border:1px solid var(--border-light);border-radius:10px;padding:10px;margin-bottom:12px;font-size:0.82rem;">
+            <strong>${escapeHtml(tileRec.locationLabel)}</strong> • Size: <strong>${escapeHtml(tileRec.tileSize)}</strong><br>
+            Provided: <strong>${formatNum(st.provided)}</strong> • Last Balance: <strong class="text-amber">${formatNum(st.latestBalance)}</strong> • Damaged So Far: <strong class="text-red">${formatNum(st.totalDamaged)}</strong>
+          </div>
+          <form id="tile-check-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Check Date</label>
+                <input type="date" name="date" class="form-control" value="${todayStr()}" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Check Session</label>
+                <select name="session" class="form-control">
+                  <option value="Morning Check" ${defaultSession === 'Morning Check' ? 'selected' : ''}>Morning Check (Before Work)</option>
+                  <option value="Afternoon Check" ${defaultSession === 'Afternoon Check' ? 'selected' : ''}>Afternoon Check (After Leaving)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Balance Tiles Counted</label>
+                <input type="number" step="any" min="0" name="balanceQty" class="form-control" value="${escapeHtml(st.latestBalance)}" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Damaged / Wasted Today</label>
+                <input type="number" step="any" min="0" name="damagedQty" class="form-control" value="0" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Flat Completion Status</label>
+              <select name="flatStatus" class="form-control">
+                ${['Active', 'Completed Leftover', 'Returned / Transferred'].map((s) => `<option value="${s}" ${tileRec.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Check Note (Optional)</label>
+              <input type="text" name="note" class="form-control" placeholder="e.g., 2 tiles chipped during cutting, rest stacked safely">
+            </div>
+            <button type="submit" class="btn btn-success">Save Daily Tile Check</button>
+          </form>
+        `);
+
+        document.getElementById('tile-check-form').onsubmit = async (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const now = new Date().toISOString();
+          if (!Array.isArray(tileRec.checks)) tileRec.checks = [];
+          tileRec.checks.push({
+            id: uid('chk'),
+            date: fd.get('date'),
+            session: fd.get('session'),
+            balanceQty: Number(fd.get('balanceQty')) || 0,
+            damagedQty: Number(fd.get('damagedQty')) || 0,
+            note: (fd.get('note') || '').trim(),
+            createdAt: now
+          });
+          tileRec.status = fd.get('flatStatus');
+          tileRec.updatedAt = now;
+          await DB.put('tileLogs', tileRec);
+          closeModal();
+          await onDataChanged();
+          renderTileControl();
+          showToast(`${fd.get('session')} saved!`);
+        };
+      }
+
+      /* --- D. SITE STORE ITEM MODAL --- */
+      function openStoreItemForm(editItem = null) {
+        const isEdit = Boolean(editItem);
+        const s = editItem || { date: todayStr(), itemName: '', quantity: '', unit: state.settings.units[0] || 'pcs', status: 'In Stock', notes: '' };
+        openModal(isEdit ? 'Edit Site Store Item' : 'Add Site Store Item', `
+          <form id="store-item-form">
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Date</label><input type="date" name="date" class="form-control" value="${escapeHtml(s.date || todayStr())}" required></div>
+              <div class="form-group"><label class="form-label">Status</label><select name="status" class="form-control">${['In Stock', 'Stock In', 'Issued', 'Low Stock'].map((st) => `<option value="${st}" ${s.status === st ? 'selected' : ''}>${st}</option>`).join('')}</select></div>
+            </div>
+            <div class="form-group"><label class="form-label">Item Name</label><input type="text" name="itemName" list="store-item-history" class="form-control" value="${escapeHtml(s.itemName)}" required></div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Quantity</label><input type="number" step="any" min="0" name="quantity" class="form-control" value="${escapeHtml(s.quantity)}" required></div>
+              <div class="form-group"><label class="form-label">Unit</label><select name="unit" class="form-control">${state.settings.units.map((u) => `<option value="${escapeHtml(u)}" ${u === s.unit ? 'selected' : ''}>${escapeHtml(u)}</option>`).join('')}</select></div>
+            </div>
+            <div class="form-group"><label class="form-label">Notes / Shelf Location</label><input type="text" name="notes" class="form-control" value="${escapeHtml(s.notes || '')}"></div>
+            <button type="submit" class="btn btn-primary">${isEdit ? 'Update Store Item' : 'Save Store Item'}</button>
+          </form>
+        `);
+        document.getElementById('store-item-form').onsubmit = async (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const now = new Date().toISOString();
+          await DB.put('storeItems', {
+            id: isEdit ? editItem.id : uid('str'),
+            date: fd.get('date'),
+            itemName: (fd.get('itemName') || '').trim(),
+            quantity: Number(fd.get('quantity')) || 0,
+            unit: fd.get('unit'),
+            status: fd.get('status'),
+            notes: (fd.get('notes') || '').trim(),
+            createdAt: isEdit ? (editItem.createdAt || now) : now,
+            updatedAt: now
+          });
+          closeModal(); await onDataChanged(); renderSiteStore(); showToast('Store item saved');
         };
       }
 
@@ -3745,7 +4650,7 @@
             inp.onchange = async () => {
               state.settings.workers[Number(inp.dataset.wageIdx)].dailyWage = Number(inp.value) || 0;
               await DB.saveSetting('workers', state.settings.workers);
-              await onDataChanged(true); showToast('Wage updated');
+              await onDataChanged(true); renderAll(); showToast('Wage updated');
             };
           });
           modalBody.querySelectorAll('[data-rate-del]').forEach((btn) => {
@@ -3774,19 +4679,71 @@
         state.activeTab = tabName;
         document.querySelectorAll('.tab-view').forEach((s) => s.classList.toggle('active', s.id === `tab-${tabName}`));
         document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+        const gearBtn = document.getElementById('header-settings-btn');
+        if (gearBtn) gearBtn.classList.toggle('active', tabName === 'sync');
         document.getElementById('fab-add').classList.toggle('hidden', tabName === 'reports' || tabName === 'sync');
+      }
+
+      function switchMatSub(subName) {
+        state.activeMatSub = subName;
+        document.querySelectorAll('#mat-subtabs button').forEach((b) => b.classList.toggle('active', b.dataset.msub === subName));
+        document.querySelectorAll('.subtab-view').forEach((v) => v.classList.toggle('active', v.id === `msub-${subName}`));
       }
 
       function bindEvents() {
         document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
         document.getElementById('header-sync-pill').addEventListener('click', () => switchTab('sync'));
+        document.getElementById('header-settings-btn').addEventListener('click', () => switchTab('sync'));
         document.getElementById('btn-open-rates').addEventListener('click', openRatesModal);
+
+        document.querySelectorAll('#mat-subtabs button').forEach((b) => b.addEventListener('click', () => switchMatSub(b.dataset.msub)));
 
         document.getElementById('fab-add').addEventListener('click', () => {
           if (state.activeTab === 'progress') openProgressForm();
           else if (state.activeTab === 'finance') openExpenseForm();
-          else if (state.activeTab === 'orders') openOrderForm();
           else if (state.activeTab === 'units') openUnitForm();
+          else if (state.activeTab === 'materials') {
+            if (state.activeMatSub === 'tiles') openTileSupplyForm();
+            else if (state.activeMatSub === 'store') openStoreItemForm();
+            else openOrderForm();
+          }
+        });
+
+        // Tile Control Events
+        document.getElementById('btn-add-tile-supply').addEventListener('click', () => openTileSupplyForm());
+        document.getElementById('tile-search').addEventListener('input', (e) => { state.filters.tileSearch = e.target.value; renderTileControl(); });
+        document.querySelectorAll('#tile-filter-pills button').forEach((b) => b.addEventListener('click', () => {
+          state.filters.tileFilter = b.dataset.tfilter; renderTileControl();
+        }));
+
+        // Site Store Events
+        document.getElementById('quick-store-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const name = document.getElementById('qs-name').value.trim();
+          if (!name) return;
+          const now = new Date().toISOString();
+          await DB.put('storeItems', {
+            id: uid('str'),
+            date: document.getElementById('qs-date').value || todayStr(),
+            itemName: name,
+            quantity: Number(document.getElementById('qs-qty').value) || 0,
+            unit: document.getElementById('qs-unit').value,
+            status: document.getElementById('qs-status').value,
+            notes: document.getElementById('qs-note').value.trim(),
+            createdAt: now,
+            updatedAt: now
+          });
+          document.getElementById('qs-name').value = '';
+          document.getElementById('qs-qty').value = '';
+          document.getElementById('qs-note').value = '';
+          await onDataChanged(); renderSiteStore(); showToast(`Added "${name}" to Site Store`);
+        });
+        document.getElementById('store-filter-date').addEventListener('change', (e) => { state.filters.storeDate = e.target.value; renderSiteStore(); });
+        document.getElementById('store-search').addEventListener('input', (e) => { state.filters.storeSearch = e.target.value; renderSiteStore(); });
+        document.getElementById('store-clear-filters').addEventListener('click', () => {
+          state.filters.storeDate = ''; state.filters.storeSearch = '';
+          document.getElementById('store-search').value = '';
+          renderSiteStore();
         });
 
         document.getElementById('modal-close').addEventListener('click', closeModal);
@@ -3845,6 +4802,8 @@
         document.querySelectorAll('#unit-status-pills button').forEach((b) => b.addEventListener('click', () => { state.filters.unitStatus = b.dataset.ustatus; renderUnits(); }));
         document.querySelectorAll('#rep-timeframe-tabs button').forEach((b) => b.addEventListener('click', () => { state.filters.repTimeframe = b.dataset.tf; renderReports(); }));
         document.getElementById('rep-date-input').addEventListener('change', (e) => { state.filters.repDate = e.target.value || todayStr(); renderReports(); });
+        document.getElementById('rep-from-date').addEventListener('change', (e) => { state.filters.repFromDate = e.target.value; renderReports(); });
+        document.getElementById('rep-to-date').addEventListener('change', (e) => { state.filters.repToDate = e.target.value; renderReports(); });
         document.getElementById('rep-filter-worktype').addEventListener('change', (e) => { state.filters.repWorkType = e.target.value; renderReports(); });
         document.getElementById('rep-filter-unit').addEventListener('change', (e) => { state.filters.repUnit = e.target.value; renderReports(); });
 
@@ -3966,6 +4925,8 @@
           state.expenses = [];
           state.incomes = [];
           state.materials = [];
+          state.tileLogs = [];
+          state.storeItems = [];
           state.tombstones = [];
           state.localSnapshots = [];
           state.settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
@@ -4050,6 +5011,35 @@
             if (await showConfirm('Delete Unit?', 'Remove this unit?', 'Delete')) {
               await DB.delete('locations', id); await DB.recordTombstone('locations', id);
               await onDataChanged(); renderAll(); showToast('Deleted');
+            }
+          } else if (action === 'add-tile-check') {
+            const t = state.tileLogs.find((x) => x.id === id); if (t) openTileCheckModal(t);
+          } else if (action === 'cycle-tile-status') {
+            const t = state.tileLogs.find((x) => x.id === id); if (!t) return;
+            const cyc = ['Active', 'Completed Leftover', 'Returned / Transferred'];
+            t.status = cyc[(cyc.indexOf(t.status) + 1) % cyc.length];
+            t.updatedAt = new Date().toISOString();
+            await DB.put('tileLogs', t); await onDataChanged(); renderTileControl(); showToast(`Status → ${t.status}`);
+          } else if (action === 'edit-tile') {
+            const t = state.tileLogs.find((x) => x.id === id); if (t) openTileSupplyForm(t);
+          } else if (action === 'del-tile') {
+            if (await showConfirm('Delete Tile Record?', 'Remove this flat tile audit record?', 'Delete')) {
+              await DB.delete('tileLogs', id); await DB.recordTombstone('tileLogs', id);
+              await onDataChanged(); renderTileControl(); showToast('Deleted');
+            }
+          } else if (action === 'store-qty-inc' || action === 'store-qty-dec') {
+            const s = state.storeItems.find((x) => x.id === id); if (!s) return;
+            const delta = action === 'store-qty-inc' ? 1 : -1;
+            s.quantity = Math.max(0, Number((Number(s.quantity || 0) + delta).toFixed(2)));
+            if (s.quantity === 0) s.status = 'Low Stock';
+            s.updatedAt = new Date().toISOString();
+            await DB.put('storeItems', s); await onDataChanged(); renderSiteStore();
+          } else if (action === 'edit-store') {
+            const s = state.storeItems.find((x) => x.id === id); if (s) openStoreItemForm(s);
+          } else if (action === 'del-store') {
+            if (await showConfirm('Delete Store Item?', 'Remove this item from Site Store?', 'Delete')) {
+              await DB.delete('storeItems', id); await DB.recordTombstone('storeItems', id);
+              await onDataChanged(); renderSiteStore(); showToast('Deleted');
             }
           } else if (action === 'restore-local-snap') {
             const snap = state.localSnapshots.find((s) => s.date === id); if (!snap) return;
