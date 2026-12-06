@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b1120">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>ENASS — SiteLog Pro v7</title>
+  <title>ENASS — SiteLog Pro v8</title>
   <style>
     /* ==========================================================================
        1. DESIGN TOKENS & RESET (Exact ENASS v4 Navy/Blue/Silver Theme)
@@ -1170,6 +1170,88 @@
       background: #ffffff; border: 1px solid var(--border-light); border-radius: 8px; padding: 7px 9px;
     }
     .perm-check-item input { width: 16px; height: 16px; }
+
+    /* v8: Full Login Wall & Strict Lockdown */
+    body.auth-locked .app-header,
+    body.auth-locked .role-banner,
+    body.auth-locked .app-main,
+    body.auth-locked .fab,
+    body.auth-locked .bottom-nav {
+      display: none !important;
+    }
+    .auth-wall {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(160deg, #0b1120 0%, #111827 55%, #172554 100%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    body.auth-locked .auth-wall {
+      display: flex;
+    }
+    .auth-wall-card {
+      width: 100%;
+      max-width: 390px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 26px 22px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+      color: var(--text-primary);
+    }
+    .auth-wall-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .auth-wall-logo {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #0b0f17 0%, #162033 100%);
+      border: 1px solid rgba(148, 197, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      box-shadow: 0 8px 20px rgba(11, 17, 32, 0.35);
+    }
+    .auth-wall-title {
+      font-size: 1.3rem;
+      font-weight: 900;
+      letter-spacing: 1.4px;
+      color: #0b1120;
+    }
+    .auth-wall-sub {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .auth-wall-err {
+      background: var(--danger-soft);
+      color: var(--danger-dark);
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .auth-wall-err.show { display: block; }
+    .auth-wall-footer {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
     .nav-btn.active { color: var(--brand-blue-dark); }
     .nav-btn.active::before {
       content: ""; position: absolute; top: 0; left: 16%; right: 16%;
@@ -1226,7 +1308,49 @@
     }
   </style>
 </head>
-<body>
+<body class="auth-locked">
+
+  <!-- ========================================================================
+       FULL LOGIN WALL (BLOCKS ALL APP CONTENT UNTIL AUTHENTICATED)
+       ======================================================================== -->
+  <div id="auth-wall" class="auth-wall" role="dialog" aria-modal="true" aria-label="Sign In">
+    <div class="auth-wall-card">
+      <div class="auth-wall-brand">
+        <div class="auth-wall-logo">
+          <svg viewBox="0 0 64 64" width="38" height="38" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="8,24 34,8 34,17 15,28 15,32 8,36" fill="#cbd5e1"/>
+            <polygon points="8,38 34,23 34,31 16,41 8,45" fill="#1d8cf8"/>
+            <polygon points="8,45 16,41 34,51 34,60 8,45" fill="#94a3b8"/>
+            <polygon points="38,8 46,13 46,53 38,58" fill="#334155"/>
+            <polygon points="50,16 57,21 57,45 50,50" fill="#475569"/>
+          </svg>
+        </div>
+        <div class="auth-wall-title">ENASS</div>
+        <div class="auth-wall-sub">SiteLog Pro • Authorized Sign In</div>
+      </div>
+
+      <div id="auth-wall-loading" style="text-align:center;padding:18px 0;font-weight:700;color:var(--text-secondary);font-size:0.88rem;">
+        Verifying session...
+      </div>
+
+      <form id="auth-wall-form" style="display:none;">
+        <div id="auth-wall-error" class="auth-wall-err"></div>
+        <div class="form-group">
+          <label class="form-label" for="aw-email">Email Address</label>
+          <input type="email" id="aw-email" class="form-control" placeholder="name@company.com" autocomplete="email" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="aw-password">Password</label>
+          <input type="password" id="aw-password" class="form-control" placeholder="••••••••" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary" id="aw-submit-btn">Sign In</button>
+      </form>
+
+      <div class="auth-wall-footer">
+        Private Company Workspace • Contact Admin for Access
+      </div>
+    </div>
+  </div>
 
   <!-- ========================================================================
        TOP STICKY HEADER (ENASS LOGO + RATES + SYNC PILL — NO DEMO BUTTON)
@@ -1653,84 +1777,18 @@
       </div>
 
       <div class="card">
-        <!-- Logged-Out Auth Form -->
-        <div id="fb-auth-logged-out">
-          <div class="segmented cols-2" id="fb-auth-mode-tabs">
-            <button type="button" data-amode="login" class="active">Log In</button>
-            <button type="button" data-amode="signup">Create Account</button>
-          </div>
-          <form id="fb-auth-form">
-            <div class="form-group">
-              <label class="form-label" for="fb-email">Email Address</label>
-              <input type="email" id="fb-email" class="form-control" placeholder="you@example.com" required>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="fb-password">Password (min 6 characters)</label>
-              <input type="password" id="fb-password" class="form-control" minlength="6" placeholder="••••••••" required>
-            </div>
-            <button type="submit" class="btn btn-primary" id="fb-auth-submit-btn">Log In &amp; Sync</button>
-          </form>
-        </div>
-
-        <!-- Logged-In Account Panel -->
-        <div id="fb-auth-logged-in" style="display:none;">
+        <div id="fb-auth-logged-in">
           <div class="btn-row" style="margin-top:0;">
             <button type="button" class="btn btn-primary" id="btn-fb-sync-now">Sync Now</button>
             <button type="button" class="btn btn-outline" id="btn-fb-logout">Log Out</button>
           </div>
           <div style="font-size:0.76rem;color:var(--text-muted);margin-top:8px;text-align:center;">
-            All 5 modules, Settings, and Deletions sync automatically in real time.
-          </div>
-        </div>
-
-        <!-- Collapsible Firebase Project Config -->
-        <button type="button" class="collapsible-header" id="fb-config-toggle" aria-expanded="false" style="margin-top:12px;">
-          <span>Advanced: Custom Firebase Config (Optional)</span>
-          <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <div class="collapsible-body" id="fb-config-body">
-          <form id="fb-config-form" style="padding:4px 0 8px;">
-            <div class="form-group">
-              <label class="form-label">API Key (apiKey)</label>
-              <input type="text" id="fbc-apiKey" class="form-control" placeholder="AIzaSy...">
-            </div>
-            <div class="form-group">
-              <label class="form-label">Auth Domain (authDomain)</label>
-              <input type="text" id="fbc-authDomain" class="form-control" placeholder="your-app.firebaseapp.com">
-            </div>
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label">Project ID (projectId)</label>
-                <input type="text" id="fbc-projectId" class="form-control" placeholder="your-project-id">
-              </div>
-              <div class="form-group">
-                <label class="form-label">App ID (appId)</label>
-                <input type="text" id="fbc-appId" class="form-control" placeholder="1:12345:web:abcde">
-              </div>
-            </div>
-            <button type="submit" class="btn btn-dark">Save Firebase Config</button>
-          </form>
-        </div>
-
-        <!-- Collapsible 3-Minute Free Firebase Setup Guide -->
-        <button type="button" class="collapsible-header" id="guide-toggle" aria-expanded="false" style="margin-top:6px;">
-          <span>3-Minute Free Firebase Setup Guide</span>
-          <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <div class="collapsible-body" id="guide-body">
-          <div class="guide-box">
-            <strong>100% Free Forever (Spark Plan — No Credit Card):</strong>
-            <ol>
-              <li>Open <strong>console.firebase.google.com</strong> → Click <strong>Create a project</strong> (name it <em>ENASS SiteLog</em>).</li>
-              <li>In the left menu, go to <strong>Build → Authentication → Get Started</strong> → Enable <strong>Email/Password</strong>.</li>
-              <li>Go to <strong>Build → Firestore Database → Create database</strong> → Start in <strong>Test mode</strong> (or allow authenticated users under <code>users/{uid}</code>).</li>
-              <li>Tap the <strong>Gear icon → Project settings</strong> → scroll to <strong>Your apps → Web (&lt;/&gt;)</strong> → Register app and copy <code>apiKey</code>, <code>authDomain</code>, <code>projectId</code>, and <code>appId</code> into the Config box above.</li>
-            </ol>
+            All site modules, Settings, and Deletions sync automatically in real time.
           </div>
         </div>
       </div>
 
-      <!-- B. EXPORT CENTER (TRUE .XLSX, PDF, FULL OR SPECIFIC DATE) & BACKUP -->
+            <!-- B. EXPORT CENTER (TRUE .XLSX, PDF, FULL OR SPECIFIC DATE) & BACKUP -->
       <div class="card" style="border:1.5px solid #93c5fd;">
         <div class="card-title">
           <span>Excel (.xlsx), PDF &amp; Backup Center</span>
@@ -1761,7 +1819,7 @@
           <span class="badge badge-amber" id="ac-active-role-badge">Owner Mode</span>
         </div>
         <div class="card-desc">
-          Create View-Only Guest IDs or Limited Staff profiles. Control exactly which tabs they can see, lock editing, and hide your profit/wage numbers when sharing.
+          Grant real <strong>Staff / Guest</strong> access by email (create their login in Firebase Console → Authentication → Users → Add user, then add their email below). You control View-Only vs. Edit, Hide Profit, and Allowed Tabs.
         </div>
 
         <div class="form-group">
@@ -2084,6 +2142,8 @@
         activeTab: 'progress',
         activeMatSub: 'tiles',
         activeRoleUserId: localStorage.getItem('sitelog_active_role_id') || 'OWNER',
+        remoteStaffProfile: null,
+        activeWorkspaceUid: null,
         locations: [],
         progress: [],
         expenses: [],
@@ -2321,12 +2381,23 @@
          ====================================================================== */
       /* --- ROLE & PERMISSION ENGINE --- */
       function getActiveRoleProfile() {
+        // 1. Remote Staff / Guest logged in with their own Firebase email
+        if (state.remoteStaffProfile) {
+          return {
+            ...state.remoteStaffProfile,
+            isOwner: false,
+            isRemoteStaff: true,
+            tabs: state.remoteStaffProfile.tabs || { progress: true, units: true, materials: true, finance: false, reports: true }
+          };
+        }
+        // 2. Owner or Same-Device Local Guest Lock
         const ac = state.settings.accessControl || { ownerPin: '', users: [] };
         if (!state.activeRoleUserId || state.activeRoleUserId === 'OWNER') {
           return {
             id: 'OWNER',
             name: 'Owner',
             isOwner: true,
+            isRemoteStaff: false,
             canEdit: true,
             hideProfit: false,
             tabs: { progress: true, units: true, materials: true, finance: true, reports: true }
@@ -2341,6 +2412,7 @@
         return {
           ...found,
           isOwner: false,
+          isRemoteStaff: false,
           tabs: found.tabs || { progress: true, units: true, materials: true, finance: false, reports: true }
         };
       }
@@ -2362,6 +2434,7 @@
 
         const banner = document.getElementById('role-banner');
         const bannerText = document.getElementById('role-banner-text');
+        const switchBtn = document.getElementById('btn-switch-owner');
         const badge = document.getElementById('ac-active-role-badge');
         if (banner && bannerText) {
           if (prof.isOwner) {
@@ -2371,6 +2444,9 @@
             const modeTxt = prof.canEdit ? 'Limited Staff' : 'View Only';
             const profTxt = prof.hideProfit ? ' • Profit Hidden' : '';
             bannerText.textContent = `${prof.name} (${modeTxt}${profTxt})`;
+            if (switchBtn) {
+              switchBtn.textContent = prof.isRemoteStaff ? 'Log Out' : 'Owner Login (PIN)';
+            }
           }
         }
         if (badge) {
@@ -2397,7 +2473,7 @@
           navEl.style.gridTemplateColumns = `repeat(${visibleCount}, 1fr)`;
         }
 
-        // Hide settings gear for non-owners if Owner PIN is set
+        // Strictly hide Settings & Sync controls for non-owners
         const gearBtn = document.getElementById('header-settings-btn');
         const syncPill = document.getElementById('header-sync-pill');
         if (gearBtn) gearBtn.style.display = prof.isOwner ? 'inline-flex' : 'none';
@@ -3274,56 +3350,151 @@
         return Boolean(c.apiKey && c.authDomain && c.projectId && c.appId);
       }
 
+      function showAuthWall(showForm = true, errorMsg = '') {
+        document.body.classList.add('auth-locked');
+        const loadEl = document.getElementById('auth-wall-loading');
+        const formEl = document.getElementById('auth-wall-form');
+        const errEl = document.getElementById('auth-wall-error');
+        if (loadEl) loadEl.style.display = showForm ? 'none' : 'block';
+        if (formEl) formEl.style.display = showForm ? 'block' : 'none';
+        if (errEl) {
+          errEl.textContent = errorMsg || '';
+          errEl.classList.toggle('show', Boolean(errorMsg));
+        }
+      }
+
+      function unlockAppUI() {
+        document.body.classList.remove('auth-locked');
+      }
+
+      function saveCachedSession(sessionObj) {
+        try {
+          if (sessionObj) localStorage.setItem('sitelog_session_v8', JSON.stringify(sessionObj));
+          else localStorage.removeItem('sitelog_session_v8');
+        } catch (_) {}
+      }
+
+      function getCachedSession() {
+        try {
+          const raw = localStorage.getItem('sitelog_session_v8');
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) { return null; }
+      }
+
       function updateSyncBadgeUI() {
         const pill = document.getElementById('header-sync-pill');
         const text = document.getElementById('header-sync-text');
         const heroBadge = document.getElementById('cloud-hero-badge');
         const emailEl = document.getElementById('cloud-account-email');
         const lastSyncEl = document.getElementById('cloud-last-sync');
-        const loggedOutBox = document.getElementById('fb-auth-logged-out');
-        const loggedInBox = document.getElementById('fb-auth-logged-in');
 
         const user = state.fb.user;
+        const cached = getCachedSession();
         const pending = Number(state.syncMeta.pendingOfflineCount) || 0;
 
         pill.className = 'sync-pill';
         if (state.isSyncing) {
           pill.classList.add('state-syncing');
           text.textContent = 'Syncing...';
-          heroBadge.className = 'badge badge-blue';
-          heroBadge.textContent = 'Syncing...';
-        } else if (user && !navigator.onLine) {
+          if (heroBadge) { heroBadge.className = 'badge badge-blue'; heroBadge.textContent = 'Syncing...'; }
+        } else if ((user || cached) && !navigator.onLine) {
           pill.classList.add('state-pending');
           text.textContent = pending > 0 ? `Offline (${pending})` : 'Offline';
-          heroBadge.className = 'badge badge-amber';
-          heroBadge.textContent = 'Offline Queue';
+          if (heroBadge) { heroBadge.className = 'badge badge-amber'; heroBadge.textContent = 'Offline Queue'; }
         } else if (user && pending > 0) {
           pill.classList.add('state-pending');
           text.textContent = `Pending (${pending})`;
-          heroBadge.className = 'badge badge-amber';
-          heroBadge.textContent = `Pending (${pending})`;
+          if (heroBadge) { heroBadge.className = 'badge badge-amber'; heroBadge.textContent = `Pending (${pending})`; }
         } else if (user) {
           pill.classList.add('state-synced');
           text.textContent = 'Synced';
-          heroBadge.className = 'badge badge-green';
-          heroBadge.textContent = 'Live Sync ON';
+          if (heroBadge) { heroBadge.className = 'badge badge-green'; heroBadge.textContent = 'Live Sync ON'; }
         } else {
           pill.classList.add('state-local');
-          text.textContent = 'Local Only';
-          heroBadge.className = 'badge badge-slate';
-          heroBadge.textContent = 'Local Only';
+          text.textContent = 'Locked';
+          if (heroBadge) { heroBadge.className = 'badge badge-slate'; heroBadge.textContent = 'Signed Out'; }
         }
 
-        if (emailEl) emailEl.textContent = user ? (user.email || 'Signed In') : 'Not signed in';
+        if (emailEl) emailEl.textContent = user ? (user.email || 'Signed In') : (cached ? cached.email : 'Not signed in');
         if (lastSyncEl) lastSyncEl.textContent = formatDateTimeFull(state.syncMeta.lastSyncedAt);
-        if (loggedOutBox && loggedInBox) {
-          loggedOutBox.style.display = user ? 'none' : 'block';
-          loggedInBox.style.display = user ? 'block' : 'none';
+      }
+
+      async function resolveUserWorkspaceAndRole(user) {
+        // Default: user is Owner of their own workspace
+        let workspaceUid = user.uid;
+        let remoteStaff = null;
+
+        try {
+          if (state.fb.db && state.fb.sdk && user.email) {
+            const { doc, getDoc } = state.fb.sdk.fsMod;
+            const emailKey = user.email.trim().toLowerCase();
+            const staffRef = doc(state.fb.db, 'staff_access', emailKey);
+            const snap = await getDoc(staffRef);
+            if (snap.exists()) {
+              const data = snap.data();
+              if (data && data.ownerUid && data.ownerUid !== user.uid) {
+                workspaceUid = data.ownerUid;
+                remoteStaff = data;
+              }
+            }
+          }
+        } catch (err) {
+          console.warn('Staff access lookup skipped or denied:', err);
+        }
+
+        state.activeWorkspaceUid = workspaceUid;
+        state.remoteStaffProfile = remoteStaff;
+        saveCachedSession({
+          uid: user.uid,
+          email: user.email || '',
+          workspaceUid,
+          remoteStaffProfile: remoteStaff
+        });
+      }
+
+      async function syncStaffAccessDoc(userObj, isDelete = false) {
+        if (!state.fb.user || !state.fb.db || !state.fb.sdk || !navigator.onLine) return;
+        const prof = getActiveRoleProfile();
+        if (!prof.isOwner) return;
+        const emailKey = (userObj.email || userObj.loginId || '').trim().toLowerCase();
+        if (!emailKey || !emailKey.includes('@')) return;
+
+        try {
+          const { doc, setDoc, deleteDoc } = state.fb.sdk.fsMod;
+          const ref = doc(state.fb.db, 'staff_access', emailKey);
+          if (isDelete) {
+            await deleteDoc(ref);
+          } else {
+            await setDoc(ref, {
+              ownerUid: state.fb.user.uid,
+              ownerEmail: (state.fb.user.email || '').toLowerCase(),
+              email: emailKey,
+              name: userObj.name || emailKey,
+              canEdit: Boolean(userObj.canEdit),
+              hideProfit: Boolean(userObj.hideProfit),
+              tabs: userObj.tabs || { progress: true, units: true, materials: true, finance: false, reports: true },
+              updatedAt: new Date().toISOString()
+            }, { merge: true });
+          }
+        } catch (err) {
+          console.warn('Could not sync staff_access doc (check Firestore rules):', err);
         }
       }
 
       async function initFirebaseIfConfigured() {
-        if (!hasValidFirebaseConfig() || !navigator.onLine) return false;
+        if (!hasValidFirebaseConfig()) return false;
+        if (!navigator.onLine) {
+          const cached = getCachedSession();
+          if (cached && cached.uid) {
+            state.activeWorkspaceUid = cached.workspaceUid || cached.uid;
+            state.remoteStaffProfile = cached.remoteStaffProfile || null;
+            unlockAppUI();
+            renderAll();
+          } else {
+            showAuthWall(true, 'Internet connection required for first-time sign in.');
+          }
+          return false;
+        }
         if (state.fb.loaded && state.fb.auth) return true;
 
         try {
@@ -3338,7 +3509,6 @@
           const auth = authMod.getAuth(app);
           const db = fsMod.getFirestore(app);
 
-          // Stay logged in permanently across browser restarts
           await authMod.setPersistence(auth, authMod.browserLocalPersistence);
 
           state.fb.app = app;
@@ -3350,16 +3520,27 @@
           authMod.onAuthStateChanged(auth, async (user) => {
             state.fb.user = user || null;
             detachFirestoreListeners();
-            updateSyncBadgeUI();
             if (user) {
-              attachFirestoreListeners(user.uid);
-              await pushAllToFirestore({ silent: true });
+              await resolveUserWorkspaceAndRole(user);
+              unlockAppUI();
+              renderAll();
+              attachFirestoreListeners(state.activeWorkspaceUid || user.uid);
+              if (canEditApp()) {
+                await pushAllToFirestore({ silent: true });
+              }
+            } else {
+              state.activeWorkspaceUid = null;
+              state.remoteStaffProfile = null;
+              saveCachedSession(null);
+              showAuthWall(true, '');
+              updateSyncBadgeUI();
             }
           });
 
           return true;
         } catch (err) {
           console.error('Firebase init error:', err);
+          showAuthWall(true, 'Could not connect to authentication server. Please refresh.');
           return false;
         }
       }
@@ -3369,25 +3550,22 @@
         state.fb.unsubscribers = [];
       }
 
-      function attachFirestoreListeners(uidStr) {
-        if (!state.fb.db || !state.fb.sdk) return;
+      function attachFirestoreListeners(workspaceUid) {
+        if (!state.fb.db || !state.fb.sdk || !workspaceUid) return;
         const { collection, doc, onSnapshot } = state.fb.sdk.fsMod;
         const db = state.fb.db;
 
-        // 1. Listen to all 5 data collections for real-time adds, edits & deletions
+        // 1. Listen to all data collections for real-time adds, edits & deletions
         DATA_STORES.forEach((storeName) => {
-          const colRef = collection(db, 'users', uidStr, 'sitelog', 'data', storeName);
+          const colRef = collection(db, 'users', workspaceUid, 'sitelog', 'data', storeName);
           const unsub = onSnapshot(colRef, async (snap) => {
             let changed = false;
-            const remoteIds = new Set();
             const tombMap = new Map(state.tombstones.filter((t) => t.store === storeName).map((t) => [t.id, t]));
 
             for (const docSnap of snap.docs) {
               const rItem = docSnap.data();
               if (!rItem || !rItem.id) continue;
-              remoteIds.add(rItem.id);
 
-              // Respect newer local tombstone
               const tomb = tombMap.get(rItem.id);
               if (tomb && (tomb.deletedAt || '') > (rItem.updatedAt || '')) continue;
 
@@ -3398,7 +3576,6 @@
               }
             }
 
-            // Propagate remote deletions cleanly (if item was previously synced and removed remotely)
             for (const change of snap.docChanges()) {
               if (change.type === 'removed') {
                 const remId = change.doc.id;
@@ -3425,7 +3602,7 @@
         });
 
         // 2. Listen to application settings document
-        const settingsRef = doc(db, 'users', uidStr, 'sitelog', 'settings');
+        const settingsRef = doc(db, 'users', workspaceUid, 'sitelog', 'settings');
         const unsubSet = onSnapshot(settingsRef, async (docSnap) => {
           if (!docSnap.exists()) return;
           const rSet = docSnap.data();
@@ -3443,37 +3620,40 @@
       }
 
       async function pushAllToFirestore({ silent = false } = {}) {
-        if (!state.fb.user || !state.fb.db || !navigator.onLine) {
+        if (!state.fb.user || !state.fb.db || !navigator.onLine || !canEditApp()) {
           updateSyncBadgeUI();
           return;
         }
 
+        const workspaceUid = state.activeWorkspaceUid || state.fb.user.uid;
+        const prof = getActiveRoleProfile();
         state.isSyncing = true;
         updateSyncBadgeUI();
 
         try {
           const { doc, setDoc, deleteDoc } = state.fb.sdk.fsMod;
           const db = state.fb.db;
-          const uidStr = state.fb.user.uid;
 
           // 1. Propagate local deletions (tombstones) to Firestore first
           for (const tomb of state.tombstones) {
-            const ref = doc(db, 'users', uidStr, 'sitelog', 'data', tomb.store, tomb.id);
+            const ref = doc(db, 'users', workspaceUid, 'sitelog', 'data', tomb.store, tomb.id);
             await deleteDoc(ref);
             await DB.delete('tombstones', tomb.key);
           }
 
-          // 2. Push all 5 collections
+          // 2. Push all collections
           for (const storeName of DATA_STORES) {
             for (const item of state[storeName]) {
-              const ref = doc(db, 'users', uidStr, 'sitelog', 'data', storeName, item.id);
+              const ref = doc(db, 'users', workspaceUid, 'sitelog', 'data', storeName, item.id);
               await setDoc(ref, item, { merge: true });
             }
           }
 
-          // 3. Push settings
-          const setRef = doc(db, 'users', uidStr, 'sitelog', 'settings');
-          await setDoc(setRef, state.settings, { merge: true });
+          // 3. Push settings (Owner only)
+          if (prof.isOwner) {
+            const setRef = doc(db, 'users', workspaceUid, 'sitelog', 'settings');
+            await setDoc(setRef, state.settings, { merge: true });
+          }
 
           const now = new Date().toISOString();
           state.syncMeta.lastSyncedAt = now;
@@ -4374,27 +4554,7 @@
 
       /* --- TAB 6: SYNC & SETTINGS --- */
       function renderSyncTab() {
-        const cfg = state.syncMeta.firebaseConfig || {};
-        document.getElementById('fbc-apiKey').value = cfg.apiKey || '';
-        document.getElementById('fbc-authDomain').value = cfg.authDomain || '';
-        document.getElementById('fbc-projectId').value = cfg.projectId || '';
-        document.getElementById('fbc-appId').value = cfg.appId || '';
         document.getElementById('set-currency').value = state.settings.currency || 'BHD';
-
-        document.querySelectorAll('#fb-auth-mode-tabs button').forEach((b) => {
-          b.classList.toggle('active', b.dataset.amode === state.authMode);
-        });
-        document.getElementById('fb-auth-submit-btn').textContent = state.authMode === 'login' ? 'Log In & Sync' : 'Create Free Account';
-
-        const cToggle = document.getElementById('fb-config-toggle');
-        const cBody = document.getElementById('fb-config-body');
-        cToggle.classList.toggle('open', state.fbConfigOpen);
-        cBody.classList.toggle('open', state.fbConfigOpen);
-
-        const gToggle = document.getElementById('guide-toggle');
-        const gBody = document.getElementById('guide-body');
-        gToggle.classList.toggle('open', state.guideOpen);
-        gBody.classList.toggle('open', state.guideOpen);
 
         const snapEl = document.getElementById('local-snapshots-list');
         if (!state.localSnapshots.length) {
@@ -4967,7 +5127,7 @@
           <form id="guest-user-form">
             <div class="form-row">
               <div class="form-group"><label class="form-label">Display Name</label><input type="text" name="name" class="form-control" placeholder="e.g., Site Engineer" value="${escapeHtml(u.name)}" required></div>
-              <div class="form-group"><label class="form-label">Guest Login ID</label><input type="text" name="loginId" class="form-control" placeholder="e.g., guest1" value="${escapeHtml(u.loginId)}" required></div>
+              <div class="form-group"><label class="form-label">Staff / Guest Email</label><input type="email" name="loginId" class="form-control" placeholder="staff@company.com" value="${escapeHtml(u.loginId)}" required></div>
             </div>
             <div class="form-row">
               <div class="form-group"><label class="form-label">Access Code / PIN</label><input type="text" inputmode="numeric" name="pin" class="form-control" placeholder="e.g., 4321" value="${escapeHtml(u.pin)}" required></div>
@@ -5022,10 +5182,11 @@
           }
           state.settings.accessControl = ac;
           await DB.saveSetting('accessControl', ac);
+          await syncStaffAccessDoc({ ...userObj, email: userObj.loginId }, false);
           await onDataChanged(true);
           closeModal();
           renderAll();
-          showToast(`Saved profile "${userObj.name}"`);
+          showToast(`Saved & synced "${userObj.name}"`);
         };
       }
 
@@ -5826,73 +5987,58 @@
         document.getElementById('rep-filter-worktype').addEventListener('change', (e) => { state.filters.repWorkType = e.target.value; renderReports(); });
         document.getElementById('rep-filter-unit').addEventListener('change', (e) => { state.filters.repUnit = e.target.value; renderReports(); });
 
-        // Firebase Auth & Config
-        document.querySelectorAll('#fb-auth-mode-tabs button').forEach((b) => {
-          b.addEventListener('click', () => { state.authMode = b.dataset.amode; renderSyncTab(); });
-        });
-
-        document.getElementById('fb-config-toggle').addEventListener('click', () => { state.fbConfigOpen = !state.fbConfigOpen; renderSyncTab(); });
-        document.getElementById('guide-toggle').addEventListener('click', () => { state.guideOpen = !state.guideOpen; renderSyncTab(); });
-
-        document.getElementById('fb-config-form').addEventListener('submit', async (e) => {
+        // Full Login Wall Sign-In Form (No Public Sign-Up, No In-App Config)
+        document.getElementById('auth-wall-form').addEventListener('submit', async (e) => {
           e.preventDefault();
-          const raw = {
-            apiKey: document.getElementById('fbc-apiKey').value.trim(),
-            authDomain: document.getElementById('fbc-authDomain').value.trim(),
-            projectId: document.getElementById('fbc-projectId').value.trim(),
-            appId: document.getElementById('fbc-appId').value.trim()
-          };
-          const cfg = (raw.apiKey && raw.authDomain && raw.projectId && raw.appId)
-            ? raw
-            : { ...DEFAULT_FIREBASE_CONFIG };
-          state.syncMeta.firebaseConfig = cfg;
-          await DB.saveSyncMeta('firebaseConfig', cfg);
-          state.fb.loaded = false;
-          const ok = await initFirebaseIfConfigured();
-          showToast(ok ? 'Firebase Config saved & ready!' : 'Config saved (will connect when online)');
-        });
+          const errEl = document.getElementById('auth-wall-error');
+          const btn = document.getElementById('aw-submit-btn');
+          errEl.classList.remove('show');
 
-        document.getElementById('fb-auth-form').addEventListener('submit', async (e) => {
-          e.preventDefault();
-          if (!navigator.onLine) { showToast('Internet required to log in'); return; }
-          if (!hasValidFirebaseConfig()) {
-            state.fbConfigOpen = true;
-            renderSyncTab();
-            showToast('Enter your free Firebase Project Config first');
+          if (!navigator.onLine) {
+            errEl.textContent = 'Internet connection required to sign in.';
+            errEl.classList.add('show');
             return;
           }
-          const ready = await initFirebaseIfConfigured();
-          if (!ready || !state.fb.auth) { showToast('Could not initialize Firebase — check config'); return; }
 
-          const email = document.getElementById('fb-email').value.trim();
-          const pass = document.getElementById('fb-password').value;
-          const { signInWithEmailAndPassword, createUserWithEmailAndPassword } = state.fb.sdk.authMod;
-
+          btn.disabled = true;
+          btn.textContent = 'Signing in...';
           try {
-            showToast(state.authMode === 'login' ? 'Signing in...' : 'Creating account...');
-            if (state.authMode === 'login') {
-              await signInWithEmailAndPassword(state.fb.auth, email, pass);
-              showToast('Logged in! Real-time sync active.');
-            } else {
-              await createUserWithEmailAndPassword(state.fb.auth, email, pass);
-              showToast('Account created! Real-time sync active.');
-            }
-            document.getElementById('fb-password').value = '';
+            const ready = await initFirebaseIfConfigured();
+            if (!ready || !state.fb.auth) throw new Error('Authentication service unavailable.');
+            const email = document.getElementById('aw-email').value.trim();
+            const pass = document.getElementById('aw-password').value;
+            const { signInWithEmailAndPassword } = state.fb.sdk.authMod;
+            await signInWithEmailAndPassword(state.fb.auth, email, pass);
+            document.getElementById('aw-password').value = '';
           } catch (err) {
-            showToast(err.message ? err.message.replace('Firebase: ', '') : 'Authentication failed');
+            errEl.textContent = err.message ? err.message.replace('Firebase: ', '') : 'Invalid email or password.';
+            errEl.classList.add('show');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'Sign In';
           }
         });
+
+        async function performLogout() {
+          try {
+            if (state.fb.auth && state.fb.sdk) {
+              await state.fb.sdk.authMod.signOut(state.fb.auth);
+            }
+          } catch (_) {}
+          detachFirestoreListeners();
+          state.fb.user = null;
+          state.activeWorkspaceUid = null;
+          state.remoteStaffProfile = null;
+          state.activeRoleUserId = 'OWNER';
+          localStorage.removeItem('sitelog_active_role_id');
+          saveCachedSession(null);
+          showAuthWall(true, '');
+          updateSyncBadgeUI();
+          showToast('Signed out');
+        }
 
         document.getElementById('btn-fb-sync-now').addEventListener('click', () => pushAllToFirestore({ silent: false }));
-        document.getElementById('btn-fb-logout').addEventListener('click', async () => {
-          if (state.fb.auth && state.fb.sdk) {
-            await state.fb.sdk.authMod.signOut(state.fb.auth);
-            detachFirestoreListeners();
-            state.fb.user = null;
-            updateSyncBadgeUI();
-            showToast('Logged out (local data kept safely)');
-          }
-        });
+        document.getElementById('btn-fb-logout').addEventListener('click', performLogout);
 
         // Export Center (.xlsx + PDF + Specific/Full) & Restore (.xlsx / .xls / .json)
         document.getElementById('btn-open-export-center').addEventListener('click', openExportCenterModal);
@@ -5916,7 +6062,11 @@
         });
         document.getElementById('btn-add-guest-user').addEventListener('click', () => openGuestUserForm());
         document.getElementById('btn-switch-user-modal').addEventListener('click', () => openSwitchRoleModal(false));
-        document.getElementById('btn-switch-owner').addEventListener('click', () => openSwitchRoleModal(true));
+        document.getElementById('btn-switch-owner').addEventListener('click', () => {
+          const prof = getActiveRoleProfile();
+          if (prof.isRemoteStaff) performLogout();
+          else openSwitchRoleModal(true);
+        });
 
         document.getElementById('btn-restore-any').addEventListener('click', () => document.getElementById('restore-file-input').click());
         document.getElementById('restore-file-input').addEventListener('change', async (e) => {
@@ -6101,12 +6251,14 @@
           } else if (action === 'del-guest') {
             if (await showConfirm('Delete Guest Profile?', 'Remove this Guest / Staff ID?', 'Delete')) {
               const ac = state.settings.accessControl || { ownerPin: '', users: [] };
+              const removed = (ac.users || []).find((x) => x.id === id);
               ac.users = (ac.users || []).filter((x) => x.id !== id);
               state.settings.accessControl = ac;
               await DB.saveSetting('accessControl', ac);
+              if (removed) await syncStaffAccessDoc({ ...removed, email: removed.loginId }, true);
               await onDataChanged(true);
               renderSyncTab();
-              showToast('Guest ID deleted');
+              showToast('Staff / Guest access revoked');
             }
           } else if (action === 'restore-local-snap') {
             const snap = state.localSnapshots.find((s) => s.date === id); if (!snap) return;
