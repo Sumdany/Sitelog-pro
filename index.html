@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b1120">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>ENASS — SiteLog Pro v6</title>
+  <title>ENASS — SiteLog Pro v7</title>
   <style>
     /* ==========================================================================
        1. DESIGN TOKENS & RESET (Exact ENASS v4 Navy/Blue/Silver Theme)
@@ -1101,6 +1101,75 @@
       width: 100%; height: 38px; padding: 0 8px; border-radius: 9px;
       border: 1px solid var(--border); background: #ffffff; font-size: 0.84rem; font-weight: 700;
     }
+
+    /* v7: Role-Based Access Control, Guest Mode Banner, Rework Styling, Export Center */
+    .role-banner {
+      background: linear-gradient(90deg, #7c2d12 0%, #9a3412 100%);
+      color: #ffedd5;
+      padding: 8px 12px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.16);
+    }
+    .role-banner.show { display: flex; }
+    .role-banner button {
+      background: #ffffff; color: #7c2d12; padding: 5px 10px;
+      border-radius: 8px; font-size: 0.74rem; font-weight: 800; white-space: nowrap;
+    }
+
+    /* Enforce View-Only & Hide-Profit globally via body classes */
+    body.role-view-only .fab,
+    body.role-view-only .btn-edit,
+    body.role-view-only .btn-delete,
+    body.role-view-only .btn-received,
+    body.role-view-only #btn-add-tile-supply,
+    body.role-view-only #quick-store-form,
+    body.role-view-only #quick-order-form,
+    body.role-view-only #fin-btn-add-income,
+    body.role-view-only #fin-btn-add-expense,
+    body.role-view-only .qty-stepper button,
+    body.role-view-only #btn-open-rates {
+      display: none !important;
+    }
+    body.role-hide-profit .profit-sensitive {
+      display: none !important;
+    }
+
+    .item-card.rework-accent {
+      border-left: 4px solid var(--danger);
+      background: #fffbeb;
+    }
+    .rework-banner-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .rework-banner-box .form-label { color: #991b1b; }
+
+    .user-role-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .user-role-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;
+    }
+    .perm-check-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 6px;
+    }
+    .perm-check-item {
+      display: flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700;
+      background: #ffffff; border: 1px solid var(--border-light); border-radius: 8px; padding: 7px 9px;
+    }
+    .perm-check-item input { width: 16px; height: 16px; }
     .nav-btn.active { color: var(--brand-blue-dark); }
     .nav-btn.active::before {
       content: ""; position: absolute; top: 0; left: 16%; right: 16%;
@@ -1219,6 +1288,12 @@
     </div>
   </header>
 
+  <!-- ACTIVE GUEST / STAFF ROLE BANNER -->
+  <div id="role-banner" class="role-banner">
+    <span id="role-banner-text">Guest Mode (View Only)</span>
+    <button type="button" id="btn-switch-owner">Owner Login (PIN)</button>
+  </div>
+
   <!-- ========================================================================
        MAIN CONTENT (6 TABS)
        ======================================================================== -->
@@ -1244,15 +1319,15 @@
           <div class="kpi-strip-label">Work Area &amp; Hours</div>
           <div class="kpi-strip-val val-amber" id="prog-kpi-output">0 (0h)</div>
         </div>
-        <div class="kpi-strip-item">
+        <div class="kpi-strip-item profit-sensitive">
           <div class="kpi-strip-label">Earned Income</div>
           <div class="kpi-strip-val" id="prog-kpi-income">0</div>
         </div>
-        <div class="kpi-strip-item">
+        <div class="kpi-strip-item profit-sensitive">
           <div class="kpi-strip-label">Worker Wages</div>
           <div class="kpi-strip-val val-red" id="prog-kpi-wage">0</div>
         </div>
-        <div class="kpi-strip-item">
+        <div class="kpi-strip-item profit-sensitive">
           <div class="kpi-strip-label">Net Profit</div>
           <div class="kpi-strip-val val-green" id="prog-kpi-net">0</div>
         </div>
@@ -1503,7 +1578,11 @@
         <div id="rep-chart-container"></div>
       </div>
 
-      <div class="card">
+      <div style="margin-bottom:12px;">
+        <button type="button" class="btn btn-dark" id="btn-rep-export-center">Export Report (Excel .xlsx / PDF)</button>
+      </div>
+
+      <div class="card profit-sensitive">
         <div class="card-title">
           <span>Financial &amp; Production Overview</span>
           <span class="badge badge-slate" id="rep-fin-period-badge">Daily</span>
@@ -1651,27 +1730,54 @@
         </div>
       </div>
 
-      <!-- B. SINGLE-FILE MASTER EXCEL (.XLS) & JSON BACKUP -->
+      <!-- B. EXPORT CENTER (TRUE .XLSX, PDF, FULL OR SPECIFIC DATE) & BACKUP -->
       <div class="card" style="border:1.5px solid #93c5fd;">
         <div class="card-title">
-          <span>Single-File Master Excel (.xls) Backup</span>
-          <span class="badge badge-green">100% Offline</span>
+          <span>Excel (.xlsx), PDF &amp; Backup Center</span>
+          <span class="badge badge-green">Mobile Ready</span>
         </div>
         <div class="card-desc">
-          Opens cleanly in Excel, Google Sheets &amp; WPS with 6 readable tabs plus embedded restore data.
+          Exports genuine <strong>.xlsx</strong> files that open cleanly in Microsoft Excel Mobile, Google Sheets, and Desktop, plus print-ready <strong>PDF</strong> reports. Choose Full Backup or Specific Date/Module export.
         </div>
 
         <div class="btn-row" style="margin-top:0;">
-          <button type="button" class="btn btn-primary" id="btn-excel-download">Download Excel (.xls)</button>
-          <button type="button" class="btn btn-success" id="btn-restore-any">Restore Excel / JSON</button>
+          <button type="button" class="btn btn-primary" id="btn-open-export-center">Export (.xlsx / PDF)</button>
+          <button type="button" class="btn btn-success" id="btn-restore-any">Restore Backup</button>
         </div>
 
-        <div style="margin-top:8px;">
-          <button type="button" class="btn btn-dark" style="min-height:38px;font-size:0.8rem;" id="btn-json-download">Download JSON Backup</button>
+        <div class="btn-row" style="margin-top:8px;">
+          <button type="button" class="btn btn-dark" style="min-height:38px;font-size:0.8rem;" id="btn-excel-download">Quick Full .xlsx</button>
+          <button type="button" class="btn btn-outline" style="min-height:38px;font-size:0.8rem;" id="btn-json-download">Quick JSON</button>
         </div>
 
         <div class="section-title" style="margin-top:14px;">Automatic Local Daily Snapshots (Last 5 Days)</div>
         <div id="local-snapshots-list"></div>
+      </div>
+
+      <!-- B2. OWNER ACCESS CONTROL & GUEST / STAFF IDs -->
+      <div class="card" style="border:1.5px solid #fcd34d;">
+        <div class="card-title">
+          <span>Access Control &amp; Guest / Staff IDs</span>
+          <span class="badge badge-amber" id="ac-active-role-badge">Owner Mode</span>
+        </div>
+        <div class="card-desc">
+          Create View-Only Guest IDs or Limited Staff profiles. Control exactly which tabs they can see, lock editing, and hide your profit/wage numbers when sharing.
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Owner Admin PIN (4–6 digits to lock Settings &amp; Owner Mode)</label>
+          <div class="inline-add" style="margin-top:0;">
+            <input type="password" inputmode="numeric" id="ac-owner-pin" maxlength="6" placeholder="e.g., 1234">
+            <button type="button" id="btn-save-owner-pin">Save PIN</button>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top:0;margin-bottom:12px;">
+          <button type="button" class="btn btn-primary" id="btn-add-guest-user">+ Create Guest / Staff ID</button>
+          <button type="button" class="btn btn-outline" id="btn-switch-user-modal">Switch User / Guest</button>
+        </div>
+
+        <div id="ac-users-list"></div>
       </div>
 
       <!-- C. MASTER LISTS & SETTINGS -->
@@ -1768,7 +1874,7 @@
   </div>
 
   <!-- Unified Restore File Input (.xls Excel OR .json) -->
-  <input type="file" id="restore-file-input" accept=".xls,.xml,.json,application/vnd.ms-excel,application/json" style="display:none;">
+  <input type="file" id="restore-file-input" accept=".xlsx,.xls,.xml,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/json" style="display:none;">
 
   <!-- TOAST -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1825,6 +1931,10 @@
         units: ['sq.m', 'lm', 'pcs', 'bags', 'boxes', 'kg', 'liters', 'sets'],
         tileSizes: ['600×600', '1200×600', '300×600', '800×800', '300×300', '600×1200', '400×400'],
         currency: 'BHD',
+        accessControl: {
+          ownerPin: '',
+          users: []
+        },
         updatedAt: ''
       };
 
@@ -1973,6 +2083,7 @@
       const state = {
         activeTab: 'progress',
         activeMatSub: 'tiles',
+        activeRoleUserId: localStorage.getItem('sitelog_active_role_id') || 'OWNER',
         locations: [],
         progress: [],
         expenses: [],
@@ -2208,18 +2319,173 @@
       /* ======================================================================
          4. PERIOD FINANCIAL & PRODUCTION METRICS
          ====================================================================== */
-      function getProgressLabourCost(p) {
+      /* --- ROLE & PERMISSION ENGINE --- */
+      function getActiveRoleProfile() {
+        const ac = state.settings.accessControl || { ownerPin: '', users: [] };
+        if (!state.activeRoleUserId || state.activeRoleUserId === 'OWNER') {
+          return {
+            id: 'OWNER',
+            name: 'Owner',
+            isOwner: true,
+            canEdit: true,
+            hideProfit: false,
+            tabs: { progress: true, units: true, materials: true, finance: true, reports: true }
+          };
+        }
+        const found = (ac.users || []).find((u) => u.id === state.activeRoleUserId);
+        if (!found) {
+          state.activeRoleUserId = 'OWNER';
+          localStorage.removeItem('sitelog_active_role_id');
+          return getActiveRoleProfile();
+        }
+        return {
+          ...found,
+          isOwner: false,
+          tabs: found.tabs || { progress: true, units: true, materials: true, finance: false, reports: true }
+        };
+      }
+
+      function canEditApp() {
+        const p = getActiveRoleProfile();
+        return Boolean(p.isOwner || p.canEdit);
+      }
+
+      function canSeeProfit() {
+        const p = getActiveRoleProfile();
+        return Boolean(p.isOwner || !p.hideProfit);
+      }
+
+      function applyRolePermissionsUI() {
+        const prof = getActiveRoleProfile();
+        document.body.classList.toggle('role-view-only', !prof.isOwner && !prof.canEdit);
+        document.body.classList.toggle('role-hide-profit', !prof.isOwner && Boolean(prof.hideProfit));
+
+        const banner = document.getElementById('role-banner');
+        const bannerText = document.getElementById('role-banner-text');
+        const badge = document.getElementById('ac-active-role-badge');
+        if (banner && bannerText) {
+          if (prof.isOwner) {
+            banner.classList.remove('show');
+          } else {
+            banner.classList.add('show');
+            const modeTxt = prof.canEdit ? 'Limited Staff' : 'View Only';
+            const profTxt = prof.hideProfit ? ' • Profit Hidden' : '';
+            bannerText.textContent = `${prof.name} (${modeTxt}${profTxt})`;
+          }
+        }
+        if (badge) {
+          badge.textContent = prof.isOwner ? 'Owner Mode' : `Guest: ${prof.name}`;
+          badge.className = `badge ${prof.isOwner ? 'badge-green' : 'badge-amber'}`;
+        }
+
+        // Show/hide bottom nav tabs according to role permissions
+        const navBtns = Array.from(document.querySelectorAll('.bottom-nav .nav-btn'));
+        let visibleCount = 0;
+        let firstAllowedTab = 'progress';
+        navBtns.forEach((btn) => {
+          const t = btn.dataset.tab;
+          let allowed = prof.isOwner || Boolean(prof.tabs && prof.tabs[t]);
+          if (t === 'finance' && !prof.isOwner && prof.hideProfit) allowed = false;
+          btn.style.display = allowed ? 'flex' : 'none';
+          if (allowed) {
+            if (visibleCount === 0) firstAllowedTab = t;
+            visibleCount++;
+          }
+        });
+        const navEl = document.querySelector('.bottom-nav');
+        if (navEl && visibleCount > 0) {
+          navEl.style.gridTemplateColumns = `repeat(${visibleCount}, 1fr)`;
+        }
+
+        // Hide settings gear for non-owners if Owner PIN is set
+        const gearBtn = document.getElementById('header-settings-btn');
+        const syncPill = document.getElementById('header-sync-pill');
+        if (gearBtn) gearBtn.style.display = prof.isOwner ? 'inline-flex' : 'none';
+        if (syncPill) syncPill.style.pointerEvents = prof.isOwner ? 'auto' : 'none';
+
+        // If current active tab is disallowed, switch to first allowed tab
+        const curAllowed = prof.isOwner || (state.activeTab !== 'sync' && prof.tabs && prof.tabs[state.activeTab] && !(state.activeTab === 'finance' && prof.hideProfit));
+        if (!curAllowed) {
+          switchTab(firstAllowedTab);
+        }
+      }
+
+      /* --- v7 SMART DAILY WAGE ALLOCATION ENGINE (1 Daily Wage Cap + Pro-Rata Split) --- */
+      function buildDailyWageAllocationMap(progList = state.progress) {
+        const map = new Map(); // progress.id -> { allocatedWage, dailyWageTotal, jobCount, shiftMultiplier }
+        const byDayWorker = {};
+
+        (progList || []).forEach((p) => {
+          if (!p || !p.id) return;
+          const d = p.date || 'nodate';
+          const w = (p.worker || '').trim().toLowerCase();
+          const key = `${d}::${w}`;
+          if (!byDayWorker[key]) byDayWorker[key] = [];
+          byDayWorker[key].push(p);
+        });
+
+        const dec = currencyDecimals();
+        Object.values(byDayWorker).forEach((entries) => {
+          const workerName = entries[0].worker || '';
+          const wObj = getWorkerObj(workerName);
+          const baseDailyWage = wObj ? (Number(wObj.dailyWage) || 0) : 0;
+
+          // Determine day shift multiplier: default 1.0 (Full Day). If user explicitly set Half Day (0.5), Overtime (1.5), or No Wage (0), respect the highest multiplier logged for that day.
+          let maxMult = 0;
+          let hasExplicitMult = false;
+          entries.forEach((e) => {
+            if (e.wageMultiplier !== undefined && e.wageMultiplier !== null && e.wageMultiplier !== '') {
+              hasExplicitMult = true;
+              const mVal = Number(e.wageMultiplier);
+              if (!isNaN(mVal) && mVal > maxMult) maxMult = mVal;
+            }
+          });
+          const effectiveMult = hasExplicitMult ? maxMult : 1.0;
+
+          // Fallback if worker dailyWage is 0 in settings but legacy record had labourCost
+          let dailyWageTotal = Number((baseDailyWage * effectiveMult).toFixed(dec));
+          if (dailyWageTotal <= 0) {
+            const legacyMax = Math.max(...entries.map((e) => Number(e.labourCost) || 0), 0);
+            dailyWageTotal = Number(legacyMax.toFixed(dec));
+          }
+
+          // Count distinct locations/groups for display context
+          const distinctJobs = new Set(entries.map((e) => e.entryGroupId || e.id)).size;
+          const totalDayEarned = entries.reduce((s, e) => s + (e.isRework ? 0 : (Number(e.earnedIncome) || 0)), 0);
+
+          let remaining = dailyWageTotal;
+          entries.forEach((e, idx) => {
+            let share = 0;
+            if (dailyWageTotal > 0) {
+              if (idx === entries.length - 1) {
+                share = Math.max(0, Number(remaining.toFixed(dec)));
+              } else if (totalDayEarned > 0) {
+                const earned = e.isRework ? 0 : (Number(e.earnedIncome) || 0);
+                share = Number((dailyWageTotal * (earned / totalDayEarned)).toFixed(dec));
+                remaining -= share;
+              } else {
+                // If all entries that day are rework / 0 earned, split evenly
+                share = Number((dailyWageTotal / entries.length).toFixed(dec));
+                remaining -= share;
+              }
+            }
+            map.set(e.id, {
+              allocatedWage: share,
+              dailyWageTotal,
+              jobCount: distinctJobs,
+              shiftMultiplier: effectiveMult
+            });
+          });
+        });
+
+        return map;
+      }
+
+      function getProgressLabourCost(p, allocMap = null) {
         if (!p) return 0;
-        if (p.labourCost !== undefined && p.labourCost !== null && Number(p.labourCost) > 0) {
-          return Number(p.labourCost);
-        }
-        const w = getWorkerObj(p.worker);
-        const daily = w ? Number(w.dailyWage) || 0 : 0;
-        const hrs = Number(p.hoursWorked) || 0;
-        if (daily > 0 && hrs > 0) {
-          return Number(((daily / 10) * hrs).toFixed(currencyDecimals()));
-        }
-        return 0;
+        const map = allocMap || buildDailyWageAllocationMap(state.progress);
+        const info = map.get(p.id);
+        return info ? info.allocatedWage : 0;
       }
 
       function isWageExpenseCategory(cat) {
@@ -2258,18 +2524,20 @@
         const prog = state.progress.filter((p) => matchDate(p.date));
         const incs = state.incomes.filter((i) => matchDate(i.date));
         const exps = state.expenses.filter((e) => matchDate(e.date));
+        const allocMap = buildDailyWageAllocationMap(state.progress);
 
-        const progIncome = prog.reduce((s, p) => s + (Number(p.earnedIncome) || 0), 0);
+        // Rework entries ALWAYS contribute 0 to earned income
+        const progIncome = prog.reduce((s, p) => s + (p.isRework ? 0 : (Number(p.earnedIncome) || 0)), 0);
         const manualIncome = incs.reduce((s, i) => s + (Number(i.amount) || 0), 0);
         const totalIncome = progIncome + manualIncome;
 
         const manualExpense = exps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
 
-        // Automatically deduct worker wages from progress entries (skipping any date+worker with a manual wage expense to avoid double-counting)
+        // Automatically deduct capped daily worker wages (skipping any date+worker with a manual wage expense)
         const manualWageKeys = getManualWageKeySet(exps);
         let autoWageTotal = 0;
         prog.forEach((p) => {
-          const wCost = getProgressLabourCost(p);
+          const wCost = getProgressLabourCost(p, allocMap);
           if (wCost <= 0) return;
           const key = `${p.date || ''}::${(p.worker || '').trim().toLowerCase()}`;
           if (!manualWageKeys.has(key)) {
@@ -2318,13 +2586,13 @@
         let earnedIncome = 0;
         let progressLabour = 0;
 
+        const allocMap = buildDailyWageAllocationMap(state.progress);
         matchedProg.forEach((p) => {
           if (p.worker) workerSet.add(p.worker);
           if (p.date) daySet.add(p.date);
           totalHours += Number(p.hoursWorked) || 0;
-          earnedIncome += Number(p.earnedIncome) || 0;
-
-          progressLabour += getProgressLabourCost(p);
+          earnedIncome += p.isRework ? 0 : (Number(p.earnedIncome) || 0);
+          progressLabour += getProgressLabourCost(p, allocMap);
         });
 
         state.incomes.forEach((inc) => {
@@ -2412,140 +2680,497 @@
         return new TextDecoder().decode(bytes);
       }
 
-      function xlCell(val, styleId = '') {
-        const st = styleId ? ` ss:StyleID="${styleId}"` : '';
-        if (typeof val === 'number' && !isNaN(val)) {
-          return `<Cell${st}><Data ss:Type="Number">${val}</Data></Cell>`;
+      /* ======================================================================
+         NATIVE OOXML .XLSX GENERATOR & PARSER (100% Offline, Mobile Excel Ready)
+         ====================================================================== */
+      const CRC32_TABLE = (() => {
+        const t = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let j = 0; j < 8; j++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          t[i] = c >>> 0;
         }
-        return `<Cell${st}><Data ss:Type="String">${xmlEscape(val === null || val === undefined ? '' : String(val))}</Data></Cell>`;
+        return t;
+      })();
+
+      function crc32Bytes(bytes) {
+        let crc = 0xffffffff;
+        for (let i = 0; i < bytes.length; i++) crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+        return (crc ^ 0xffffffff) >>> 0;
       }
 
-      function xlRow(cells, isHeader = false) {
-        return `<Row>${cells.map((c) => xlCell(c, isHeader ? 'Header' : '')).join('')}</Row>`;
+      function buildZipBlob(files) {
+        const enc = new TextEncoder();
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        files.forEach(({ name, content }) => {
+          const nameBytes = enc.encode(name);
+          const dataBytes = content instanceof Uint8Array ? content : enc.encode(content);
+          const crc = crc32Bytes(dataBytes);
+          const size = dataBytes.length;
+
+          // Local file header (30 bytes + filename)
+          const lh = new ArrayBuffer(30 + nameBytes.length);
+          const lv = new DataView(lh);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(6, 0x0800, true); // UTF-8
+          lv.setUint16(8, 0, true);      // Method 0 (STORED) - universally supported by Mobile Excel
+          lv.setUint16(10, 0, true);
+          lv.setUint16(12, 0x5421, true);
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, size, true);
+          lv.setUint32(22, size, true);
+          lv.setUint16(26, nameBytes.length, true);
+          lv.setUint16(28, 0, true);
+          new Uint8Array(lh, 30).set(nameBytes);
+
+          localParts.push(new Uint8Array(lh), dataBytes);
+
+          // Central directory header (46 bytes + filename)
+          const ch = new ArrayBuffer(46 + nameBytes.length);
+          const cv = new DataView(ch);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true);
+          cv.setUint16(10, 0, true);
+          cv.setUint16(12, 0, true);
+          cv.setUint16(14, 0x5421, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, size, true);
+          cv.setUint32(24, size, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint16(30, 0, true);
+          cv.setUint16(32, 0, true);
+          cv.setUint16(34, 0, true);
+          cv.setUint16(36, 0, true);
+          cv.setUint32(38, 0, true);
+          cv.setUint32(42, offset, true);
+          new Uint8Array(ch, 46).set(nameBytes);
+
+          centralParts.push(new Uint8Array(ch));
+          offset += 30 + nameBytes.length + size;
+        });
+
+        const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+        const eocd = new ArrayBuffer(22);
+        const ev = new DataView(eocd);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(4, 0, true);
+        ev.setUint16(6, 0, true);
+        ev.setUint16(8, files.length, true);
+        ev.setUint16(10, files.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, offset, true);
+        ev.setUint16(20, 0, true);
+
+        return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        });
       }
 
-      function generateMasterExcelXML() {
+      function colIndexToLetter(idx) {
+        let s = '';
+        let n = idx + 1;
+        while (n > 0) {
+          const rem = (n - 1) % 26;
+          s = String.fromCharCode(65 + rem) + s;
+          n = Math.floor((n - 1) / 26);
+        }
+        return s;
+      }
+
+      function sanitizeSheetName(name) {
+        return String(name || 'Sheet').replace(/[\/?*\[\]:]/g, '_').slice(0, 31);
+      }
+
+      function buildXlsxWorksheetXML(rows) {
+        let maxCols = 1;
+        rows.forEach((r) => { if (r.length > maxCols) maxCols = r.length; });
+        const colWidths = Array.from({ length: maxCols }, (_, ci) => {
+          let maxLen = 10;
+          rows.forEach((r) => {
+            const v = r[ci] !== undefined && r[ci] !== null ? String(r[ci]) : '';
+            if (v.length < 60 && v.length + 3 > maxLen) maxLen = v.length + 3;
+          });
+          return Math.min(maxLen, 36);
+        });
+
+        const colsXml = `<cols>${colWidths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>`;
+        const sheetRowsXml = rows.map((row, rIdx) => {
+          const rNum = rIdx + 1;
+          const isHeader = rIdx === 0;
+          const cells = row.map((val, cIdx) => {
+            const ref = `${colIndexToLetter(cIdx)}${rNum}`;
+            const sAttr = isHeader ? ' s="1"' : '';
+            if (typeof val === 'number' && !isNaN(val)) {
+              return `<c r="${ref}"${sAttr}><v>${val}</v></c>`;
+            }
+            const strVal = val === null || val === undefined ? '' : String(val);
+            return `<c r="${ref}" t="inlineStr"${sAttr}><is><t>${xmlEscape(strVal)}</t></is></c>`;
+          }).join('');
+          return `<row r="${rNum}">${cells}</row>`;
+        }).join('');
+
+        return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  ${colsXml}
+  <sheetData>${sheetRowsXml}</sheetData>
+</worksheet>`;
+      }
+
+      function buildXlsxBlob(sheets) {
+        const files = [];
+        const sheetEntries = sheets.map((sh, idx) => ({
+          id: idx + 1,
+          name: sanitizeSheetName(sh.name),
+          xml: buildXlsxWorksheetXML(sh.rows || [])
+        }));
+
+        const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+  ${sheetEntries.map((s) => `<Override PartName="/xl/worksheets/sheet${s.id}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}
+</Types>`;
+
+        const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+        const wbXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    ${sheetEntries.map((s) => `<sheet name="${xmlEscape(s.name)}" sheetId="${s.id}" r:id="rId${s.id}"/>`).join('')}
+  </sheets>
+</workbook>`;
+
+        const wbRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  ${sheetEntries.map((s) => `<Relationship Id="rId${s.id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${s.id}.xml"/>`).join('')}
+  <Relationship Id="rId${sheetEntries.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+        const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="2">
+    <font><sz val="11"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+  </fonts>
+  <fills count="3">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF0B1120"/><bgColor indexed="64"/></patternFill></fill>
+  </fills>
+  <borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="2">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>
+  </cellXfs>
+</styleSheet>`;
+
+        files.push({ name: '[Content_Types].xml', content: contentTypes });
+        files.push({ name: '_rels/.rels', content: rootRels });
+        files.push({ name: 'xl/workbook.xml', content: wbXml });
+        files.push({ name: 'xl/_rels/workbook.xml.rels', content: wbRels });
+        files.push({ name: 'xl/styles.xml', content: stylesXml });
+        sheetEntries.forEach((s) => {
+          files.push({ name: `xl/worksheets/sheet${s.id}.xml`, content: s.xml });
+        });
+
+        return buildZipBlob(files);
+      }
+
+      async function extractXlsxBackupPayload(arrayBuffer) {
+        const bytes = new Uint8Array(arrayBuffer);
+        const view = new DataView(arrayBuffer);
+        const dec = new TextDecoder();
+
+        // Find End of Central Directory (0x06054b50)
+        let eocdPos = -1;
+        for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+          if (view.getUint32(i, true) === 0x06054b50) { eocdPos = i; break; }
+        }
+        if (eocdPos === -1) throw new Error('Invalid .xlsx archive');
+
+        const cdOffset = view.getUint32(eocdPos + 16, true);
+        const totalEntries = view.getUint16(eocdPos + 10, true);
+        const entries = {};
+        let ptr = cdOffset;
+
+        for (let i = 0; i < totalEntries; i++) {
+          if (view.getUint32(ptr, true) !== 0x02014b50) break;
+          const method = view.getUint16(ptr + 10, true);
+          const compSize = view.getUint32(ptr + 20, true);
+          const nameLen = view.getUint16(ptr + 28, true);
+          const extraLen = view.getUint16(ptr + 30, true);
+          const commentLen = view.getUint16(ptr + 32, true);
+          const localOffset = view.getUint32(ptr + 42, true);
+          const name = dec.decode(bytes.slice(ptr + 46, ptr + 46 + nameLen));
+          ptr += 46 + nameLen + extraLen + commentLen;
+
+          const lNameLen = view.getUint16(localOffset + 26, true);
+          const lExtraLen = view.getUint16(localOffset + 28, true);
+          const dataStart = localOffset + 30 + lNameLen + lExtraLen;
+          const compBytes = bytes.slice(dataStart, dataStart + compSize);
+          entries[name] = { method, compBytes };
+        }
+
+        async function readZipText(path) {
+          const ent = entries[path];
+          if (!ent) return null;
+          if (ent.method === 0) return dec.decode(ent.compBytes);
+          if (ent.method === 8 && typeof DecompressionStream !== 'undefined') {
+            const ds = new DecompressionStream('deflate-raw');
+            const stream = new Blob([ent.compBytes]).stream().pipeThrough(ds);
+            return await new Response(stream).text();
+          }
+          throw new Error('Compressed .xlsx restore requires a modern browser');
+        }
+
+        const wbXml = await readZipText('xl/workbook.xml');
+        if (!wbXml) throw new Error('workbook.xml missing in .xlsx');
+        const parser = new DOMParser();
+        const wbDoc = parser.parseFromString(wbXml, 'application/xml');
+        const sheetEls = Array.from(wbDoc.getElementsByTagName('sheet'));
+        const restoreIdx = sheetEls.findIndex((s) => s.getAttribute('name') === 'App_Restore_Data');
+        if (restoreIdx === -1) throw new Error('App_Restore_Data sheet not found in .xlsx');
+
+        const sheetXml = await readZipText(`xl/worksheets/sheet${restoreIdx + 1}.xml`);
+        if (!sheetXml) throw new Error('Restore sheet XML missing');
+        const shDoc = parser.parseFromString(sheetXml, 'application/xml');
+        const rows = Array.from(shDoc.getElementsByTagName('row'));
+        let b64 = '';
+        for (let i = 1; i < rows.length; i++) {
+          const ts = rows[i].getElementsByTagName('t');
+          if (ts.length >= 2) b64 += ts[1].textContent || '';
+        }
+        if (!b64) throw new Error('No restore data inside .xlsx');
+        return JSON.parse(base64ToUtf8(b64));
+      }
+
+      function buildExportDataset(options = {}) {
+        const {
+          scope = 'full',
+          dateMode = 'all',
+          singleDate = todayStr(),
+          fromDate = '',
+          toDate = '',
+          modules = { progress: true, units: true, tiles: true, store: true, orders: true, finance: true },
+          hideProfit = !canSeeProfit()
+        } = options;
+
         const cur = state.settings.currency || 'BHD';
-        const periods = [
-          ['Daily (Today)', computePeriodMetrics('day')],
-          ['Weekly (Last 7 Days)', computePeriodMetrics('week')],
-          ['Monthly (This Month)', computePeriodMetrics('month')],
-          ['All-Time', computePeriodMetrics('lifetime')]
-        ];
+        const allocMap = buildDailyWageAllocationMap(state.progress);
 
-        const s1Rows = [
-          xlRow(['ENASS SiteLog Pro v5 — Profit & Loss Summary', `Currency: ${cur}`, `Exported: ${new Date().toLocaleString()}`], true),
-          xlRow(['Period', 'Total_Work_Area', `Earned_Income (${cur})`, `Total_Expense (${cur})`, `Net_Profit_Loss (${cur})`], true),
-          ...periods.map(([lbl, m]) => xlRow([lbl, m.workAreaStr, Number(m.totalIncome.toFixed(3)), Number(m.totalExpense.toFixed(3)), Number(m.netProfit.toFixed(3))])),
-          xlRow([]),
-          xlRow(['All-Time Expense Category', `Amount (${cur})`], true),
-          ...Object.entries(periods[3][1].catTotals).map(([cat, amt]) => xlRow([cat, Number(amt.toFixed(3))]))
-        ];
+        const matchDate = (d) => {
+          if (scope === 'full' || dateMode === 'all') return true;
+          if (!d) return false;
+          if (dateMode === 'single') return d === singleDate;
+          if (dateMode === 'range') {
+            if (fromDate && d < fromDate) return false;
+            if (toDate && d > toDate) return false;
+            return true;
+          }
+          return true;
+        };
 
-        const s2Rows = [
-          xlRow(['Date', 'Group_ID', 'Worker', 'Floor_Flat_Area', 'Work_Type', 'Area_Qty', 'Unit', 'Hours', `Rate (${cur})`, `Earned_Income (${cur})`, `Est_Labour_Cost (${cur})`, 'Remarks'], true),
-          ...state.progress.map((p) => xlRow([
-            p.date || '', p.entryGroupId || p.id || '', p.worker || '', p.locationLabel || 'General Site',
-            p.workTypeName || p.task || '', Number(p.quantity) || 0, p.unit || '',
-            Number(p.hoursWorked) || 0, Number(p.unitRate) || 0,
-            Number(p.earnedIncome) || 0, Number(p.labourCost) || 0, p.remarks || ''
-          ]))
-        ];
+        const sheets = [];
 
-        const s3Rows = [
-          xlRow(['Floor_Flat_Area', 'Status', 'Workers', 'Days_Taken', 'Total_Hours', 'Total_Area', `Earned_Income (${cur})`, `Labour_Cost (${cur})`, 'Labour_Source', `Net_Profit_Loss (${cur})`], true),
-          ...state.locations.map((u) => {
+        if (modules.finance && !hideProfit) {
+          const tf = (scope === 'full' || dateMode === 'all') ? 'lifetime' : (dateMode === 'single' ? 'day' : 'range');
+          const m = computePeriodMetrics(tf, singleDate, fromDate, toDate);
+          const sumRows = [
+            ['Period / Metric', 'Work Area', `Earned Income (${cur})`, `Total Expense & Wages (${cur})`, `Net Profit (${cur})`],
+            [scope === 'full' ? 'All-Time Summary' : `Filtered (${dateMode === 'single' ? singleDate : (fromDate + ' to ' + toDate)})`, m.workAreaStr, Number(m.totalIncome.toFixed(3)), Number(m.totalExpense.toFixed(3)), Number(m.netProfit.toFixed(3))]
+          ];
+          if (scope === 'full') {
+            [['Daily (Today)', computePeriodMetrics('day')], ['Weekly (7d)', computePeriodMetrics('week')], ['This Month', computePeriodMetrics('month')]].forEach(([lbl, pm]) => {
+              sumRows.push([lbl, pm.workAreaStr, Number(pm.totalIncome.toFixed(3)), Number(pm.totalExpense.toFixed(3)), Number(pm.netProfit.toFixed(3))]);
+            });
+          }
+          sheets.push({ name: 'Profit_Loss_Summary', rows: sumRows });
+        }
+
+        if (modules.progress) {
+          const pFiltered = state.progress.filter((p) => matchDate(p.date));
+          const header = hideProfit
+            ? ['Date', 'Worker', 'Flat / Area', 'Work Type', 'Qty', 'Unit', 'Hours', 'Rework?', 'Mistake By', 'Remarks']
+            : ['Date', 'Worker', 'Flat / Area', 'Work Type', 'Qty', 'Unit', 'Hours', 'Rework?', 'Mistake By', `Earned (${cur})`, `Wage Share (${cur})`, `Net (${cur})`, 'Remarks'];
+          const rows = [header, ...pFiltered.map((p) => {
+            const inc = p.isRework ? 0 : (Number(p.earnedIncome) || 0);
+            const wage = getProgressLabourCost(p, allocMap);
+            const base = [
+              p.date || '', p.worker || '', p.locationLabel || 'General Site',
+              p.workTypeName || p.task || '', Number(p.quantity) || 0, p.unit || '',
+              Number(p.hoursWorked) || 0, p.isRework ? 'REWORK' : 'Normal', p.mistakeByWorker || ''
+            ];
+            return hideProfit
+              ? [...base, p.remarks || '']
+              : [...base, Number(inc.toFixed(3)), Number(wage.toFixed(3)), Number((inc - wage).toFixed(3)), p.remarks || ''];
+          })];
+          sheets.push({ name: 'Daily_Work_Progress', rows });
+        }
+
+        if (modules.units) {
+          const header = hideProfit
+            ? ['Floor / Flat / Area', 'Status', 'Workers', 'Days Taken', 'Total Hours', 'Total Area']
+            : ['Floor / Flat / Area', 'Status', 'Workers', 'Days Taken', 'Total Hours', 'Total Area', `Earned (${cur})`, `Labour Cost (${cur})`, `Net Profit (${cur})`];
+          const rows = [header, ...state.locations.map((u) => {
             const st = computeUnitStats(u);
-            return xlRow([
-              getLocationLabel(u), u.status, `${st.workersCount} (${st.workerNames.join(', ')})`,
-              st.daysTaken, Number(st.totalHours.toFixed(2)), st.totalAreaStr,
-              Number(st.earnedIncome.toFixed(3)), Number(st.labourCost.toFixed(3)), st.labourSource, Number(st.netProfit.toFixed(3))
-            ]);
-          })
-        ];
+            const base = [getLocationLabel(u), u.status, `${st.workersCount} (${st.workerNames.join(', ')})`, st.daysTaken, Number(st.totalHours.toFixed(2)), st.totalAreaStr];
+            return hideProfit ? base : [...base, Number(st.earnedIncome.toFixed(3)), Number(st.labourCost.toFixed(3)), Number(st.netProfit.toFixed(3))];
+          })];
+          sheets.push({ name: 'Units_Area_Status', rows });
+        }
 
-        const finRowsData = [
-          ...state.expenses.map((e) => ({
-            date: e.date || '', type: 'Expense', cat: e.category || '', desc: e.description || '',
-            worker: e.worker || '', area: e.locationLabel || '', amt: -(Number(e.amount) || 0), method: e.paymentMethod || 'Cash'
-          })),
-          ...state.incomes.map((i) => ({
-            date: i.date || '', type: 'Manual Income', cat: 'Income', desc: i.description || '',
-            worker: '', area: i.locationLabel || '', amt: Number(i.amount) || 0, method: i.paymentMethod || 'Cash'
-          }))
-        ].sort((a, b) => b.date.localeCompare(a.date));
+        if (modules.tiles) {
+          const tFiltered = state.tileLogs.filter((t) => matchDate(t.date));
+          const rows = [
+            ['Date', 'Flat / Unit', 'Tile Size', 'Provided', 'Availability', 'Used', 'Balance', 'Damaged/Waste', 'Status', 'Checks', 'Notes'],
+            ...tFiltered.map((t) => {
+              const st = getTileSummary(t);
+              return [t.date || '', t.locationLabel || '', t.tileSize || '', st.provided, t.availability || '', st.usedQty, st.latestBalance, st.totalDamaged, t.status || 'Active', (t.checks || []).length, t.notes || ''];
+            })
+          ];
+          sheets.push({ name: 'Tile_Control_Audit', rows });
+        }
 
-        const s4Rows = [
-          xlRow(['Date', 'Type', 'Category', 'Description', 'Worker', 'Area', `Amount (${cur})`, 'Payment_Method'], true),
-          ...finRowsData.map((r) => xlRow([r.date, r.type, r.cat, r.desc, r.worker, r.area, r.amt, r.method]))
-        ];
+        if (modules.store) {
+          const sFiltered = state.storeItems.filter((s) => matchDate(s.date));
+          const rows = [
+            ['Date', 'Item Name', 'Quantity', 'Unit', 'Status', 'Notes'],
+            ...sFiltered.map((s) => [s.date || '', s.itemName || '', Number(s.quantity) || 0, s.unit || '', s.status || 'In Stock', s.notes || ''])
+          ];
+          sheets.push({ name: 'Site_Store_Inventory', rows });
+        }
 
-        const s5Rows = [
-          xlRow(['Item', 'Qty', 'Unit', 'Ordered_Date', 'Status', 'Received_Date_Time', 'Longevity_Notes', 'Area_Note'], true),
-          ...state.materials.map((m) => xlRow([
-            m.itemName || '', Number(m.quantity) || 0, m.unit || '', m.date || '',
-            m.status || 'Pending', m.receivedAt ? formatDateTimeFull(m.receivedAt) : '',
-            getOrderLongevityNote(m), m.locationLabel || m.notes || ''
-          ]))
-        ];
+        if (modules.orders) {
+          const oFiltered = state.materials.filter((m) => matchDate(m.date));
+          const rows = [
+            ['Ordered Date', 'Item Name', 'Qty', 'Unit', 'Status', 'Received At', 'Longevity', 'Area / Note'],
+            ...oFiltered.map((m) => [m.date || '', m.itemName || '', Number(m.quantity) || 0, m.unit || '', m.status || 'Pending', m.receivedAt ? formatDateTimeFull(m.receivedAt) : '', getOrderLongevityNote(m), m.locationLabel || m.notes || ''])
+          ];
+          sheets.push({ name: 'Orders_List', rows });
+        }
 
-        const sTileRows = [
-          xlRow(['Date', 'Flat_Unit', 'Tile_Size', 'Company_Provided', 'Availability', 'Latest_Balance', 'Total_Damaged_Waste', 'Used_Installed', 'Status', 'Checks_Count', 'Notes'], true),
-          ...state.tileLogs.map((t) => {
-            const st = getTileSummary(t);
-            return xlRow([
-              t.date || '', t.locationLabel || '', t.tileSize || '', Number(t.providedQty) || 0,
-              t.availability || 'Verified Available', st.latestBalance, st.totalDamaged, st.usedQty,
-              t.status || 'Active', (t.checks || []).length, t.notes || ''
-            ]);
-          })
-        ];
+        if (modules.finance && !hideProfit) {
+          const finRows = [
+            ...state.expenses.filter((e) => matchDate(e.date)).map((e) => [e.date || '', 'Expense', e.category || '', e.description || '', e.worker || '', e.locationLabel || '', -Number(e.amount || 0), e.paymentMethod || 'Cash']),
+            ...state.incomes.filter((i) => matchDate(i.date)).map((i) => [i.date || '', 'Manual Income', 'Income', i.description || '', '', i.locationLabel || '', Number(i.amount || 0), i.paymentMethod || 'Cash'])
+          ].sort((a, b) => String(b[0]).localeCompare(String(a[0])));
+          sheets.push({ name: 'Expenses_and_Income', rows: [['Date', 'Type', 'Category', 'Description', 'Worker', 'Area', `Amount (${cur})`, 'Method'], ...finRows] });
+        }
 
-        const sStoreRows = [
-          xlRow(['Date', 'Item_Name', 'Quantity', 'Unit', 'Status', 'Notes'], true),
-          ...state.storeItems.map((s) => xlRow([
-            s.date || '', s.itemName || '', Number(s.quantity) || 0, s.unit || '', s.status || 'In Stock', s.notes || ''
-          ]))
-        ];
+        // Embed full App_Restore_Data tab when doing a Full Backup (and owner/profit visible)
+        if (scope === 'full' && !hideProfit) {
+          const b64 = utf8ToBase64(JSON.stringify(buildExportPayload()));
+          const chunks = [];
+          for (let i = 0; i < b64.length; i += 15000) chunks.push(b64.slice(i, i + 15000));
+          sheets.push({
+            name: 'App_Restore_Data',
+            rows: [['SITELOG_PRO_RESTORE_V7', 'DO_NOT_EDIT'], ...chunks.map((c, idx) => [`CHUNK_${idx}`, c])]
+          });
+        }
 
-        const b64 = utf8ToBase64(JSON.stringify(buildExportPayload()));
-        const chunkSize = 15000;
-        const chunks = [];
-        for (let i = 0; i < b64.length; i += chunkSize) chunks.push(b64.slice(i, i + chunkSize));
-        const s6Rows = [
-          xlRow(['SITELOG_PRO_RESTORE_V5', 'DO_NOT_EDIT_THIS_TAB'], true),
-          ...chunks.map((c, idx) => xlRow([`CHUNK_${idx}`, c]))
-        ];
+        return sheets;
+      }
 
-        return `\uFEFF<?xml version="1.0" encoding="UTF-8"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
- xmlns:o="urn:schemas-microsoft-com:office:office"
- xmlns:x="urn:schemas-microsoft-com:office:excel"
- xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
-  <Styles>
-    <Style ss:ID="Header">
-      <Font ss:Bold="1" ss:Color="#FFFFFF"/>
-      <Interior ss:Color="#0B1120" ss:Pattern="Solid"/>
-    </Style>
-  </Styles>
-  <Worksheet ss:Name="Profit_Loss_Summary"><Table>${s1Rows.join('')}</Table></Worksheet>
-  <Worksheet ss:Name="Daily_Work_Progress"><Table>${s2Rows.join('')}</Table></Worksheet>
-  <Worksheet ss:Name="Area_Completion"><Table>${s3Rows.join('')}</Table></Worksheet>
-  <Worksheet ss:Name="Expenses_and_Income"><Table>${s4Rows.join('')}</Table></Worksheet>
-  <Worksheet ss:Name="Orders_and_Longevity"><Table>${s5Rows.join('')}</Table></Worksheet>
-  <Worksheet ss:Name="Tile_Control_Audit"><Table>${sTileRows.join('')}</Table></Worksheet>
-  <Worksheet ss:Name="Site_Store_Inventory"><Table>${sStoreRows.join('')}</Table></Worksheet>
-  <Worksheet ss:Name="App_Restore_Data"><Table>${s6Rows.join('')}</Table></Worksheet>
-</Workbook>`;
+      function exportAsXlsx(options = {}) {
+        const sheets = buildExportDataset(options);
+        if (!sheets.length) { showToast('Select at least one module to export'); return; }
+        const blob = buildXlsxBlob(sheets);
+        const suffix = options.scope === 'specific' ? `Report_${options.dateMode === 'single' ? options.singleDate : 'Custom'}` : `Master_Backup_${todayStr()}`;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ENASS_SiteLogPro_${suffix}.xlsx`;
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1200);
+        showToast('Excel (.xlsx) downloaded — Mobile Ready!');
+      }
+
+      function exportAsPdf(options = {}) {
+        const sheets = buildExportDataset(options).filter((s) => s.name !== 'App_Restore_Data');
+        if (!sheets.length) { showToast('Select at least one module to export'); return; }
+
+        const titleSuffix = options.scope === 'specific'
+          ? (options.dateMode === 'single' ? `Date: ${options.singleDate}` : (options.dateMode === 'range' ? `Period: ${options.fromDate} to ${options.toDate}` : 'Custom Selection'))
+          : 'Full Site Report';
+
+        const tablesHtml = sheets.map((sh) => {
+          const [head, ...body] = sh.rows;
+          return `
+            <div class="pdf-sec">
+              <h2>${escapeHtml(sh.name.replace(/_/g, ' '))} (${body.length})</h2>
+              ${body.length ? `
+                <table>
+                  <thead><tr>${head.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>
+                  <tbody>${body.map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+                </table>
+              ` : '<p class="empty">No entries for this selection.</p>'}
+            </div>
+          `;
+        }).join('');
+
+        const reportDoc = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>ENASS SiteLog Pro — ${escapeHtml(titleSuffix)}</title>
+          <style>
+            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #0f172a; padding: 18px; font-size: 11px; }
+            .hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0b1120; padding-bottom: 10px; margin-bottom: 14px; }
+            .hdr h1 { margin: 0; font-size: 18px; color: #0b1120; letter-spacing: 0.8px; }
+            .hdr .meta { text-align: right; color: #475569; font-size: 10px; }
+            .pdf-sec { margin-bottom: 16px; page-break-inside: avoid; }
+            h2 { font-size: 13px; color: #1d4ed8; margin: 0 0 6px; text-transform: uppercase; letter-spacing: 0.4px; }
+            table { width: 100%; border-collapse: collapse; font-size: 10px; }
+            th { background: #0b1120; color: #ffffff; text-align: left; padding: 6px 5px; font-weight: 700; }
+            td { border-bottom: 1px solid #cbd5e1; padding: 5px; vertical-align: top; }
+            tr:nth-child(even) td { background: #f8fafc; }
+            .empty { color: #64748b; font-style: italic; }
+            .no-print { margin-bottom: 14px; text-align: right; }
+            .no-print button { background: #1d8cf8; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+            @media print { .no-print { display: none; } body { padding: 0; } }
+          </style></head><body>
+          <div class="no-print"><button onclick="window.print()">Save / Print as PDF</button></div>
+          <div class="hdr">
+            <div><h1>ENASS — SiteLog Pro</h1><div style="color:#475569;font-weight:700;">${escapeHtml(titleSuffix)}</div></div>
+            <div class="meta">Generated: ${escapeHtml(new Date().toLocaleString())}<br>Currency: ${escapeHtml(state.settings.currency || 'BHD')}</div>
+          </div>
+          ${tablesHtml}
+          <script>setTimeout(function(){ window.print(); }, 350);<\/script>
+        </body></html>`;
+
+        const win = window.open('', '_blank');
+        if (win) {
+          win.document.open();
+          win.document.write(reportDoc);
+          win.document.close();
+        } else {
+          // Fallback if popup blocked on mobile: use hidden iframe print
+          const iframe = document.createElement('iframe');
+          iframe.style.position = 'fixed'; iframe.style.width = '0'; iframe.style.height = '0'; iframe.style.border = '0';
+          document.body.appendChild(iframe);
+          iframe.contentDocument.open();
+          iframe.contentDocument.write(reportDoc);
+          iframe.contentDocument.close();
+          setTimeout(() => { iframe.contentWindow.print(); setTimeout(() => document.body.removeChild(iframe), 2000); }, 400);
+        }
       }
 
       function parseMasterExcelBackup(xmlText) {
-        const cleanXml = xmlText.replace(/^\uFEFF/, '');
+        const cleanXml = xmlText.replace(/^﻿/, '');
         const parser = new DOMParser();
         const doc = parser.parseFromString(cleanXml, 'application/xml');
         if (doc.getElementsByTagName('parsererror').length > 0) {
-          throw new Error('Corrupted Excel XML file');
+          throw new Error('Corrupted legacy Excel XML file');
         }
         const worksheets = Array.from(doc.getElementsByTagName('Worksheet'));
         const restoreWs = worksheets.find((ws) => {
@@ -2966,6 +3591,7 @@
          9. RENDER ALL 6 TABS
          ====================================================================== */
       function renderAll() {
+        applyRolePermissionsUI();
         updateSyncBadgeUI();
         renderProgress();
         renderFinance();
@@ -3184,7 +3810,7 @@
         }).join('');
       }
 
-      /* --- TAB 1: PROGRESS (GROUPED BY entryGroupId) --- */
+      /* --- TAB 1: PROGRESS (GROUPED BY entryGroupId + REWORK + AUTO-SPLIT WAGE) --- */
       function renderProgress() {
         document.getElementById('prog-date-input').value = state.filters.progDate;
         document.getElementById('prog-all-dates').classList.toggle('active', state.filters.progAllDates);
@@ -3193,8 +3819,11 @@
           ? state.progress
           : state.progress.filter((p) => p.date === state.filters.progDate);
 
-        const totalInc = filtered.reduce((s, p) => s + (Number(p.earnedIncome) || 0), 0);
-        const totalWage = filtered.reduce((s, p) => s + getProgressLabourCost(p), 0);
+        const allocMap = buildDailyWageAllocationMap(state.progress);
+        const showMoney = canSeeProfit();
+
+        const totalInc = filtered.reduce((s, p) => s + (p.isRework ? 0 : (Number(p.earnedIncome) || 0)), 0);
+        const totalWage = filtered.reduce((s, p) => s + getProgressLabourCost(p, allocMap), 0);
         const totalNet = totalInc - totalWage;
         const totalHrs = filtered.reduce((s, p) => s + (Number(p.hoursWorked) || 0), 0);
 
@@ -3207,17 +3836,20 @@
 
         const container = document.getElementById('prog-list');
         if (!filtered.length) {
-          container.innerHTML = `<div class="empty-state"><p>No work logged${state.filters.progAllDates ? '' : ' for ' + escapeHtml(state.filters.progDate)}</p><span>Tap + to log worker production (multi-work-type with per-row hours).</span></div>`;
+          container.innerHTML = `<div class="empty-state"><p>No work logged${state.filters.progAllDates ? '' : ' for ' + escapeHtml(state.filters.progDate)}</p><span>Tap + to log worker production or rework.</span></div>`;
           return;
         }
 
-        // Group progress records by entryGroupId (fallback to id for legacy v1-v4 records)
         const groups = [];
         const groupMap = new Map();
         filtered.forEach((p) => {
           const gid = p.entryGroupId || p.id;
           if (!groupMap.has(gid)) {
-            const g = { groupId: gid, date: p.date, worker: p.worker, locationLabel: p.locationLabel, remarks: p.remarks, items: [] };
+            const g = {
+              groupId: gid, date: p.date, worker: p.worker, locationLabel: p.locationLabel,
+              remarks: p.remarks, isRework: Boolean(p.isRework), mistakeByWorker: p.mistakeByWorker || '',
+              items: []
+            };
             groupMap.set(gid, g);
             groups.push(g);
           }
@@ -3225,30 +3857,43 @@
         });
 
         container.innerHTML = groups.map((g) => {
-          const gIncome = g.items.reduce((s, x) => s + (Number(x.earnedIncome) || 0), 0);
-          const gWage = g.items.reduce((s, x) => s + getProgressLabourCost(x), 0);
+          const gIncome = g.items.reduce((s, x) => s + (x.isRework ? 0 : (Number(x.earnedIncome) || 0)), 0);
+          const gWage = g.items.reduce((s, x) => s + getProgressLabourCost(x, allocMap), 0);
           const gNet = gIncome - gWage;
           const gHours = g.items.reduce((s, x) => s + (Number(x.hoursWorked) || 0), 0);
           const isMulti = g.items.length > 1;
+          const firstAlloc = allocMap.get(g.items[0].id);
+          const isSplit = firstAlloc && firstAlloc.jobCount > 1;
 
           return `
-            <div class="item-card">
+            <div class="item-card ${g.isRework ? 'rework-accent' : ''}">
               <div class="item-header">
                 <div>
-                  <div class="item-title">${escapeHtml(g.worker || 'Worker')}</div>
+                  <div class="item-title">
+                    ${escapeHtml(g.worker || 'Worker')}
+                    ${g.isRework ? '<span class="badge badge-red" style="margin-left:5px;">REWORK</span>' : ''}
+                  </div>
                   <div class="item-sub">${escapeHtml(g.locationLabel || 'General Site')}</div>
                 </div>
-                <span class="badge ${gNet >= 0 ? 'badge-green' : 'badge-red'}">Net: ${gNet >= 0 ? '+' : ''}${formatMoney(gNet)}</span>
+                ${showMoney ? `<span class="badge ${gNet >= 0 ? 'badge-green' : 'badge-red'} profit-sensitive">Net: ${gNet >= 0 ? '+' : ''}${formatMoney(gNet)}</span>` : ''}
               </div>
+
+              ${g.isRework ? `
+                <div class="item-meta" style="margin-top:6px;">
+                  <span class="badge badge-red">Mistake by: ${escapeHtml(g.mistakeByWorker || 'Not specified')}</span>
+                  <span class="badge badge-slate">No Billing Profit</span>
+                </div>
+              ` : ''}
 
               ${isMulti ? `
                 <div class="group-sub-list">
                   ${g.items.map((it) => {
-                    const rWage = getProgressLabourCost(it);
+                    const rInc = it.isRework ? 0 : (Number(it.earnedIncome) || 0);
+                    const rWage = getProgressLabourCost(it, allocMap);
                     return `
                     <div class="group-sub-item">
                       <span><strong>${escapeHtml(it.workTypeName || it.task || 'Work')}</strong> (${formatNum(it.quantity)} ${escapeHtml(it.unit || '')})</span>
-                      <span>${formatNum(it.hoursWorked || 0)}h • <strong class="text-green">${formatMoney(it.earnedIncome || 0)}</strong>${rWage > 0 ? ` • <strong class="text-red">-${formatMoney(rWage)}</strong>` : ''}</span>
+                      <span>${formatNum(it.hoursWorked || 0)}h${showMoney ? ` • <strong class="text-green">${formatMoney(rInc)}</strong>${rWage > 0 ? ` • <strong class="text-red">-${formatMoney(rWage)}</strong>` : ''}` : ''}</span>
                     </div>
                   `;
                   }).join('')}
@@ -3261,14 +3906,16 @@
                 </div>
               `}
 
-              <div class="item-meta" style="margin-top:7px;">
-                <span class="badge badge-slate">Earned: ${formatMoney(gIncome)}</span>
-                <span class="badge ${gWage > 0 ? 'badge-red' : 'badge-slate'}">Wage: ${gWage > 0 ? '-' : ''}${formatMoney(gWage)}</span>
-              </div>
+              ${showMoney ? `
+                <div class="item-meta profit-sensitive" style="margin-top:7px;">
+                  <span class="badge badge-slate">Earned: ${formatMoney(gIncome)}</span>
+                  <span class="badge ${gWage > 0 ? 'badge-red' : 'badge-slate'}">Wage: ${gWage > 0 ? '-' : ''}${formatMoney(gWage)}${isSplit ? ` (Split ${firstAlloc.jobCount} jobs)` : ''}</span>
+                </div>
+              ` : ''}
 
               ${g.remarks ? `<div class="item-sub" style="margin-top:6px;font-style:italic;">Note: ${escapeHtml(g.remarks)}</div>` : ''}
               <div class="item-footer">
-                <span class="item-date">${escapeHtml(g.date)}${isMulti ? ` • ${g.items.length} tasks • ${formatNum(gHours)}h total` : ''}</span>
+                <span class="item-date">${escapeHtml(g.date)}${isMulti ? ` • ${g.items.length} tasks` : ''}</span>
                 <div class="card-actions">
                   <button type="button" class="btn-mini btn-edit" data-action="edit-progress-group" data-id="${escapeHtml(g.groupId)}">Edit</button>
                   <button type="button" class="btn-mini btn-delete" data-action="del-progress-group" data-id="${escapeHtml(g.groupId)}">Delete</button>
@@ -3308,6 +3955,7 @@
         if (state.filters.finView === 'all' || state.filters.finView === 'income') {
           if (state.filters.finCategory === 'ALL') {
             state.progress.forEach((p) => {
+              if (p.isRework) return;
               if (state.filters.finDate && p.date !== state.filters.finDate) return;
               feed.push({
                 kind: 'prog_income', id: p.entryGroupId || p.id, date: p.date || '', createdAt: p.createdAt || '',
@@ -3341,20 +3989,24 @@
             });
           });
 
-          // Show auto-deducted worker wages from progress (skipping any date+worker with a manual wage expense)
+          // Show 1 capped daily worker wage per (date, worker) — never duplicated across multiple flats
           if (state.filters.finCategory === 'ALL' || isWageExpenseCategory(state.filters.finCategory)) {
             const manualWageKeys = getManualWageKeySet(state.expenses);
+            const allocMap = buildDailyWageAllocationMap(state.progress);
+            const seenDailyWage = new Set();
             state.progress.forEach((p) => {
               if (state.filters.finDate && p.date !== state.filters.finDate) return;
-              const wCost = getProgressLabourCost(p);
-              if (wCost <= 0) return;
               const key = `${p.date || ''}::${(p.worker || '').trim().toLowerCase()}`;
-              if (manualWageKeys.has(key)) return;
+              if (manualWageKeys.has(key) || seenDailyWage.has(key)) return;
+              const info = allocMap.get(p.id);
+              if (!info || info.dailyWageTotal <= 0) return;
+              seenDailyWage.add(key);
+              const shiftLbl = info.shiftMultiplier === 0.5 ? 'Half Day' : (info.shiftMultiplier === 1.5 ? 'Overtime' : 'Full Day');
               feed.push({
                 kind: 'auto_wage', id: p.entryGroupId || p.id, date: p.date || '', createdAt: p.createdAt || '',
-                title: `Worker Wage: ${p.worker || 'Worker'} (${formatNum(p.hoursWorked || 0)}h)`,
-                subtitle: `Auto-deducted • ${p.locationLabel || 'General Site'}`,
-                amount: wCost, badge: 'Worker Wage (Auto)'
+                title: `Daily Wage: ${p.worker || 'Worker'} (${shiftLbl})`,
+                subtitle: `Capped 1×/day • Split across ${info.jobCount} ${info.jobCount === 1 ? 'job' : 'jobs'}`,
+                amount: info.dailyWageTotal, badge: 'Worker Wage (Auto)'
               });
             });
           }
@@ -3536,13 +4188,13 @@
                     <div class="unit-stat-cell"><div class="unit-stat-label">Days Taken</div><div class="unit-stat-val">${stats.daysTaken} ${stats.daysTaken === 1 ? 'Day' : 'Days'}</div></div>
                     <div class="unit-stat-cell"><div class="unit-stat-label">Total Hours</div><div class="unit-stat-val">${formatNum(stats.totalHours)} hrs</div></div>
                     <div class="unit-stat-cell"><div class="unit-stat-label">Work Area</div><div class="unit-stat-val text-amber">${escapeHtml(stats.totalAreaStr)}</div></div>
-                    <div class="unit-stat-cell"><div class="unit-stat-label">Earned Income</div><div class="unit-stat-val text-green">${formatMoney(stats.earnedIncome)}</div></div>
-                    <div class="unit-stat-cell">
+                    <div class="unit-stat-cell profit-sensitive"><div class="unit-stat-label">Earned Income</div><div class="unit-stat-val text-green">${formatMoney(stats.earnedIncome)}</div></div>
+                    <div class="unit-stat-cell profit-sensitive">
                       <div class="unit-stat-label">Labour Cost</div>
                       <div class="unit-stat-val text-red">${formatMoney(stats.labourCost)}</div>
                       <div class="unit-stat-note">${escapeHtml(stats.labourSource)}</div>
                     </div>
-                    <div class="unit-stat-cell"><div class="unit-stat-label">Net Profit</div><div class="unit-stat-val ${stats.netProfit >= 0 ? 'text-green' : 'text-red'}">${stats.netProfit >= 0 ? '+' : ''}${formatMoney(stats.netProfit)}</div></div>
+                    <div class="unit-stat-cell profit-sensitive"><div class="unit-stat-label">Net Profit</div><div class="unit-stat-val ${stats.netProfit >= 0 ? 'text-green' : 'text-red'}">${stats.netProfit >= 0 ? '+' : ''}${formatMoney(stats.netProfit)}</div></div>
                   </div>
                   <div class="unit-workers-line">
                     <strong>Workers (${stats.workersCount}):</strong> ${stats.workerNames.length ? escapeHtml(stats.workerNames.join(', ')) : 'No workers logged yet'}
@@ -3653,15 +4305,24 @@
           return;
         }
 
+        const allocMap = buildDailyWageAllocationMap(state.progress);
+        const showMoney = canSeeProfit();
+        const reworkCausedCount = {};
+        filtered.forEach((p) => {
+          if (p.isRework && p.mistakeByWorker) {
+            reworkCausedCount[p.mistakeByWorker] = (reworkCausedCount[p.mistakeByWorker] || 0) + 1;
+          }
+        });
+
         const workerMap = {};
         filtered.forEach((p) => {
           const wName = p.worker || 'Unassigned';
           const qty = Number(p.quantity) || 0;
           const hrs = Number(p.hoursWorked) || 0;
-          const inc = Number(p.earnedIncome) || 0;
-          const wage = getProgressLabourCost(p);
+          const inc = p.isRework ? 0 : (Number(p.earnedIncome) || 0);
+          const wage = getProgressLabourCost(p, allocMap);
           const unit = p.unit || 'sq.m';
-          const wt = p.workTypeName || p.task || 'Work';
+          const wt = (p.isRework ? '[Rework] ' : '') + (p.workTypeName || p.task || 'Work');
 
           if (!workerMap[wName]) {
             workerMap[wName] = { worker: wName, totalQty: 0, totalHours: 0, earned: 0, wage: 0, units: new Set(), breakdown: {} };
@@ -3694,6 +4355,7 @@
                 <div class="worker-name-wrap">
                   <span class="worker-rank">#${idx + 1}</span>
                   <strong style="font-size:0.94rem;">${escapeHtml(w.worker)}</strong>
+                  ${reworkCausedCount[w.worker] ? `<span class="badge badge-red">${reworkCausedCount[w.worker]} Mistake Rework</span>` : ''}
                 </div>
                 <span class="worker-total-label">${formatNum(w.totalQty)} ${escapeHtml(uLabel)} <span style="font-size:0.75rem;color:var(--text-muted);font-weight:700;">(${pct}%)</span></span>
               </div>
@@ -3702,7 +4364,7 @@
               </div>
               <div class="serial-worker-sub">
                 <span>${formatNum(w.totalHours)}h worked</span>
-                <span>Earned: <strong class="text-green">${formatMoney(w.earned)}</strong> • Wage: <strong class="text-red">-${formatMoney(w.wage)}</strong> • Net: <strong class="${net >= 0 ? 'text-green' : 'text-red'}">${net >= 0 ? '+' : ''}${formatMoney(net)}</strong></span>
+                ${showMoney ? `<span class="profit-sensitive">Earned: <strong class="text-green">${formatMoney(w.earned)}</strong> • Wage: <strong class="text-red">-${formatMoney(w.wage)}</strong> • Net: <strong class="${net >= 0 ? 'text-green' : 'text-red'}">${net >= 0 ? '+' : ''}${formatMoney(net)}</strong></span>` : ''}
               </div>
               <div class="area-pills" style="margin-top:6px;">${pills}</div>
             </div>
@@ -3755,6 +4417,41 @@
           { key: 'units', label: 'Measurement Units', placeholder: 'Add unit...' },
           { key: 'tileSizes', label: 'Tile Sizes (600×600, 1200×600...)', placeholder: 'Add tile size...' }
         ];
+        // Render Access Control Owner PIN & Guest/Staff Users
+        const ac = state.settings.accessControl || { ownerPin: '', users: [] };
+        const pinInp = document.getElementById('ac-owner-pin');
+        if (pinInp) pinInp.value = ac.ownerPin || '';
+        const acList = document.getElementById('ac-users-list');
+        if (acList) {
+          if (!ac.users || !ac.users.length) {
+            acList.innerHTML = `<div class="item-sub" style="text-align:center;padding:8px;">No Guest or Staff IDs created yet. Tap "+ Create Guest / Staff ID" above.</div>`;
+          } else {
+            acList.innerHTML = ac.users.map((u) => {
+              const allowedTabs = Object.entries(u.tabs || {}).filter(([, v]) => v).map(([k]) => k).join(', ');
+              return `
+                <div class="user-role-card">
+                  <div class="user-role-head">
+                    <div>
+                      <strong style="font-size:0.9rem;">${escapeHtml(u.name)}</strong>
+                      <span class="badge ${u.canEdit ? 'badge-blue' : 'badge-amber'}" style="margin-left:4px;">${u.canEdit ? 'Limited Staff' : 'View Only'}</span>
+                      ${u.hideProfit ? '<span class="badge badge-red" style="margin-left:4px;">Profit Hidden</span>' : ''}
+                    </div>
+                  </div>
+                  <div style="font-size:0.76rem;color:var(--text-secondary);margin-bottom:8px;">
+                    Login ID: <strong>${escapeHtml(u.loginId || u.name)}</strong> • Access Code: <strong>${escapeHtml(u.pin || 'None')}</strong><br>
+                    Visible Tabs: <strong>${escapeHtml(allowedTabs || 'None')}</strong>
+                  </div>
+                  <div class="card-actions">
+                    <button type="button" class="btn-mini btn-received" style="padding:5px 10px;font-size:0.74rem;" data-action="activate-guest" data-id="${escapeHtml(u.id)}">Activate Mode</button>
+                    <button type="button" class="btn-mini btn-edit" data-action="edit-guest" data-id="${escapeHtml(u.id)}">Edit</button>
+                    <button type="button" class="btn-mini btn-delete" data-action="del-guest" data-id="${escapeHtml(u.id)}">Delete</button>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
+        }
+
         document.getElementById('master-lists-container').innerHTML = listConfigs.map((itemCfg) => `
           <div class="form-group" style="padding-top:10px;border-top:1px solid var(--border-light);">
             <label class="form-label">${escapeHtml(itemCfg.label)}</label>
@@ -3798,8 +4495,9 @@
         return `<option value="">-- Select Saved Unit --</option>${opts.join('')}<option value="__CUSTOM__" ${isCustom ? 'selected' : ''}>+ Custom Location Text</option>`;
       }
 
-      /* --- A. PROGRESS FORM (GROUPED EDITING + PER-ROW HOURS) --- */
+      /* --- A. PROGRESS FORM (REWORK + MISTAKE ATTRIBUTION + 1x DAILY WAGE CAP) --- */
       function openProgressForm(editGroupItems = null) {
+        if (!canEditApp()) { showToast('View-only mode: editing is disabled'); return; }
         const isEdit = Array.isArray(editGroupItems) && editGroupItems.length > 0;
         const firstW = state.settings.workers[0] || { name: '', dailyWage: 0 };
         const base = isEdit ? editGroupItems[0] : {
@@ -3807,27 +4505,63 @@
           worker: firstW.name,
           locationId: '',
           locationLabel: '',
-          remarks: ''
+          remarks: '',
+          isRework: false,
+          mistakeByWorker: '',
+          wageMultiplier: 1
         };
         const groupId = isEdit ? (base.entryGroupId || base.id) : uid('grp');
+        const multVal = (base.wageMultiplier !== undefined && base.wageMultiplier !== null) ? String(base.wageMultiplier) : '1';
 
         const workerOpts = state.settings.workers.map((w) =>
           `<option value="${escapeHtml(w.name)}" ${w.name === base.worker ? 'selected' : ''}>${escapeHtml(w.name)}${w.dailyWage > 0 ? ` (${formatMoney(w.dailyWage)}/day)` : ''}</option>`
         ).join('');
 
+        const mistakeWorkerOpts = `<option value="">-- Select Worker Who Did Original Work --</option>` +
+          state.settings.workers.map((w) =>
+            `<option value="${escapeHtml(w.name)}" ${w.name === base.mistakeByWorker ? 'selected' : ''}>${escapeHtml(w.name)}</option>`
+          ).join('');
+
         const isCustomLoc = !base.locationId && base.locationLabel && !state.locations.some((l) => getLocationLabel(l) === base.locationLabel);
 
         openModal(isEdit ? 'Edit Work Progress Submission' : 'Log Daily Work Progress', `
           <form id="progress-form">
+            <div class="segmented cols-2" id="pf-type-toggle" style="margin-bottom:10px;">
+              <button type="button" data-pftype="normal" class="${!base.isRework ? 'active' : ''}">Normal Work</button>
+              <button type="button" data-pftype="rework" class="${base.isRework ? 'active' : ''}" style="${base.isRework ? 'color:#dc2626;' : ''}">Rework (Mistake Fix)</button>
+            </div>
+            <input type="hidden" name="isRework" id="pf-is-rework" value="${base.isRework ? '1' : '0'}">
+
+            <div id="pf-rework-box" class="rework-banner-box" style="${base.isRework ? '' : 'display:none;'}">
+              <div class="form-group" style="margin-bottom:4px;">
+                <label class="form-label">Mistake Caused By (Previous Worker)</label>
+                <select name="mistakeByWorker" id="pf-mistake-worker" class="form-control">${mistakeWorkerOpts}</select>
+                <div id="pf-prev-worker-hint" style="font-size:0.73rem;color:#991b1b;font-weight:700;margin-top:4px;"></div>
+              </div>
+              <div style="font-size:0.74rem;color:#991b1b;font-weight:600;">
+                Rework adds <strong>0 profit/income</strong> so your revenue stays accurate while tracking who caused the mistake.
+              </div>
+            </div>
+
             <div class="form-row">
               <div class="form-group">
                 <label class="form-label">Date</label>
-                <input type="date" name="date" class="form-control" value="${escapeHtml(base.date)}" required>
+                <input type="date" name="date" id="pf-date" class="form-control" value="${escapeHtml(base.date)}" required>
               </div>
               <div class="form-group">
-                <label class="form-label">Worker</label>
+                <label class="form-label">Worker Doing This Work</label>
                 <select name="worker" id="pf-worker" class="form-control" required>${workerOpts}</select>
               </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Daily Wage Shift (Auto-Split Across Multiple Flats)</label>
+              <select name="wageMultiplier" id="pf-wage-mult" class="form-control">
+                <option value="1" ${multVal === '1' ? 'selected' : ''}>Full Day (1× Wage — Auto-Split Across Today's Flats)</option>
+                <option value="0.5" ${multVal === '0.5' ? 'selected' : ''}>Half Day (0.5× Wage)</option>
+                <option value="1.5" ${multVal === '1.5' ? 'selected' : ''}>Overtime (1.5× Wage)</option>
+                <option value="0" ${multVal === '0' ? 'selected' : ''}>No Wage Deduction (0×)</option>
+              </select>
             </div>
 
             <div id="pf-wage-banner" class="wage-info-banner"></div>
@@ -3845,31 +4579,31 @@
               <input type="text" name="customLocation" id="pf-loc-custom" class="form-control" style="margin-top:6px;${isCustomLoc ? '' : 'display:none;'}" placeholder="e.g., L4 - Flat A - Master Bathroom" value="${escapeHtml(isCustomLoc ? base.locationLabel : '')}">
             </div>
 
-            <div class="section-title" style="margin-top:4px;">Work Types, Quantities &amp; Hours (Per Row)</div>
+            <div class="section-title" style="margin-top:4px;">Work Types, Quantities &amp; Hours</div>
             <div id="wt-rows-container"></div>
 
             <button type="button" class="btn btn-outline" id="btn-add-wt-row" style="min-height:38px;margin-bottom:12px;border-style:dashed;color:var(--brand-blue-dark);border-color:var(--brand-blue);">
               + Add Another Work Type
             </button>
 
-            <div class="live-preview-box" style="flex-direction:column;align-items:stretch;gap:4px;">
+            <div class="live-preview-box profit-sensitive" style="flex-direction:column;align-items:stretch;gap:4px;">
               <div style="display:flex;justify-content:space-between;font-size:0.8rem;">
-                <span>Earned (<span id="pf-total-hours">10h</span>)</span>
+                <span id="pf-earned-label">Earned (<span id="pf-total-hours">10h</span>)</span>
                 <span id="pf-total-earned">0</span>
               </div>
               <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:#991b1b;">
-                <span>Worker Wage Deduction</span>
+                <span id="pf-wage-label">Daily Wage (1× Cap)</span>
                 <span id="pf-total-wage">-0</span>
               </div>
               <div style="display:flex;justify-content:space-between;border-top:1px dashed #6ee7b7;padding-top:4px;font-size:0.9rem;">
-                <span>Net Profit</span>
+                <span>Estimated Net</span>
                 <span id="pf-total-net">0</span>
               </div>
             </div>
 
             <div class="form-group">
-              <label class="form-label">Remarks (Optional)</label>
-              <textarea name="remarks" class="form-control" placeholder="Site notes or delays...">${escapeHtml(base.remarks || '')}</textarea>
+              <label class="form-label">Remarks / Rework Reason (Optional)</label>
+              <textarea name="remarks" class="form-control" placeholder="Site notes, hollow tiles, alignment fix...">${escapeHtml(base.remarks || '')}</textarea>
             </div>
 
             <button type="submit" class="btn btn-primary">${isEdit ? 'Update Submission' : 'Save Progress'}</button>
@@ -3882,6 +4616,43 @@
         const totalNetEl = document.getElementById('pf-total-net');
         const totalHoursEl = document.getElementById('pf-total-hours');
         const workerSelEl = document.getElementById('pf-worker');
+        const dateInpEl = document.getElementById('pf-date');
+        const multSelEl = document.getElementById('pf-wage-mult');
+        const isReworkInp = document.getElementById('pf-is-rework');
+        const reworkBox = document.getElementById('pf-rework-box');
+        const mistakeSel = document.getElementById('pf-mistake-worker');
+        const prevWorkerHint = document.getElementById('pf-prev-worker-hint');
+        const locSel = document.getElementById('pf-loc-select');
+        const locCustom = document.getElementById('pf-loc-custom');
+
+        // Auto-suggest previous worker who worked in the selected unit when Rework is active
+        const suggestPreviousWorker = () => {
+          if (isReworkInp.value !== '1') return;
+          const selLocId = locSel.value;
+          if (!selLocId || selLocId === '__CUSTOM__') { prevWorkerHint.textContent = ''; return; }
+          const prevLogs = state.progress.filter((p) => p.locationId === selLocId && !p.isRework);
+          if (prevLogs.length) {
+            const lastW = prevLogs[0].worker;
+            prevWorkerHint.textContent = `Last normal work in this unit was done by: ${lastW} (${prevLogs[0].date})`;
+            if (!mistakeSel.value && lastW) mistakeSel.value = lastW;
+          } else {
+            prevWorkerHint.textContent = '';
+          }
+        };
+
+        document.querySelectorAll('#pf-type-toggle button').forEach((btn) => {
+          btn.onclick = () => {
+            const isRw = btn.dataset.pftype === 'rework';
+            isReworkInp.value = isRw ? '1' : '0';
+            reworkBox.style.display = isRw ? 'block' : 'none';
+            document.querySelectorAll('#pf-type-toggle button').forEach((b) => {
+              b.classList.toggle('active', b === btn);
+              b.style.color = (b === btn && isRw) ? '#dc2626' : '';
+            });
+            suggestPreviousWorker();
+            recalcAllRows();
+          };
+        });
 
         const buildRateOptions = (selId, selName) => state.settings.workRates.map((r) =>
           `<option value="${escapeHtml(r.id)}" ${(r.id === selId || r.name === selName) ? 'selected' : ''}>${escapeHtml(r.name)} (${formatMoney(r.rate)}/${escapeHtml(r.unit)})</option>`
@@ -3890,8 +4661,10 @@
         const recalcAllRows = () => {
           let grand = 0;
           let sumHrs = 0;
+          const isRw = isReworkInp.value === '1';
           const wObj = getWorkerObj(workerSelEl.value);
           const dailyWage = wObj ? Number(wObj.dailyWage) || 0 : 0;
+          const mult = Number(multSelEl.value);
 
           rowsContainer.querySelectorAll('.wt-row-card').forEach((card, i) => {
             card.querySelector('.wt-row-num').textContent = `Work Item #${i + 1}`;
@@ -3901,37 +4674,59 @@
             const r = getWorkRateObj(sel.value);
             const rate = r ? Number(r.rate) || 0 : 0;
             const unit = r ? r.unit : 'sq.m';
-            const earned = Number((qty * rate).toFixed(currencyDecimals()));
+            const earned = isRw ? 0 : Number((qty * rate).toFixed(currencyDecimals()));
             grand += earned;
             sumHrs += hrs;
-            card.querySelector('.wt-unit-lbl').textContent = `${unit} @ ${formatMoney(rate)}`;
+            card.querySelector('.wt-unit-lbl').textContent = isRw ? `${unit} (Rework — 0 billing)` : `${unit} @ ${formatMoney(rate)}`;
             card.querySelector('.wt-earned-lbl').textContent = formatMoney(earned);
           });
+
+          // Check if worker already has other flats logged on this same date
+          const selDate = dateInpEl.value || todayStr();
+          const otherSameDay = state.progress.filter((p) =>
+            p.date === selDate &&
+            (p.worker || '').trim().toLowerCase() === (workerSelEl.value || '').trim().toLowerCase() &&
+            (p.entryGroupId || p.id) !== groupId
+          );
+          const otherEarned = otherSameDay.reduce((s, p) => s + (p.isRework ? 0 : (Number(p.earnedIncome) || 0)), 0);
+          const totalDayWage = Number((dailyWage * mult).toFixed(currencyDecimals()));
+          const estShare = otherSameDay.length > 0
+            ? ((grand + otherEarned) > 0 ? Number((totalDayWage * (grand / (grand + otherEarned))).toFixed(currencyDecimals())) : Number((totalDayWage / (otherSameDay.length + 1)).toFixed(currencyDecimals())))
+            : totalDayWage;
 
           const wageBannerEl = document.getElementById('pf-wage-banner');
           if (wageBannerEl) {
             if (dailyWage > 0) {
               wageBannerEl.className = 'wage-info-banner';
-              wageBannerEl.innerHTML = `<span>Worker Rate: <strong>${formatMoney(dailyWage)}/day</strong> (${formatMoney(dailyWage / 10)}/hr)</span><span>Auto-deducted</span>`;
+              wageBannerEl.innerHTML = otherSameDay.length > 0
+                ? `<span>${escapeHtml(workerSelEl.value)} already has ${otherSameDay.length} log(s) on ${selDate}</span><span>1× Wage Auto-Split</span>`
+                : `<span>Worker Rate: <strong>${formatMoney(dailyWage)}/day</strong></span><span>1× Cap Auto-Split</span>`;
             } else {
               wageBannerEl.className = 'wage-info-banner warn';
               wageBannerEl.innerHTML = `<span>⚠ No daily wage set for ${escapeHtml(workerSelEl.value || 'worker')}</span><span>Set in Rates</span>`;
             }
           }
-          const totalWage = dailyWage > 0 ? Number(((dailyWage / 10) * sumHrs).toFixed(currencyDecimals())) : 0;
-          const net = grand - totalWage;
+
+          const net = grand - estShare;
           totalHoursEl.textContent = `${formatNum(sumHrs)}h`;
-          totalEarnedEl.textContent = formatMoney(grand);
-          totalWageEl.textContent = totalWage > 0 ? `-${formatMoney(totalWage)}` : formatMoney(0);
+          totalEarnedEl.textContent = isRw ? `${formatMoney(0)} (Rework)` : formatMoney(grand);
+          document.getElementById('pf-wage-label').textContent = otherSameDay.length > 0 ? 'Allocated Wage Share (Split)' : 'Daily Wage Deduction';
+          totalWageEl.textContent = estShare > 0 ? `-${formatMoney(estShare)}` : formatMoney(0);
           totalNetEl.textContent = `${net >= 0 ? '+' : ''}${formatMoney(net)}`;
           totalNetEl.style.color = net >= 0 ? '#065f46' : '#dc2626';
         };
+
         workerSelEl.addEventListener('change', recalcAllRows);
+        dateInpEl.addEventListener('change', recalcAllRows);
+        multSelEl.addEventListener('change', recalcAllRows);
+        locSel.onchange = () => {
+          locCustom.style.display = locSel.value === '__CUSTOM__' ? 'block' : 'none';
+          suggestPreviousWorker();
+        };
 
         const addWorkTypeRow = (initial = null) => {
           const existingCount = rowsContainer.querySelectorAll('.wt-row-card').length;
           const rObj = initial ? getWorkRateObj(initial.workTypeId || initial.workTypeName) : (state.settings.workRates[0] || null);
-          // Default 10h for first row, 0h (editable) for additional rows so user controls exact hours
           const defaultHrs = initial ? (initial.hoursWorked ?? 10) : (existingCount === 0 ? 10 : 0);
 
           const div = document.createElement('div');
@@ -3950,7 +4745,7 @@
               <input type="number" step="any" min="0" class="form-control wt-qty" style="min-height:40px;" placeholder="Qty" value="${initial ? escapeHtml(initial.quantity) : ''}" required>
               <input type="number" step="any" min="0" class="form-control wt-hrs" style="min-height:40px;" placeholder="Hrs" value="${escapeHtml(defaultHrs)}" required>
             </div>
-            <div class="wt-row-earned">
+            <div class="wt-row-earned profit-sensitive">
               <span class="wt-unit-lbl"></span>
               <span class="wt-earned-lbl">0</span>
             </div>
@@ -3964,17 +4759,10 @@
           recalcAllRows();
         };
 
-        if (isEdit) {
-          editGroupItems.forEach((it) => addWorkTypeRow(it));
-        } else {
-          addWorkTypeRow(null);
-        }
+        if (isEdit) editGroupItems.forEach((it) => addWorkTypeRow(it));
+        else addWorkTypeRow(null);
 
         document.getElementById('btn-add-wt-row').onclick = () => addWorkTypeRow(null);
-
-        const locSel = document.getElementById('pf-loc-select');
-        const locCustom = document.getElementById('pf-loc-custom');
-        locSel.onchange = () => { locCustom.style.display = locSel.value === '__CUSTOM__' ? 'block' : 'none'; };
 
         document.getElementById('pf-add-worker-btn').onclick = async () => {
           const inp = document.getElementById('pf-new-worker');
@@ -3983,21 +4771,18 @@
           const wage = Number(wageInp.value) || 0;
           if (!name) return;
           const existing = getWorkerObj(name);
-          if (existing) {
-            if (wage > 0) existing.dailyWage = wage;
-          } else {
-            state.settings.workers.push({ name, dailyWage: wage });
-          }
+          if (existing) { if (wage > 0) existing.dailyWage = wage; }
+          else state.settings.workers.push({ name, dailyWage: wage });
           await DB.saveSetting('workers', state.settings.workers);
           await onDataChanged(true);
-          const wSel = document.getElementById('pf-worker');
-          wSel.innerHTML = state.settings.workers.map((w) =>
+          workerSelEl.innerHTML = state.settings.workers.map((w) =>
             `<option value="${escapeHtml(w.name)}" ${w.name === name ? 'selected' : ''}>${escapeHtml(w.name)}${w.dailyWage > 0 ? ` (${formatMoney(w.dailyWage)}/day)` : ''}</option>`
           ).join('');
-          inp.value = '';
-          wageInp.value = '';
+          mistakeSel.innerHTML = `<option value="">-- Select Worker Who Did Original Work --</option>` +
+            state.settings.workers.map((w) => `<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)}</option>`).join('');
+          inp.value = ''; wageInp.value = '';
           recalcAllRows();
-          showToast(`Added worker "${name}"${wage > 0 ? ` (${formatMoney(wage)}/day)` : ''}`);
+          showToast(`Added worker "${name}"`);
         };
 
         document.getElementById('progress-form').onsubmit = async (e) => {
@@ -4012,6 +4797,9 @@
           }
 
           const workerName = fd.get('worker');
+          const isRw = fd.get('isRework') === '1';
+          const mistakeByWorker = isRw ? (fd.get('mistakeByWorker') || '').trim() : '';
+          const wageMultiplier = Number(fd.get('wageMultiplier'));
           const wObj = getWorkerObj(workerName);
           const dailyWage = wObj ? Number(wObj.dailyWage) || 0 : 0;
           const now = new Date().toISOString();
@@ -4024,9 +4812,7 @@
             const qty = Number(card.querySelector('.wt-qty').value) || 0;
             const rowHours = Number(card.querySelector('.wt-hrs').value) || 0;
             const rate = r ? Number(r.rate) || 0 : 0;
-            const earned = Number((qty * rate).toFixed(currencyDecimals()));
-            const rowLabour = dailyWage > 0 ? Number(((dailyWage / 10) * rowHours).toFixed(currencyDecimals())) : 0;
-
+            const earned = isRw ? 0 : Number((qty * rate).toFixed(currencyDecimals()));
             const recId = card.dataset.existingId || uid('prog');
             keptIds.add(recId);
 
@@ -4045,14 +4831,16 @@
               unitRate: rate,
               earnedIncome: earned,
               hoursWorked: rowHours,
-              labourCost: rowLabour,
+              wageMultiplier: isNaN(wageMultiplier) ? 1 : wageMultiplier,
+              labourCost: Number((dailyWage * (isNaN(wageMultiplier) ? 1 : wageMultiplier)).toFixed(currencyDecimals())),
+              isRework: isRw,
+              mistakeByWorker,
               remarks: (fd.get('remarks') || '').trim(),
               createdAt: card.dataset.createdAt || now,
               updatedAt: now
             });
           }
 
-          // If editing a group and user removed rows, delete those removed rows + record tombstones
           if (isEdit) {
             for (const oldItem of editGroupItems) {
               if (!keptIds.has(oldItem.id)) {
@@ -4065,7 +4853,238 @@
           closeModal();
           await onDataChanged();
           renderAll();
-          showToast(isEdit ? 'Submission updated' : `Saved ${cards.length} work item(s)`);
+          showToast(isRw ? 'Rework logged (0 billing profit)' : (isEdit ? 'Submission updated' : `Saved ${cards.length} work item(s)`));
+        };
+      }
+
+      /* --- E. EXPORT CENTER MODAL (Full vs. Specific + .xlsx / PDF + Hide Profit) --- */
+      function openExportCenterModal() {
+        const profitAllowed = canSeeProfit();
+        openModal('Export & Share Center', `
+          <form id="export-center-form">
+            <div class="form-group">
+              <label class="form-label">Export Scope</label>
+              <div class="segmented cols-2" id="exp-scope-tabs" style="margin-bottom:0;">
+                <button type="button" data-escope="full" class="active">Full Export (All Data)</button>
+                <button type="button" data-escope="specific">Specific Date / Module</button>
+              </div>
+              <input type="hidden" id="exp-scope-val" value="full">
+            </div>
+
+            <div id="exp-specific-opts" style="display:none;background:var(--bg-subtle);border:1px solid var(--border-light);border-radius:10px;padding:10px;margin-bottom:12px;">
+              <div class="form-group" style="margin-bottom:8px;">
+                <label class="form-label">Date Selection</label>
+                <select id="exp-date-mode" class="form-control" style="min-height:38px;">
+                  <option value="single">Single Date</option>
+                  <option value="range">Date Range (From – To)</option>
+                  <option value="all">All Dates</option>
+                </select>
+              </div>
+              <div id="exp-single-date-wrap" class="form-group" style="margin-bottom:8px;">
+                <label class="form-label">Select Date</label>
+                <input type="date" id="exp-single-date" class="form-control" value="${todayStr()}">
+              </div>
+              <div id="exp-range-date-wrap" class="form-row" style="display:none;margin-bottom:8px;">
+                <div class="form-group" style="margin-bottom:0;"><label class="form-label">From</label><input type="date" id="exp-from-date" class="form-control" value="${shiftDate(todayStr(), -6)}"></div>
+                <div class="form-group" style="margin-bottom:0;"><label class="form-label">To</label><input type="date" id="exp-to-date" class="form-control" value="${todayStr()}"></div>
+              </div>
+
+              <label class="form-label">Include Sections</label>
+              <div class="perm-check-grid">
+                <label class="perm-check-item"><input type="checkbox" id="exp-m-progress" checked> Daily Progress</label>
+                <label class="perm-check-item"><input type="checkbox" id="exp-m-units" checked> Units / Areas</label>
+                <label class="perm-check-item"><input type="checkbox" id="exp-m-tiles" checked> Tile Control</label>
+                <label class="perm-check-item"><input type="checkbox" id="exp-m-store" checked> Site Store</label>
+                <label class="perm-check-item"><input type="checkbox" id="exp-m-orders" checked> Orders</label>
+                ${profitAllowed ? '<label class="perm-check-item"><input type="checkbox" id="exp-m-finance" checked> Finance &amp; P&amp;L</label>' : ''}
+              </div>
+            </div>
+
+            ${profitAllowed ? `
+              <label class="perm-check-item" style="margin-bottom:12px;background:#fef3c7;border-color:#fcd34d;">
+                <input type="checkbox" id="exp-hide-profit"> Hide Profit, Income &amp; Wage Columns (Safe for Client/Guest Sharing)
+              </label>
+            ` : ''}
+
+            <div class="btn-row" style="margin-top:0;">
+              <button type="button" class="btn btn-primary" id="btn-do-export-xlsx">Download Excel (.xlsx)</button>
+              <button type="button" class="btn btn-dark" id="btn-do-export-pdf">Export PDF Report</button>
+            </div>
+          </form>
+        `);
+
+        const scopeVal = document.getElementById('exp-scope-val');
+        const specWrap = document.getElementById('exp-specific-opts');
+        document.querySelectorAll('#exp-scope-tabs button').forEach((b) => {
+          b.onclick = () => {
+            scopeVal.value = b.dataset.escope;
+            document.querySelectorAll('#exp-scope-tabs button').forEach((x) => x.classList.toggle('active', x === b));
+            specWrap.style.display = b.dataset.escope === 'specific' ? 'block' : 'none';
+          };
+        });
+
+        const dModeSel = document.getElementById('exp-date-mode');
+        const sWrap = document.getElementById('exp-single-date-wrap');
+        const rWrap = document.getElementById('exp-range-date-wrap');
+        dModeSel.onchange = () => {
+          sWrap.style.display = dModeSel.value === 'single' ? 'block' : 'none';
+          rWrap.style.display = dModeSel.value === 'range' ? 'grid' : 'none';
+        };
+
+        const collectOpts = () => {
+          const isSpec = scopeVal.value === 'specific';
+          const hideP = !profitAllowed || Boolean(document.getElementById('exp-hide-profit')?.checked);
+          return {
+            scope: scopeVal.value,
+            dateMode: isSpec ? dModeSel.value : 'all',
+            singleDate: document.getElementById('exp-single-date').value || todayStr(),
+            fromDate: document.getElementById('exp-from-date').value || '',
+            toDate: document.getElementById('exp-to-date').value || '',
+            hideProfit: hideP,
+            modules: isSpec ? {
+              progress: document.getElementById('exp-m-progress').checked,
+              units: document.getElementById('exp-m-units').checked,
+              tiles: document.getElementById('exp-m-tiles').checked,
+              store: document.getElementById('exp-m-store').checked,
+              orders: document.getElementById('exp-m-orders').checked,
+              finance: profitAllowed && Boolean(document.getElementById('exp-m-finance')?.checked) && !hideP
+            } : { progress: true, units: true, tiles: true, store: true, orders: true, finance: !hideP }
+          };
+        };
+
+        document.getElementById('btn-do-export-xlsx').onclick = () => { exportAsXlsx(collectOpts()); closeModal(); };
+        document.getElementById('btn-do-export-pdf').onclick = () => { exportAsPdf(collectOpts()); closeModal(); };
+      }
+
+      /* --- F. ACCESS CONTROL: CREATE/EDIT GUEST OR STAFF USER & SWITCH PROFILE --- */
+      function openGuestUserForm(editUser = null) {
+        const isEdit = Boolean(editUser);
+        const u = editUser || {
+          name: '', loginId: '', pin: '', canEdit: false, hideProfit: true,
+          tabs: { progress: true, units: true, materials: true, finance: false, reports: true }
+        };
+        openModal(isEdit ? 'Edit Guest / Staff ID' : 'Create Guest / Staff ID', `
+          <form id="guest-user-form">
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Display Name</label><input type="text" name="name" class="form-control" placeholder="e.g., Site Engineer" value="${escapeHtml(u.name)}" required></div>
+              <div class="form-group"><label class="form-label">Guest Login ID</label><input type="text" name="loginId" class="form-control" placeholder="e.g., guest1" value="${escapeHtml(u.loginId)}" required></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Access Code / PIN</label><input type="text" inputmode="numeric" name="pin" class="form-control" placeholder="e.g., 4321" value="${escapeHtml(u.pin)}" required></div>
+              <div class="form-group">
+                <label class="form-label">Permission Level</label>
+                <select name="canEdit" class="form-control">
+                  <option value="0" ${!u.canEdit ? 'selected' : ''}>View Only (Read-Only)</option>
+                  <option value="1" ${u.canEdit ? 'selected' : ''}>Can Add / Edit Work</option>
+                </select>
+              </div>
+            </div>
+            <label class="perm-check-item" style="margin-bottom:10px;background:#fef2f2;border-color:#fecaca;">
+              <input type="checkbox" name="hideProfit" ${u.hideProfit ? 'checked' : ''}> Hide Profit, Income, Wages &amp; Finance Tab
+            </label>
+            <label class="form-label">Allowed Tabs</label>
+            <div class="perm-check-grid" style="margin-bottom:14px;">
+              <label class="perm-check-item"><input type="checkbox" name="tab_progress" ${u.tabs.progress ? 'checked' : ''}> Progress</label>
+              <label class="perm-check-item"><input type="checkbox" name="tab_units" ${u.tabs.units ? 'checked' : ''}> Units</label>
+              <label class="perm-check-item"><input type="checkbox" name="tab_materials" ${u.tabs.materials ? 'checked' : ''}> Materials</label>
+              <label class="perm-check-item"><input type="checkbox" name="tab_finance" ${u.tabs.finance ? 'checked' : ''}> Finance</label>
+              <label class="perm-check-item"><input type="checkbox" name="tab_reports" ${u.tabs.reports ? 'checked' : ''}> Reports</label>
+            </div>
+            <button type="submit" class="btn btn-primary">${isEdit ? 'Update User Profile' : 'Save Guest / Staff ID'}</button>
+          </form>
+        `);
+
+        document.getElementById('guest-user-form').onsubmit = async (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const ac = state.settings.accessControl || { ownerPin: '', users: [] };
+          const hideProfit = fd.get('hideProfit') === 'on';
+          const userObj = {
+            id: isEdit ? editUser.id : uid('usr'),
+            name: (fd.get('name') || '').trim(),
+            loginId: (fd.get('loginId') || '').trim(),
+            pin: (fd.get('pin') || '').trim(),
+            canEdit: fd.get('canEdit') === '1',
+            hideProfit,
+            tabs: {
+              progress: fd.get('tab_progress') === 'on',
+              units: fd.get('tab_units') === 'on',
+              materials: fd.get('tab_materials') === 'on',
+              finance: !hideProfit && fd.get('tab_finance') === 'on',
+              reports: fd.get('tab_reports') === 'on'
+            }
+          };
+          if (isEdit) {
+            const idx = ac.users.findIndex((x) => x.id === editUser.id);
+            if (idx !== -1) ac.users[idx] = userObj;
+          } else {
+            ac.users.push(userObj);
+          }
+          state.settings.accessControl = ac;
+          await DB.saveSetting('accessControl', ac);
+          await onDataChanged(true);
+          closeModal();
+          renderAll();
+          showToast(`Saved profile "${userObj.name}"`);
+        };
+      }
+
+      function openSwitchRoleModal(forceOwnerOnly = false) {
+        const ac = state.settings.accessControl || { ownerPin: '', users: [] };
+        openModal(forceOwnerOnly ? 'Switch Back to Owner Mode' : 'Switch User / Guest Login', `
+          <form id="role-login-form">
+            ${forceOwnerOnly ? `
+              <div class="form-group">
+                <label class="form-label">Enter Owner Admin PIN</label>
+                <input type="password" inputmode="numeric" name="pin" class="form-control" placeholder="Owner PIN" required autofocus>
+              </div>
+              <button type="submit" class="btn btn-primary">Unlock Owner Mode</button>
+            ` : `
+              <div class="form-group">
+                <label class="form-label">Select Profile / Guest ID</label>
+                <select name="roleId" class="form-control">
+                  <option value="OWNER">Owner (Full Admin Control)</option>
+                  ${(ac.users || []).map((u) => `<option value="${escapeHtml(u.id)}">${escapeHtml(u.name)} (${escapeHtml(u.loginId)} • ${u.canEdit ? 'Staff' : 'View Only'})</option>`).join('')}
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Access Code / PIN</label>
+                <input type="password" inputmode="numeric" name="pin" class="form-control" placeholder="Enter PIN (leave blank if none)">
+              </div>
+              <button type="submit" class="btn btn-primary">Switch Profile</button>
+            `}
+          </form>
+        `);
+
+        document.getElementById('role-login-form').onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const roleId = forceOwnerOnly ? 'OWNER' : fd.get('roleId');
+          const enteredPin = (fd.get('pin') || '').trim();
+
+          if (roleId === 'OWNER') {
+            if (ac.ownerPin && enteredPin !== ac.ownerPin) {
+              showToast('Incorrect Owner PIN');
+              return;
+            }
+            state.activeRoleUserId = 'OWNER';
+            localStorage.setItem('sitelog_active_role_id', 'OWNER');
+            closeModal();
+            renderAll();
+            showToast('Owner Mode unlocked');
+          } else {
+            const target = (ac.users || []).find((u) => u.id === roleId);
+            if (!target) return;
+            if (target.pin && enteredPin !== target.pin) {
+              showToast('Incorrect Guest Access Code');
+              return;
+            }
+            state.activeRoleUserId = target.id;
+            localStorage.setItem('sitelog_active_role_id', target.id);
+            closeModal();
+            renderAll();
+            showToast(`Switched to ${target.name}`);
+          }
         };
       }
 
@@ -4875,16 +5894,29 @@
           }
         });
 
-        // Excel & JSON Backups
-        document.getElementById('btn-excel-download').addEventListener('click', () => {
-          downloadFile('SiteLogPro_Master_Backup.xls', generateMasterExcelXML(), 'application/vnd.ms-excel');
-          showToast('Master Excel (.xls) downloaded!');
-        });
+        // Export Center (.xlsx + PDF + Specific/Full) & Restore (.xlsx / .xls / .json)
+        document.getElementById('btn-open-export-center').addEventListener('click', openExportCenterModal);
+        document.getElementById('btn-rep-export-center').addEventListener('click', openExportCenterModal);
+        document.getElementById('btn-excel-download').addEventListener('click', () => exportAsXlsx({ scope: 'full' }));
 
         document.getElementById('btn-json-download').addEventListener('click', () => {
           downloadFile(`sitelog-pro-backup-${todayStr()}.json`, JSON.stringify(buildExportPayload(), null, 2), 'application/json');
           showToast('JSON backup downloaded');
         });
+
+        // Access Control Events
+        document.getElementById('btn-save-owner-pin').addEventListener('click', async () => {
+          const pin = (document.getElementById('ac-owner-pin').value || '').trim();
+          const ac = state.settings.accessControl || { ownerPin: '', users: [] };
+          ac.ownerPin = pin;
+          state.settings.accessControl = ac;
+          await DB.saveSetting('accessControl', ac);
+          await onDataChanged(true);
+          showToast(pin ? 'Owner Admin PIN saved!' : 'Owner PIN cleared');
+        });
+        document.getElementById('btn-add-guest-user').addEventListener('click', () => openGuestUserForm());
+        document.getElementById('btn-switch-user-modal').addEventListener('click', () => openSwitchRoleModal(false));
+        document.getElementById('btn-switch-owner').addEventListener('click', () => openSwitchRoleModal(true));
 
         document.getElementById('btn-restore-any').addEventListener('click', () => document.getElementById('restore-file-input').click());
         document.getElementById('restore-file-input').addEventListener('change', async (e) => {
@@ -4892,10 +5924,17 @@
           e.target.value = '';
           if (!file) return;
           try {
-            const text = await file.text();
-            const parsed = (file.name.toLowerCase().endsWith('.json') || text.trim().startsWith('{'))
-              ? JSON.parse(text)
-              : parseMasterExcelBackup(text);
+            let parsed;
+            const lname = file.name.toLowerCase();
+            if (lname.endsWith('.xlsx')) {
+              const buf = await file.arrayBuffer();
+              parsed = await extractXlsxBackupPayload(buf);
+            } else {
+              const text = await file.text();
+              parsed = (lname.endsWith('.json') || text.trim().startsWith('{'))
+                ? JSON.parse(text)
+                : parseMasterExcelBackup(text);
+            }
             validateBackupPayload(parsed);
             const ok = await showConfirm('Restore Verified Backup?', `Replace all current device data with "${file.name}"?`, 'Restore');
             if (!ok) return;
@@ -4948,6 +5987,11 @@
           const btn = e.target.closest('[data-action]');
           if (!btn) return;
           const action = btn.dataset.action, id = btn.dataset.id;
+          const readOnlyAllowed = ['toggle-unit-stats', 'activate-guest', 'edit-guest', 'del-guest'];
+          if (!canEditApp() && !readOnlyAllowed.includes(action)) {
+            showToast('View-only mode: editing disabled');
+            return;
+          }
 
           if (action === 'edit-progress-group') {
             const grpItems = state.progress.filter((x) => (x.entryGroupId || x.id) === id);
@@ -5040,6 +6084,29 @@
             if (await showConfirm('Delete Store Item?', 'Remove this item from Site Store?', 'Delete')) {
               await DB.delete('storeItems', id); await DB.recordTombstone('storeItems', id);
               await onDataChanged(); renderSiteStore(); showToast('Deleted');
+            }
+          } else if (action === 'activate-guest') {
+            const ac = state.settings.accessControl || { ownerPin: '', users: [] };
+            if (!ac.ownerPin) {
+              showToast('Tip: Set an Owner Admin PIN first so guests cannot unlock Owner Mode');
+            }
+            state.activeRoleUserId = id;
+            localStorage.setItem('sitelog_active_role_id', id);
+            renderAll();
+            showToast('Guest / Staff Mode activated!');
+          } else if (action === 'edit-guest') {
+            const ac = state.settings.accessControl || { users: [] };
+            const u = (ac.users || []).find((x) => x.id === id);
+            if (u) openGuestUserForm(u);
+          } else if (action === 'del-guest') {
+            if (await showConfirm('Delete Guest Profile?', 'Remove this Guest / Staff ID?', 'Delete')) {
+              const ac = state.settings.accessControl || { ownerPin: '', users: [] };
+              ac.users = (ac.users || []).filter((x) => x.id !== id);
+              state.settings.accessControl = ac;
+              await DB.saveSetting('accessControl', ac);
+              await onDataChanged(true);
+              renderSyncTab();
+              showToast('Guest ID deleted');
             }
           } else if (action === 'restore-local-snap') {
             const snap = state.localSnapshots.find((s) => s.date === id); if (!snap) return;
