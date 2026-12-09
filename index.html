@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b1120">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>ENASS — SiteLog Pro v9</title>
+  <title>ENASS — SiteLog Pro v10</title>
   <style>
     /* ==========================================================================
        1. DESIGN TOKENS & RESET (Exact ENASS v4 Navy/Blue/Silver Theme)
@@ -1313,6 +1313,60 @@
     .qp-summary-pills {
       display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px;
     }
+
+    /* v10: Header Search Icon, Global Search Modal, Collapsible Small Note */
+    .header-search-btn {
+      width: 34px; height: 34px; border-radius: var(--radius-sm);
+      background: rgba(148, 163, 184, 0.16); color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .header-search-btn:active { background: rgba(29, 140, 248, 0.28); color: #ffffff; }
+
+    .note-toggle-btn {
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 0.7rem; font-weight: 700; color: var(--brand-blue-dark);
+      background: var(--brand-blue-soft); border: 1px solid #bfdbfe;
+      border-radius: 999px; padding: 2px 8px; margin-top: 6px;
+    }
+    .note-collapsible {
+      display: none; margin-top: 5px; padding: 6px 8px;
+      background: var(--bg-subtle); border: 1px dashed var(--border);
+      border-radius: 8px; font-size: 0.72rem; color: var(--text-secondary);
+      line-height: 1.4; word-break: break-word;
+    }
+    .note-collapsible.open { display: block; }
+    .note-collapsible .orig-line {
+      font-family: ui-monospace, monospace; font-size: 0.69rem; color: var(--text-muted);
+      display: block; margin-top: 2px;
+    }
+
+    .gs-summary-card {
+      background: linear-gradient(135deg, #0b1120 0%, #172554 100%);
+      color: #ffffff; border-radius: 12px; padding: 11px 12px; margin-bottom: 10px;
+    }
+    .gs-summary-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px;
+    }
+    .gs-stat {
+      background: rgba(255,255,255,0.1); border-radius: 8px; padding: 6px 7px; text-align: center;
+    }
+    .gs-stat span { display: block; font-size: 0.62rem; text-transform: uppercase; color: #93c5fd; font-weight: 700; }
+    .gs-stat strong { font-size: 0.84rem; font-weight: 800; }
+    .gs-sec-title {
+      font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
+      color: var(--text-muted); margin: 12px 0 6px 2px;
+    }
+    .gs-item {
+      background: var(--bg-subtle); border: 1px solid var(--border-light);
+      border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; font-size: 0.8rem;
+    }
+    .gs-item-top {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; font-weight: 800; color: var(--text-primary);
+    }
+    .gs-item-sub {
+      font-size: 0.74rem; color: var(--text-secondary); margin-top: 2px;
+    }
     .nav-btn.active { color: var(--brand-blue-dark); }
     .nav-btn.active::before {
       content: ""; position: absolute; top: 0; left: 16%; right: 16%;
@@ -1459,6 +1513,9 @@
     </div>
 
     <div class="header-actions">
+      <button type="button" class="header-search-btn" id="btn-open-global-search" title="Search Flats, Workers, Dates, Materials" aria-label="Search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
       <button type="button" class="header-btn" id="btn-open-rates" title="Work Prices & Worker Wages">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
         <span>Rates</span>
@@ -4125,7 +4182,9 @@
           if (!groupMap.has(gid)) {
             const g = {
               groupId: gid, date: p.date, worker: p.worker, locationLabel: p.locationLabel,
-              remarks: p.remarks, isRework: Boolean(p.isRework), isFinishing: Boolean(p.isFinishing),
+              remarks: p.remarks || '', sourceNote: p.sourceNote || '',
+              coWorker: p.coWorker || '', splitPct: p.splitPct || null,
+              isRework: Boolean(p.isRework), isFinishing: Boolean(p.isFinishing),
               mistakeByWorker: p.mistakeByWorker || '',
               items: []
             };
@@ -4200,7 +4259,17 @@
                 </div>
               ` : ''}
 
-              ${g.remarks ? `<div class="item-sub" style="margin-top:6px;font-style:italic;">Note: ${escapeHtml(g.remarks)}</div>` : ''}
+              ${g.coWorker ? `<div class="item-meta" style="margin-top:6px;"><span class="badge badge-blue">Split ${g.splitPct || 50}% w/ ${escapeHtml(g.coWorker)}</span></div>` : ''}
+
+              ${(g.sourceNote || g.remarks) ? `
+                <div>
+                  <button type="button" class="note-toggle-btn" data-action="toggle-prog-note" data-id="${escapeHtml(g.groupId)}">Note ▾</button>
+                  <div class="note-collapsible" id="prog-note-${escapeHtml(g.groupId)}">
+                    ${g.remarks ? `<div>${escapeHtml(g.remarks)}</div>` : ''}
+                    ${g.sourceNote ? `<span class="orig-line">Original: ${escapeHtml(g.sourceNote)}</span>` : ''}
+                  </div>
+                </div>
+              ` : ''}
               <div class="item-footer">
                 <span class="item-date">${escapeHtml(g.date)}${isMulti ? ` • ${g.items.length} tasks` : ''}</span>
                 <div class="card-actions">
@@ -4820,10 +4889,30 @@
                 <input type="date" name="date" id="pf-date" class="form-control" value="${escapeHtml(base.date)}" required>
               </div>
               <div class="form-group">
-                <label class="form-label">Worker Doing This Work</label>
+                <label class="form-label">Worker 1 (Primary)</label>
                 <select name="worker" id="pf-worker" class="form-control" required>${workerOpts}</select>
               </div>
             </div>
+
+            ${!isEdit ? `
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">2nd Worker (Optional Split)</label>
+                  <select name="coWorker" id="pf-coworker" class="form-control">
+                    <option value="">-- Single Worker --</option>
+                    ${state.settings.workers.map((w) => `<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="form-group" id="pf-split-wrap" style="display:none;">
+                  <label class="form-label">Work Area Split (W1 / W2)</label>
+                  <select name="splitRatio" id="pf-split-ratio" class="form-control">
+                    <option value="50">50% / 50% (Equal)</option>
+                    <option value="70">70% W1 / 30% W2</option>
+                    <option value="30">30% W1 / 70% W2</option>
+                  </select>
+                </div>
+              </div>
+            ` : ''}
 
             <div class="form-group">
               <label class="form-label">Daily Wage Shift (Auto-Split Across Multiple Flats)</label>
@@ -4994,6 +5083,13 @@
         };
 
         workerSelEl.addEventListener('change', recalcAllRows);
+        const coWorkerSel = document.getElementById('pf-coworker');
+        const splitWrap = document.getElementById('pf-split-wrap');
+        if (coWorkerSel && splitWrap) {
+          coWorkerSel.addEventListener('change', () => {
+            splitWrap.style.display = coWorkerSel.value ? 'block' : 'none';
+          });
+        }
         dateInpEl.addEventListener('change', recalcAllRows);
         multSelEl.addEventListener('change', recalcAllRows);
         locSel.onchange = () => {
@@ -5074,50 +5170,67 @@
           }
 
           const workerName = fd.get('worker');
+          const coWorkerName = !isEdit ? (fd.get('coWorker') || '').trim() : '';
+          const splitRatio = !isEdit && coWorkerName && coWorkerName !== workerName ? (Number(fd.get('splitRatio')) || 50) : 100;
           const isRw = fd.get('isRework') === '1';
           const isFin = fd.get('isFinishing') === '1';
           const mistakeByWorker = isRw ? (fd.get('mistakeByWorker') || '').trim() : '';
           const wageMultiplier = Number(fd.get('wageMultiplier'));
-          const wObj = getWorkerObj(workerName);
-          const dailyWage = wObj ? Number(wObj.dailyWage) || 0 : 0;
           const now = new Date().toISOString();
 
           const cards = Array.from(rowsContainer.querySelectorAll('.wt-row-card'));
           const keptIds = new Set();
 
-          for (const card of cards) {
-            const r = getWorkRateObj(card.querySelector('.wt-sel').value);
-            const qty = Number(card.querySelector('.wt-qty').value) || 0;
-            const rowHours = Number(card.querySelector('.wt-hrs').value) || 0;
-            const rate = r ? Number(r.rate) || 0 : 0;
-            const earned = (isRw || isFin) ? 0 : Number((qty * rate).toFixed(currencyDecimals()));
-            const recId = card.dataset.existingId || uid('prog');
-            keptIds.add(recId);
+          const workerShares = (!isEdit && coWorkerName && coWorkerName !== workerName)
+            ? [
+                { name: workerName, partner: coWorkerName, pct: splitRatio, grp: groupId },
+                { name: coWorkerName, partner: workerName, pct: 100 - splitRatio, grp: uid('grp') }
+              ]
+            : [{ name: workerName, partner: base.coWorker || '', pct: base.splitPct || 100, grp: groupId }];
 
-            await DB.put('progress', {
-              id: recId,
-              entryGroupId: groupId,
-              date: fd.get('date'),
-              worker: workerName,
-              locationId: finalLocId,
-              locationLabel: finalLocLabel,
-              workTypeId: r ? r.id : null,
-              workTypeName: r ? r.name : 'Work',
-              task: r ? r.name : 'Work',
-              quantity: qty,
-              unit: r ? r.unit : 'sq.m',
-              unitRate: rate,
-              earnedIncome: earned,
-              hoursWorked: rowHours,
-              wageMultiplier: isNaN(wageMultiplier) ? 1 : wageMultiplier,
-              labourCost: Number((dailyWage * (isNaN(wageMultiplier) ? 1 : wageMultiplier)).toFixed(currencyDecimals())),
-              isRework: isRw,
-              isFinishing: isFin,
-              mistakeByWorker,
-              remarks: (fd.get('remarks') || '').trim(),
-              createdAt: card.dataset.createdAt || now,
-              updatedAt: now
-            });
+          for (const ws of workerShares) {
+            const wObj = getWorkerObj(ws.name);
+            const dailyWage = wObj ? Number(wObj.dailyWage) || 0 : 0;
+            const frac = workerShares.length > 1 ? (ws.pct / 100) : 1;
+
+            for (const card of cards) {
+              const r = getWorkRateObj(card.querySelector('.wt-sel').value);
+              const rawQty = Number(card.querySelector('.wt-qty').value) || 0;
+              const qty = Number((rawQty * frac).toFixed(2));
+              const rowHours = Number(card.querySelector('.wt-hrs').value) || 0;
+              const rate = r ? Number(r.rate) || 0 : 0;
+              const earned = (isRw || isFin) ? 0 : Number((qty * rate).toFixed(currencyDecimals()));
+              const recId = (ws.name === workerName && card.dataset.existingId) ? card.dataset.existingId : uid('prog');
+              keptIds.add(recId);
+
+              await DB.put('progress', {
+                id: recId,
+                entryGroupId: ws.grp,
+                date: fd.get('date'),
+                worker: ws.name,
+                coWorker: ws.partner || '',
+                splitPct: workerShares.length > 1 ? ws.pct : (base.splitPct || null),
+                sourceNote: isEdit ? (base.sourceNote || '') : '',
+                locationId: finalLocId,
+                locationLabel: finalLocLabel,
+                workTypeId: r ? r.id : null,
+                workTypeName: r ? r.name : 'Work',
+                task: r ? r.name : 'Work',
+                quantity: qty,
+                unit: r ? r.unit : 'sq.m',
+                unitRate: rate,
+                earnedIncome: earned,
+                hoursWorked: rowHours,
+                wageMultiplier: isNaN(wageMultiplier) ? 1 : wageMultiplier,
+                labourCost: Number((dailyWage * (isNaN(wageMultiplier) ? 1 : wageMultiplier)).toFixed(currencyDecimals())),
+                isRework: isRw,
+                isFinishing: isFin,
+                mistakeByWorker,
+                remarks: (fd.get('remarks') || '').trim(),
+                createdAt: card.dataset.createdAt || now,
+                updatedAt: now
+              });
+            }
           }
 
           if (isEdit) {
@@ -6069,8 +6182,87 @@
         return match ? match.worker : '';
       }
 
+      function extractInlineDate(text, fallbackDate) {
+        const baseYear = Number((fallbackDate || todayStr()).slice(0, 4)) || new Date().getFullYear();
+        let cleaned = String(text || '');
+        let foundDate = null;
+
+        // 1. ISO date: 2026-12-06
+        const isoM = cleaned.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/);
+        if (isoM) {
+          foundDate = `${isoM[1]}-${String(isoM[2]).padStart(2, '0')}-${String(isoM[3]).padStart(2, '0')}`;
+          cleaned = cleaned.replace(isoM[0], ' ');
+          return { date: foundDate, cleaned: cleaned.replace(/\s+/g, ' ').trim() };
+        }
+
+        // 2. Day + Month name (handles joined & misspelled months like "6decembar", "6 dec", "15 jan", "dec 6")
+        const monthPrefixes = [
+          ['jan', 1], ['feb', 2], ['mar', 3], ['apr', 4], ['may', 5], ['jun', 6],
+          ['jul', 7], ['aug', 8], ['sep', 9], ['oct', 10], ['nov', 11], ['dec', 12]
+        ];
+        const dmRx = /\b(\d{1,2})\s*[-]?\s*(jan[a-z]*|feb[a-z]*|mar[a-z]*|apr[a-z]*|may[a-z]*|jun[a-z]*|jul[a-z]*|aug[a-z]*|sep[a-z]*|oct[a-z]*|nov[a-z]*|dec[a-z]*)(?:\s*[-]?\s*(\d{2,4}))?\b/i;
+        const mdRx = /\b(jan[a-z]*|feb[a-z]*|mar[a-z]*|apr[a-z]*|may[a-z]*|jun[a-z]*|jul[a-z]*|aug[a-z]*|sep[a-z]*|oct[a-z]*|nov[a-z]*|dec[a-z]*)\s*[-]?\s*(\d{1,2})(?:\s*,?\s*(\d{2,4}))?\b/i;
+
+        let m = cleaned.match(dmRx);
+        if (m) {
+          const day = Number(m[1]);
+          const monTok = m[2].toLowerCase().slice(0, 3);
+          const yr = m[3] ? (m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3])) : baseYear;
+          const mp = monthPrefixes.find(([p]) => p === monTok);
+          if (mp && day >= 1 && day <= 31) {
+            foundDate = `${yr}-${String(mp[1]).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            cleaned = cleaned.replace(m[0], ' ');
+            return { date: foundDate, cleaned: cleaned.replace(/\s+/g, ' ').trim() };
+          }
+        }
+        m = cleaned.match(mdRx);
+        if (m) {
+          const monTok = m[1].toLowerCase().slice(0, 3);
+          const day = Number(m[2]);
+          const yr = m[3] ? (m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3])) : baseYear;
+          const mp = monthPrefixes.find(([p]) => p === monTok);
+          if (mp && day >= 1 && day <= 31) {
+            foundDate = `${yr}-${String(mp[1]).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            cleaned = cleaned.replace(m[0], ' ');
+            return { date: foundDate, cleaned: cleaned.replace(/\s+/g, ' ').trim() };
+          }
+        }
+
+        // 3. Slash/dash numeric date: 06/12/2026 or 6/12
+        const slM = cleaned.match(/\b(\d{1,2})[\/-](\d{1,2})(?:[\/-](\d{2,4}))?\b/);
+        if (slM) {
+          const day = Number(slM[1]);
+          const mon = Number(slM[2]);
+          const yr = slM[3] ? (slM[3].length === 2 ? 2000 + Number(slM[3]) : Number(slM[3])) : baseYear;
+          if (day >= 1 && day <= 31 && mon >= 1 && mon <= 12) {
+            foundDate = `${yr}-${String(mon).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            cleaned = cleaned.replace(slM[0], ' ');
+            return { date: foundDate, cleaned: cleaned.replace(/\s+/g, ' ').trim() };
+          }
+        }
+
+        return { date: fallbackDate, cleaned: cleaned.replace(/\s+/g, ' ').trim() };
+      }
+
+      function parseItemQtyUnit(text) {
+        const s = String(text || '').trim();
+        // Pattern A: "2 pcs blade" or "2 blade"
+        let qm = s.match(/^(\d+(?:\.\d+)?)\s*(pcs?|pieces?|bags?|box(?:es)?|kg|liters?|sets?|sq\.?m|lm)?\s+(.+)$/i);
+        if (qm) {
+          const uRaw = qm[2] ? qm[2].toLowerCase().replace(/^pieces?$/, 'pcs') : 'pcs';
+          return { qty: Number(qm[1]) || 1, unit: state.settings.units.includes(uRaw) ? uRaw : 'pcs', itemName: qm[3].trim() };
+        }
+        // Pattern B: "grinder 6" or "blade 2 pcs" or "patta 5"
+        qm = s.match(/^(.+?)\s*[-:=]?\s*(\d+(?:\.\d+)?)\s*(pcs?|pieces?|bags?|box(?:es)?|kg|liters?|sets?|sq\.?m|lm)?$/i);
+        if (qm) {
+          const uRaw = qm[3] ? qm[3].toLowerCase().replace(/^pieces?$/, 'pcs') : 'pcs';
+          return { qty: Number(qm[2]) || 1, unit: state.settings.units.includes(uRaw) ? uRaw : 'pcs', itemName: qm[1].trim() };
+        }
+        return { qty: 1, unit: 'pcs', itemName: s };
+      }
+
       function parseQuickPasteNote(rawText, defaultDate, defaultShiftHours = 10) {
-        const lines = String(rawText || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        const rawLines = String(rawText || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
         const actions = [];
         const dRates = state.settings.designationRates || DEFAULT_SETTINGS.designationRates;
 
@@ -6081,13 +6273,44 @@
         const workRatesSorted = [...(state.settings.workRates || [])].sort((a, b) => b.name.length - a.name.length);
         const workersSorted = [...(state.settings.workers || [])].sort((a, b) => b.name.length - a.name.length);
 
-        lines.forEach((line) => {
+        // Track active section heading across lines (e.g. "Site store materials:" followed by bullet items)
+        let currentSection = null; // null | 'store' | 'order' | 'progress' | 'tile'
+
+        rawLines.forEach((rawLine) => {
+          // Strip leading bullet symbols / numbering: "• ", "- ", "* ", "1. ", "2) "
+          const stripped = rawLine.replace(/^[\u2022\u2023\u25E6\u2043\u2219•\-–—*+]+\s*/, '').replace(/^\d+[.)]\s+/, '').trim();
+          if (!stripped) return;
+
+          // Extract any inline date (e.g. "6decembar", "6 dec", "06/12")
+          const { date: lineDate, cleaned: line } = extractInlineDate(stripped, defaultDate);
           const low = line.toLowerCase();
+
+          // 0. DETECT SECTION HEADINGS (No quantities on the line -> switch section context & continue)
+          const hasDigits = /\d/.test(line);
+          if (!hasDigits) {
+            if (/^(site\s*)?store(\s*(materials?|items?|list|inventory|stock))?:?$/i.test(low) || /^store\s+materials?:?$/i.test(low)) {
+              currentSection = 'store';
+              return;
+            }
+            if (/^(site\s*)?(orders?|order\s*list|purchase\s*list|material\s*orders?):?$/i.test(low)) {
+              currentSection = 'order';
+              return;
+            }
+            if (/^(daily\s*)?(work\s*)?progress:?$/i.test(low)) {
+              currentSection = 'progress';
+              return;
+            }
+            if (/^(company\s*)?tile(s|\s*control|\s*supply)?:?$/i.test(low)) {
+              currentSection = 'tile';
+              return;
+            }
+          }
 
           // 1. MANPOWER / WAGE LINE (e.g. "7TM 2 helper" or "5tm 15bd 2tm 14bd")
           const mpRegex = /(\d+)\s*(tm|tile\s*masons?|masons?|hlprs?|helpers?|foreman|drivers?)\b(?:\s*(?:@|at)?\s*(\d+(?:\.\d+)?)\s*(?:bd|bhd|sar|aed|qar|kwd|omr|usd|rs|\/8h|\/8hr|\/day)?)?/gi;
           const mpMatches = [...line.matchAll(mpRegex)];
           if (mpMatches.length > 0 && !/\b(flat|room|bath|kitchen|order|store|blade|drill|rework|completed)\b/i.test(low)) {
+            currentSection = null;
             const groups = mpMatches.map((m) => {
               const count = Number(m[1]) || 0;
               const designation = normalizeDesignationToken(m[2]);
@@ -6098,39 +6321,34 @@
             const missingRate = groups.some((g) => g.rate8h <= 0);
             actions.push({
               id: uid('qpa'),
-              rawLine: line,
+              rawLine,
               type: 'manpower',
               status: missingRate ? 'warn' : 'ready',
               question: missingRate ? 'Some designation 8h base rate is 0 — please enter the 8h rate below.' : '',
-              date: defaultDate,
+              date: lineDate,
               groups
             });
             return;
           }
 
-          // 2. ORDER LINE (e.g. "Ordered for blade and drill" / "Order 10 bags adhesive")
-          if (/^(order|ordered|need|buy|purchase|request)\b/i.test(low) || /\b(order\s+for|ordered\s+for)\b/i.test(low)) {
-            const cleaned = line.replace(/^(order|ordered|need|buy|purchase|request)(\s+for)?\s*/i, '').trim();
-            const parts = cleaned.split(/\s*(?:,|&|\band\b)\s*/i).map((s) => s.trim()).filter(Boolean);
+          // 2. ORDER LINE (explicit keyword OR under an "Orders" section heading)
+          const isExplicitOrder = /^(order|ordered|need|buy|purchase|request)\b/i.test(low) || /\b(order\s+for|ordered\s+for)\b/i.test(low);
+          if (isExplicitOrder || currentSection === 'order') {
+            const cleanedOrder = line.replace(/^(order|ordered|need|buy|purchase|request)(\s+for)?\s*/i, '').trim();
+            const parts = cleanedOrder.split(/\s*(?:,|&|\band\b)\s*/i).map((s) => s.trim()).filter(Boolean);
             if (parts.length) {
               parts.forEach((part) => {
-                const qm = part.match(/^(\d+(?:\.\d+)?)\s*(pcs?|bags?|box(?:es)?|kg|liters?|sets?|sq\.?m|lm)?\s+(.+)$/i);
-                let qty = 1, unit = 'pcs', itemName = part;
-                if (qm) {
-                  qty = Number(qm[1]) || 1;
-                  unit = qm[2] ? qm[2].toLowerCase() : 'pcs';
-                  itemName = qm[3].trim();
-                }
+                const { qty, unit, itemName } = parseItemQtyUnit(part);
                 actions.push({
                   id: uid('qpa'),
-                  rawLine: line,
+                  rawLine,
                   type: 'order',
                   status: itemName ? 'ready' : 'error',
                   question: itemName ? '' : 'Which item should be added to Orders?',
-                  date: defaultDate,
-                  itemName: itemName.charAt(0).toUpperCase() + itemName.slice(1),
+                  date: lineDate,
+                  itemName: itemName ? itemName.charAt(0).toUpperCase() + itemName.slice(1) : '',
                   qty,
-                  unit: state.settings.units.includes(unit) ? unit : 'pcs',
+                  unit,
                   note: ''
                 });
               });
@@ -6138,37 +6356,25 @@
             }
           }
 
-          // 3. SITE STORE LINE (e.g. "2 blade given on store", "2 diamond blade given to site store")
-          if (/\b(store|godown|site\s*store|given\s+(?:on|to)\s+(?:site\s*)?store)\b/i.test(low)) {
-            const cleaned = line
-              .replace(/\b(given\s+(?:on|to)\s+(?:site\s*)?store|to\s+site\s+store|in\s+site\s+store|on\s+store|in\s+store|site\s+store|store)\b/gi, '')
+          // 3. SITE STORE LINE (explicit keyword OR under a "Site store materials" section heading)
+          const isExplicitStore = /\b(store|godown|site\s*store|given\s+(?:on|to)\s+(?:site\s*)?store)\b/i.test(low);
+          if (isExplicitStore || currentSection === 'store') {
+            const cleanedStore = line
+              .replace(/\b(given\s+(?:on|to)\s+(?:site\s*)?store|to\s+site\s+store|in\s+site\s+store|on\s+store|in\s+store|site\s+store|store\s+materials?|store)\b/gi, '')
               .replace(/\s+/g, ' ').trim();
-            const qm = cleaned.match(/^(\d+(?:\.\d+)?)\s*(pcs?|bags?|box(?:es)?|kg|liters?|sets?|sq\.?m|lm)?\s+(.+)$/i)
-              || cleaned.match(/^(.+?)\s+(\d+(?:\.\d+)?)\s*(pcs?|bags?|box(?:es)?|kg|liters?|sets?)?$/i);
-            let qty = 1, unit = 'pcs', itemName = cleaned;
-            if (qm) {
-              if (!isNaN(Number(qm[1]))) {
-                qty = Number(qm[1]) || 1;
-                unit = qm[2] ? qm[2].toLowerCase() : 'pcs';
-                itemName = qm[3].trim();
-              } else {
-                itemName = qm[1].trim();
-                qty = Number(qm[2]) || 1;
-                unit = qm[3] ? qm[3].toLowerCase() : 'pcs';
-              }
-            }
+            const { qty, unit, itemName } = parseItemQtyUnit(cleanedStore);
             const isOut = /\b(issued|taken|used|out)\b/i.test(low);
             actions.push({
               id: uid('qpa'),
-              rawLine: line,
+              rawLine,
               type: 'store',
               status: itemName ? 'ready' : 'error',
               question: itemName ? '' : 'Could not detect the store item name. Please fill it below.',
-              date: defaultDate,
+              date: lineDate,
               itemName: itemName ? itemName.charAt(0).toUpperCase() + itemName.slice(1) : '',
               qty,
-              unit: state.settings.units.includes(unit) ? unit : 'pcs',
-              storeStatus: isOut ? 'Issued' : 'Stock In',
+              unit,
+              storeStatus: isOut ? 'Issued' : 'In Stock',
               note: 'Added via Quick Paste'
             });
             return;
@@ -6187,11 +6393,11 @@
             const locLabel = [building, flat].filter(Boolean).join(' - ') || 'General Flat';
             actions.push({
               id: uid('qpa'),
-              rawLine: line,
+              rawLine,
               type: 'tile',
               status: providedQty > 0 ? 'ready' : 'warn',
               question: providedQty > 0 ? '' : 'How many tiles were provided?',
-              date: defaultDate,
+              date: lineDate,
               locationLabel: locLabel,
               tileSize,
               providedQty
@@ -6221,20 +6427,40 @@
           const isRework = /\b(rework|re-work|mistake|rectify|repair|redo|broken\s*replace)\b/i.test(low);
           const isFinishing = !isRework && /\b(finishing|finish|grout|grouting|silicone|cleaning|touch\s*up|touchup)\b/i.test(low);
 
-          // Match Worker (full name or first word of saved worker)
-          let matchedWorker = '';
+          // Match up to 2 Workers (supports "Rashed & Alam", "Rashed and Alam", plus 70/30 when one worked less)
+          const matchedWorkers = [];
           for (const w of workersSorted) {
             const fullRx = new RegExp(`\\b${escapeRegExpStr(w.name)}\\b`, 'i');
-            if (fullRx.test(line)) { matchedWorker = w.name; break; }
-          }
-          if (!matchedWorker) {
-            for (const w of workersSorted) {
+            const mFull = line.match(fullRx);
+            if (mFull) {
+              matchedWorkers.push({ name: w.name, index: mFull.index });
+            } else {
               const firstTok = w.name.split(/\s+/)[0];
               if (firstTok && firstTok.length >= 3) {
                 const tokRx = new RegExp(`\\b${escapeRegExpStr(firstTok)}\\b`, 'i');
-                if (tokRx.test(line)) { matchedWorker = w.name; break; }
+                const mTok = line.match(tokRx);
+                if (mTok) matchedWorkers.push({ name: w.name, index: mTok.index });
               }
             }
+          }
+          // Sort by position in the note and deduplicate
+          matchedWorkers.sort((a, b) => a.index - b.index);
+          const uniqueWorkers = [];
+          matchedWorkers.forEach((mw) => {
+            if (!uniqueWorkers.includes(mw.name)) uniqueWorkers.push(mw.name);
+          });
+          const matchedWorker = uniqueWorkers[0] || '';
+          const matchedCoWorker = uniqueWorkers[1] || '';
+
+          // Detect 70/30 split if user mentions someone worked less (e.g., "(kader work less)" or "kader less")
+          let splitRatio = 50;
+          if (matchedWorker && matchedCoWorker) {
+            const w1First = escapeRegExpStr(matchedWorker.split(/\s+/)[0]);
+            const w2First = escapeRegExpStr(matchedCoWorker.split(/\s+/)[0]);
+            const w1LessRx = new RegExp(`\\b${w1First}\\b[^.,;)]{0,25}\\b(less|half|little|short)\\b`, 'i');
+            const w2LessRx = new RegExp(`\\b${w2First}\\b[^.,;)]{0,25}\\b(less|half|little|short)\\b`, 'i');
+            if (w1LessRx.test(line)) splitRatio = 30;      // 30% W1, 70% W2
+            else if (w2LessRx.test(line)) splitRatio = 70; // 70% W1, 30% W2
           }
 
           // Match Quantity + Unit (e.g., 7m, 8.5 sqm, 10 lm, 4 pcs)
@@ -6261,11 +6487,11 @@
           if (isCompleted && qty <= 0 && !matchedWorker && !isRework && !isFinishing && (building || flat || areaType)) {
             actions.push({
               id: uid('qpa'),
-              rawLine: line,
+              rawLine,
               type: 'unit_status',
               status: locLabel ? 'ready' : 'warn',
               question: locLabel ? '' : 'Which unit should be marked Completed?',
-              date: defaultDate,
+              date: lineDate,
               locationId: matchedLoc ? matchedLoc.id : '',
               building, flat, areaType: areaType || 'Bathroom',
               locationLabel: locLabel,
@@ -6288,12 +6514,14 @@
             const isError = !matchedWorker && qty <= 0 && !locLabel;
             actions.push({
               id: uid('qpa'),
-              rawLine: line,
+              rawLine,
               type: 'progress',
               status: isError ? 'error' : (questions.length ? 'warn' : 'ready'),
               question: questions.join(' '),
-              date: defaultDate,
+              date: lineDate,
               worker: matchedWorker,
+              coWorker: matchedCoWorker,
+              splitRatio: matchedCoWorker ? splitRatio : 50,
               locationId: matchedLoc ? matchedLoc.id : '',
               building, flat, areaType: areaType || 'Bathroom',
               locationLabel: locLabel || 'General Site',
@@ -6313,11 +6541,11 @@
           // 6. UNCLEAR LINE — ASK USER SPECIFICALLY; NEVER ADD WRONG DATA
           actions.push({
             id: uid('qpa'),
-            rawLine: line,
+            rawLine,
             type: 'unclear',
             status: 'error',
             question: 'System could not understand this line. Choose what it means below, or tap Skip so no wrong data is added.',
-            date: defaultDate
+            date: lineDate
           });
         });
 
@@ -6434,12 +6662,22 @@ Ordered for blade and drill
             } else if (a.type === 'progress') {
               bodyHtml = `
                 <div class="qp-grid-2">
-                  <div><label class="qp-mini-lbl">Worker</label><select class="qp-mini-inp" data-qp-f="${idx}:worker">${workerOpts(a.worker)}</select></div>
+                  <div><label class="qp-mini-lbl">Worker 1</label><select class="qp-mini-inp" data-qp-f="${idx}:worker">${workerOpts(a.worker)}</select></div>
+                  <div><label class="qp-mini-lbl">2nd Worker (Optional)</label><select class="qp-mini-inp" data-qp-f="${idx}:coWorker">${workerOpts(a.coWorker || '')}</select></div>
+                </div>
+                <div class="qp-grid-2">
                   <div><label class="qp-mini-lbl">Work Mode</label>
                     <select class="qp-mini-inp" data-qp-f="${idx}:workMode">
                       <option value="normal" ${a.workMode === 'normal' ? 'selected' : ''}>Normal Work</option>
                       <option value="finishing" ${a.workMode === 'finishing' ? 'selected' : ''}>Finishing (0 Profit)</option>
                       <option value="rework" ${a.workMode === 'rework' ? 'selected' : ''}>Rework (0 Profit)</option>
+                    </select>
+                  </div>
+                  <div><label class="qp-mini-lbl">${a.coWorker ? 'Area Split (W1 / W2)' : 'Single Worker'}</label>
+                    <select class="qp-mini-inp" data-qp-f="${idx}:splitRatio" ${!a.coWorker ? 'disabled' : ''}>
+                      <option value="50" ${(a.splitRatio || 50) == 50 ? 'selected' : ''}>50% / 50%</option>
+                      <option value="70" ${a.splitRatio == 70 ? 'selected' : ''}>70% W1 / 30% W2</option>
+                      <option value="30" ${a.splitRatio == 30 ? 'selected' : ''}>30% W1 / 70% W2</option>
                     </select>
                   </div>
                 </div>
@@ -6483,12 +6721,16 @@ Ordered for blade and drill
               `;
             } else if (a.type === 'store') {
               bodyHtml = `
-                <div class="qp-grid-3">
+                <div class="qp-grid-2">
                   <div><label class="qp-mini-lbl">Store Item</label><input type="text" class="qp-mini-inp" value="${escapeHtml(a.itemName)}" data-qp-f="${idx}:itemName"></div>
+                  <div><label class="qp-mini-lbl">Date</label><input type="date" class="qp-mini-inp" value="${escapeHtml(a.date)}" data-qp-f="${idx}:date"></div>
+                </div>
+                <div class="qp-grid-3">
                   <div><label class="qp-mini-lbl">Qty</label><input type="number" step="any" min="0" class="qp-mini-inp" value="${a.qty}" data-qp-f="${idx}:qty"></div>
+                  <div><label class="qp-mini-lbl">Unit</label><select class="qp-mini-inp" data-qp-f="${idx}:unit">${unitOpts(a.unit)}</select></div>
                   <div><label class="qp-mini-lbl">Status</label>
                     <select class="qp-mini-inp" data-qp-f="${idx}:storeStatus">
-                      ${['Stock In', 'In Stock', 'Issued', 'Low Stock'].map((s) => `<option value="${s}" ${a.storeStatus === s ? 'selected' : ''}>${s}</option>`).join('')}
+                      ${['In Stock', 'Stock In', 'Issued', 'Low Stock'].map((s) => `<option value="${s}" ${a.storeStatus === s ? 'selected' : ''}>${s}</option>`).join('')}
                     </select>
                   </div>
                 </div>
@@ -6606,7 +6848,8 @@ Ordered for blade and drill
                 const r = getWorkRateObj(el.value);
                 if (r) a.workTypeName = r.name;
               }
-              if (field === 'workMode') renderStep2(rawNote, noteDate, shiftHrs);
+              if (field === 'splitRatio') a.splitRatio = Number(el.value) || 50;
+              if (field === 'workMode' || field === 'coWorker') renderStep2(rawNote, noteDate, shiftHrs);
               else {
                 if (a.type === 'progress' && a.worker && (a.qty > 0 || a.workMode === 'finishing')) {
                   a.status = 'ready'; a.question = '';
@@ -6691,34 +6934,50 @@ Ordered for blade and drill
                 const r = getWorkRateObj(a.workTypeId) || state.settings.workRates[0] || { id: null, name: 'Work', rate: 0, unit: 'sq.m' };
                 const isRw = a.workMode === 'rework';
                 const isFin = a.workMode === 'finishing';
-                const earned = (isRw || isFin) ? 0 : Number(((Number(a.qty) || 0) * (Number(r.rate) || 0)).toFixed(currencyDecimals()));
-                const wObj = getWorkerObj(a.worker);
-                const dailyWage = wObj ? Number(wObj.dailyWage) || 0 : 0;
+                const totalQty = Number(a.qty) || 0;
+                const hasCo = Boolean(a.coWorker && a.coWorker !== a.worker);
+                const pct1 = hasCo ? (Number(a.splitRatio) || 50) : 100;
+                const shares = hasCo
+                  ? [
+                      { name: a.worker, partner: a.coWorker, pct: pct1 },
+                      { name: a.coWorker, partner: a.worker, pct: 100 - pct1 }
+                    ]
+                  : [{ name: a.worker, partner: '', pct: 100 }];
 
-                await DB.put('progress', {
-                  id: uid('prog'),
-                  entryGroupId: uid('grp'),
-                  date: a.date,
-                  worker: a.worker,
-                  locationId: locId,
-                  locationLabel: locLabel,
-                  workTypeId: r.id,
-                  workTypeName: r.name,
-                  task: r.name,
-                  quantity: Number(a.qty) || 0,
-                  unit: r.unit || 'sq.m',
-                  unitRate: Number(r.rate) || 0,
-                  earnedIncome: earned,
-                  hoursWorked: Number(a.hours) || shiftHrs,
-                  wageMultiplier: 1,
-                  labourCost: dailyWage,
-                  isRework: isRw,
-                  isFinishing: isFin,
-                  mistakeByWorker: isRw ? (a.mistakeByWorker || '') : '',
-                  remarks: a.remarks || '',
-                  createdAt: now,
-                  updatedAt: now
-                });
+                for (const sh of shares) {
+                  const shareQty = hasCo ? Number((totalQty * (sh.pct / 100)).toFixed(2)) : totalQty;
+                  const earned = (isRw || isFin) ? 0 : Number((shareQty * (Number(r.rate) || 0)).toFixed(currencyDecimals()));
+                  const wObj = getWorkerObj(sh.name);
+                  const dailyWage = wObj ? Number(wObj.dailyWage) || 0 : 0;
+
+                  await DB.put('progress', {
+                    id: uid('prog'),
+                    entryGroupId: uid('grp'),
+                    date: a.date,
+                    worker: sh.name,
+                    coWorker: sh.partner,
+                    splitPct: hasCo ? sh.pct : null,
+                    sourceNote: a.rawLine || '',
+                    locationId: locId,
+                    locationLabel: locLabel,
+                    workTypeId: r.id,
+                    workTypeName: r.name,
+                    task: r.name,
+                    quantity: shareQty,
+                    unit: r.unit || 'sq.m',
+                    unitRate: Number(r.rate) || 0,
+                    earnedIncome: earned,
+                    hoursWorked: Number(a.hours) || shiftHrs,
+                    wageMultiplier: 1,
+                    labourCost: dailyWage,
+                    isRework: isRw,
+                    isFinishing: isFin,
+                    mistakeByWorker: isRw ? (a.mistakeByWorker || '') : '',
+                    remarks: a.remarks || '',
+                    createdAt: now,
+                    updatedAt: now
+                  });
+                }
                 savedCount++;
               } else if (a.type === 'unit_status') {
                 let u = a.locationId ? state.locations.find((x) => x.id === a.locationId) : findMatchingLocation(a.building, a.flat, a.areaType);
@@ -6799,6 +7058,166 @@ Ordered for blade and drill
       }
 
       /* ======================================================================
+         10C. GLOBAL SEARCH MODAL (Search by Flat, Bathroom, Date, Worker, Material)
+         ====================================================================== */
+      function openGlobalSearchModal() {
+        openModal('Search SiteLog Pro', `
+          <div class="form-group" style="margin-bottom:10px;">
+            <input type="search" id="gs-input" class="form-control" placeholder="Search flat (L7, Flat A), bathroom, worker, date (2026-12-06), or material..." autocomplete="off">
+          </div>
+          <div id="gs-results">
+            <div class="empty-state" style="padding:20px 12px;">
+              <p>Type anything to search across all tabs</p>
+              <span>Examples: "Shahin", "Flat A", "Master Bathroom", "2026-12-06", "Blade", "Grinder"</span>
+            </div>
+          </div>
+        `);
+
+        const inp = document.getElementById('gs-input');
+        const resEl = document.getElementById('gs-results');
+        setTimeout(() => inp.focus(), 80);
+
+        const runSearch = () => {
+          const q = (inp.value || '').trim().toLowerCase();
+          if (!q) {
+            resEl.innerHTML = `<div class="empty-state" style="padding:20px 12px;"><p>Type anything to search across all tabs</p><span>Examples: "Shahin", "Flat A", "Master Bathroom", "2026-12-06", "Blade", "Grinder"</span></div>`;
+            return;
+          }
+
+          const showMoney = canSeeProfit();
+          const allocMap = buildDailyWageAllocationMap(state.progress);
+          const tokens = q.split(/\s+/).filter(Boolean);
+          const matchesAll = (str) => {
+            const low = String(str || '').toLowerCase();
+            return tokens.every((t) => low.includes(t));
+          };
+
+          let htmlOut = '';
+
+          // 1. Worker Summary Card (if query matches any worker name)
+          const matchedWorkers = (state.settings.workers || []).filter((w) => matchesAll(w.name));
+          if (matchedWorkers.length > 0 && matchedWorkers.length <= 3) {
+            matchedWorkers.forEach((w) => {
+              const wProg = state.progress.filter((p) => (p.worker || '').toLowerCase() === w.name.toLowerCase());
+              const daySet = new Set(wProg.map((p) => p.date).filter(Boolean));
+              const totalHrs = wProg.reduce((s, p) => s + (Number(p.hoursWorked) || 0), 0);
+              const totalEarned = wProg.reduce((s, p) => s + ((p.isRework || p.isFinishing) ? 0 : (Number(p.earnedIncome) || 0)), 0);
+              const totalWage = wProg.reduce((s, p) => s + getProgressLabourCost(p, allocMap), 0);
+              htmlOut += `
+                <div class="gs-summary-card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong style="font-size:0.96rem;">${escapeHtml(w.name)}</strong>
+                    <span class="badge badge-blue">${escapeHtml(w.designation || 'Worker')}</span>
+                  </div>
+                  <div class="gs-summary-grid">
+                    <div class="gs-stat"><span>Days Worked</span><strong>${daySet.size}</strong></div>
+                    <div class="gs-stat"><span>Total Area</span><strong>${escapeHtml(summarizeAreas(wProg))}</strong></div>
+                    <div class="gs-stat"><span>Total Hours</span><strong>${formatNum(totalHrs)}h</strong></div>
+                  </div>
+                  ${showMoney ? `<div style="margin-top:8px;font-size:0.75rem;color:#cbd5e1;display:flex;justify-content:space-between;"><span>Earned: <strong style="color:#34d399;">${formatMoney(totalEarned)}</strong></span><span>Wage: <strong style="color:#f87171;">-${formatMoney(totalWage)}</strong></span></div>` : ''}
+                </div>
+              `;
+            });
+          }
+
+          // 2. Work Progress Matches
+          const pMatches = state.progress.filter((p) =>
+            matchesAll(`${p.date} ${p.worker} ${p.coWorker || ''} ${p.locationLabel} ${p.workTypeName || p.task} ${p.remarks || ''} ${p.sourceNote || ''}`)
+          );
+          if (pMatches.length) {
+            htmlOut += `<div class="gs-sec-title">Work Progress (${pMatches.length})</div>`;
+            htmlOut += pMatches.slice(0, 25).map((p) => {
+              const inc = (p.isRework || p.isFinishing) ? 0 : (Number(p.earnedIncome) || 0);
+              return `
+                <div class="gs-item">
+                  <div class="gs-item-top">
+                    <span>${escapeHtml(p.worker)}${p.coWorker ? ` <span style="color:var(--brand-blue-dark);font-size:0.72rem;">(${p.splitPct || 50}% w/ ${escapeHtml(p.coWorker)})</span>` : ''}</span>
+                    <span style="color:var(--text-muted);font-size:0.74rem;">${escapeHtml(p.date)}</span>
+                  </div>
+                  <div class="gs-item-sub">
+                    <strong>${escapeHtml(p.locationLabel || 'General Site')}</strong> • ${escapeHtml(p.workTypeName || p.task)} (${formatNum(p.quantity)} ${escapeHtml(p.unit || '')})
+                    ${p.isRework ? ' • <strong class="text-red">REWORK</strong>' : (p.isFinishing ? ' • <strong style="color:#7c3aed;">FINISHING</strong>' : '')}
+                    ${showMoney && !p.isRework && !p.isFinishing ? ` • <strong class="text-green">${formatMoney(inc)}</strong>` : ''}
+                  </div>
+                  ${p.sourceNote ? `<div class="gs-item-sub" style="font-size:0.69rem;color:var(--text-muted);">Note: ${escapeHtml(p.sourceNote)}</div>` : ''}
+                </div>
+              `;
+            }).join('');
+          }
+
+          // 3. Site Store Matches
+          const sMatches = state.storeItems.filter((s) => matchesAll(`${s.date} ${s.itemName} ${s.status} ${s.notes || ''}`));
+          if (sMatches.length) {
+            htmlOut += `<div class="gs-sec-title">Site Store Materials (${sMatches.length})</div>`;
+            htmlOut += sMatches.slice(0, 20).map((s) => `
+              <div class="gs-item">
+                <div class="gs-item-top">
+                  <span>${escapeHtml(s.itemName)} — ${formatNum(s.quantity)} ${escapeHtml(s.unit || '')}</span>
+                  <span style="color:var(--text-muted);font-size:0.74rem;">${escapeHtml(s.date)}</span>
+                </div>
+                <div class="gs-item-sub">Status: <strong>${escapeHtml(s.status || 'In Stock')}</strong>${s.notes ? ' • ' + escapeHtml(s.notes) : ''}</div>
+              </div>
+            `).join('');
+          }
+
+          // 4. Orders Matches
+          const oMatches = state.materials.filter((m) => matchesAll(`${m.date} ${m.itemName} ${m.status} ${m.locationLabel || ''} ${m.notes || ''}`));
+          if (oMatches.length) {
+            htmlOut += `<div class="gs-sec-title">Orders (${oMatches.length})</div>`;
+            htmlOut += oMatches.slice(0, 20).map((m) => `
+              <div class="gs-item">
+                <div class="gs-item-top">
+                  <span>${escapeHtml(m.itemName)} (${formatNum(m.quantity)} ${escapeHtml(m.unit || '')})</span>
+                  <span class="badge ${isOrderReceived(m) ? 'badge-green' : 'badge-amber'}">${escapeHtml(m.status)}</span>
+                </div>
+                <div class="gs-item-sub">Ordered: ${escapeHtml(m.date || '')}${m.receivedAt ? ' • Received: ' + escapeHtml(formatShortDate(m.receivedAt)) : ''}</div>
+              </div>
+            `).join('');
+          }
+
+          // 5. Tile Control Matches
+          const tMatches = state.tileLogs.filter((t) => matchesAll(`${t.date} ${t.locationLabel} ${t.tileSize} ${t.status} ${t.notes || ''}`));
+          if (tMatches.length) {
+            htmlOut += `<div class="gs-sec-title">Company Tile Control (${tMatches.length})</div>`;
+            htmlOut += tMatches.slice(0, 15).map((t) => {
+              const st = getTileSummary(t);
+              return `
+                <div class="gs-item">
+                  <div class="gs-item-top">
+                    <span>${escapeHtml(t.locationLabel)} (${escapeHtml(t.tileSize)})</span>
+                    <span style="color:var(--text-muted);font-size:0.74rem;">${escapeHtml(t.date)}</span>
+                  </div>
+                  <div class="gs-item-sub">Provided: <strong>${formatNum(st.provided)}</strong> • Used: <strong>${formatNum(st.usedQty)}</strong> • Balance: <strong class="text-amber">${formatNum(st.latestBalance)}</strong> • Dmg: <strong class="text-red">${formatNum(st.totalDamaged)}</strong></div>
+                </div>
+              `;
+            }).join('');
+          }
+
+          // 6. Units Matches
+          const uMatches = state.locations.filter((u) => matchesAll(`${u.building} ${u.flat} ${u.areaType} ${u.status} ${u.notes || ''}`));
+          if (uMatches.length) {
+            htmlOut += `<div class="gs-sec-title">Site Units / Areas (${uMatches.length})</div>`;
+            htmlOut += uMatches.slice(0, 15).map((u) => `
+              <div class="gs-item">
+                <div class="gs-item-top">
+                  <span>${escapeHtml(getLocationLabel(u))}</span>
+                  <span class="badge ${u.status === 'Completed' ? 'badge-green' : (u.status === 'In Progress' ? 'badge-amber' : 'badge-slate')}">${escapeHtml(u.status)}</span>
+                </div>
+              </div>
+            `).join('');
+          }
+
+          if (!htmlOut) {
+            resEl.innerHTML = `<div class="empty-state" style="padding:20px 12px;"><p>No results found for "${escapeHtml(inp.value)}"</p><span>Try searching a flat number, worker name, date (YYYY-MM-DD), or material.</span></div>`;
+          } else {
+            resEl.innerHTML = htmlOut;
+          }
+        };
+
+        inp.addEventListener('input', runSearch);
+      }
+
+      /* ======================================================================
          11. EVENT BINDING & BOOTSTRAP
          ====================================================================== */
       function switchTab(tabName) {
@@ -6822,6 +7241,7 @@ Ordered for blade and drill
         document.getElementById('header-settings-btn').addEventListener('click', () => switchTab('sync'));
         document.getElementById('btn-open-rates').addEventListener('click', openRatesModal);
         document.getElementById('btn-open-quick-paste').addEventListener('click', openQuickPasteModal);
+        document.getElementById('btn-open-global-search').addEventListener('click', openGlobalSearchModal);
 
         document.querySelectorAll('#mat-subtabs button').forEach((b) => b.addEventListener('click', () => switchMatSub(b.dataset.msub)));
 
@@ -7084,13 +7504,19 @@ Ordered for blade and drill
           const btn = e.target.closest('[data-action]');
           if (!btn) return;
           const action = btn.dataset.action, id = btn.dataset.id;
-          const readOnlyAllowed = ['toggle-unit-stats', 'activate-guest', 'edit-guest', 'del-guest'];
+          const readOnlyAllowed = ['toggle-unit-stats', 'toggle-prog-note', 'activate-guest', 'edit-guest', 'del-guest'];
           if (!canEditApp() && !readOnlyAllowed.includes(action)) {
             showToast('View-only mode: editing disabled');
             return;
           }
 
-          if (action === 'edit-progress-group') {
+          if (action === 'toggle-prog-note') {
+            const box = document.getElementById(`prog-note-${id}`);
+            if (box) {
+              const isOpen = box.classList.toggle('open');
+              btn.textContent = isOpen ? 'Note ▴' : 'Note ▾';
+            }
+          } else if (action === 'edit-progress-group') {
             const grpItems = state.progress.filter((x) => (x.entryGroupId || x.id) === id);
             if (grpItems.length) openProgressForm(grpItems);
           } else if (action === 'del-progress-group') {
