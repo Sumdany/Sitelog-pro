@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b1120">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>ENASS — SiteLog Pro v8</title>
+  <title>ENASS — SiteLog Pro v9</title>
   <style>
     /* ==========================================================================
        1. DESIGN TOKENS & RESET (Exact ENASS v4 Navy/Blue/Silver Theme)
@@ -1252,6 +1252,67 @@
       color: var(--text-muted);
       font-weight: 600;
     }
+
+    /* v9: Smart Quick Paste, Finishing Accent, Designation Styles */
+    .quick-paste-bar {
+      margin-bottom: 12px;
+    }
+    .btn-quick-paste {
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+      color: #ffffff;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+    }
+    body.role-view-only .quick-paste-bar {
+      display: none !important;
+    }
+    .item-card.finishing-accent {
+      border-left: 4px solid var(--purple);
+      background: #faf5ff;
+    }
+    .qp-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 9px;
+    }
+    .qp-card.qp-ready { border-left: 4px solid var(--success); }
+    .qp-card.qp-warn { border-left: 4px solid var(--accent); background: #fffbeb; }
+    .qp-card.qp-error { border-left: 4px solid var(--danger); background: #fef2f2; }
+    .qp-card.qp-skipped { opacity: 0.5; background: var(--bg-subtle); border-style: dashed; }
+    .qp-card-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap;
+    }
+    .qp-raw-line {
+      font-size: 0.72rem; color: var(--text-muted); background: var(--bg-subtle);
+      padding: 4px 7px; border-radius: 6px; margin-bottom: 8px; font-family: ui-monospace, monospace;
+      word-break: break-word;
+    }
+    .qp-question {
+      font-size: 0.77rem; font-weight: 700; color: #92400e; background: #fef3c7;
+      border: 1px solid #fcd34d; border-radius: 7px; padding: 6px 8px; margin-bottom: 8px;
+    }
+    .qp-error .qp-question {
+      color: #991b1b; background: #fee2e2; border-color: #fca5a5;
+    }
+    .qp-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+    .qp-grid-3 { display: grid; grid-template-columns: 1.3fr 0.8fr 0.9fr; gap: 6px; margin-bottom: 6px; }
+    .qp-mini-inp {
+      width: 100%; min-height: 36px; padding: 5px 8px; border-radius: 8px;
+      border: 1px solid var(--border); background: #ffffff; font-size: 0.82rem; font-weight: 600;
+    }
+    .qp-mini-lbl {
+      display: block; font-size: 0.66rem; font-weight: 700; color: var(--text-muted);
+      text-transform: uppercase; margin-bottom: 2px;
+    }
+    .qp-summary-bar {
+      background: #0b1120; color: #ffffff; border-radius: 11px; padding: 10px 12px;
+      margin-bottom: 12px; font-size: 0.8rem; font-weight: 700;
+    }
+    .qp-summary-pills {
+      display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px;
+    }
     .nav-btn.active { color: var(--brand-blue-dark); }
     .nav-btn.active::before {
       content: ""; position: absolute; top: 0; left: 16%; right: 16%;
@@ -1436,6 +1497,13 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
         <button type="button" class="toggle-pill" id="prog-all-dates">All Dates</button>
+      </div>
+
+      <div class="quick-paste-bar">
+        <button type="button" class="btn btn-quick-paste" id="btn-open-quick-paste">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>Smart Quick Paste (1-Tap Bulk Update)</span>
+        </button>
       </div>
 
       <div class="kpi-strip">
@@ -1957,11 +2025,19 @@
 
       const DEFAULT_SETTINGS = {
         workers: [
-          { name: 'Ali', dailyWage: 12 },
-          { name: 'Karim', dailyWage: 11 },
-          { name: 'Hassan', dailyWage: 10 },
-          { name: 'Raju', dailyWage: 10 }
+          { name: 'Ali', dailyWage: 12, designation: 'Tile Mason (TM)' },
+          { name: 'Karim', dailyWage: 11, designation: 'Tile Mason (TM)' },
+          { name: 'Hassan', dailyWage: 10, designation: 'Tile Mason (TM)' },
+          { name: 'Raju', dailyWage: 10, designation: 'Helper' }
         ],
+        designations: ['Tile Mason (TM)', 'Helper', 'Foreman', 'Grouting / Finishing', 'Driver'],
+        designationRates: {
+          'Tile Mason (TM)': 15,
+          'Helper': 10,
+          'Foreman': 18,
+          'Grouting / Finishing': 12,
+          'Driver': 10
+        },
         workRates: [
           { id: 'wr_floor', name: 'Floor Tile', rate: 3.5, unit: 'sq.m' },
           { id: 'wr_wall', name: 'Wall Tile', rate: 4.0, unit: 'sq.m' },
@@ -2527,7 +2603,7 @@
 
           // Count distinct locations/groups for display context
           const distinctJobs = new Set(entries.map((e) => e.entryGroupId || e.id)).size;
-          const totalDayEarned = entries.reduce((s, e) => s + (e.isRework ? 0 : (Number(e.earnedIncome) || 0)), 0);
+          const totalDayEarned = entries.reduce((s, e) => s + ((e.isRework || e.isFinishing) ? 0 : (Number(e.earnedIncome) || 0)), 0);
 
           let remaining = dailyWageTotal;
           entries.forEach((e, idx) => {
@@ -2536,7 +2612,7 @@
               if (idx === entries.length - 1) {
                 share = Math.max(0, Number(remaining.toFixed(dec)));
               } else if (totalDayEarned > 0) {
-                const earned = e.isRework ? 0 : (Number(e.earnedIncome) || 0);
+                const earned = (e.isRework || e.isFinishing) ? 0 : (Number(e.earnedIncome) || 0);
                 share = Number((dailyWageTotal * (earned / totalDayEarned)).toFixed(dec));
                 remaining -= share;
               } else {
@@ -2602,17 +2678,19 @@
         const exps = state.expenses.filter((e) => matchDate(e.date));
         const allocMap = buildDailyWageAllocationMap(state.progress);
 
-        // Rework entries ALWAYS contribute 0 to earned income
-        const progIncome = prog.reduce((s, p) => s + (p.isRework ? 0 : (Number(p.earnedIncome) || 0)), 0);
+        // Rework and Finishing entries ALWAYS contribute 0 to earned income
+        const progIncome = prog.reduce((s, p) => s + ((p.isRework || p.isFinishing) ? 0 : (Number(p.earnedIncome) || 0)), 0);
         const manualIncome = incs.reduce((s, i) => s + (Number(i.amount) || 0), 0);
         const totalIncome = progIncome + manualIncome;
 
         const manualExpense = exps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
 
-        // Automatically deduct capped daily worker wages (skipping any date+worker with a manual wage expense)
+        // Automatically deduct capped daily worker wages (skipping any date covered by bulk Manpower Wage OR date+worker manual wage expense)
         const manualWageKeys = getManualWageKeySet(exps);
+        const manpowerDates = new Set(exps.filter((e) => e.isManpowerWage && e.date).map((e) => e.date));
         let autoWageTotal = 0;
         prog.forEach((p) => {
+          if (p.date && manpowerDates.has(p.date)) return;
           const wCost = getProgressLabourCost(p, allocMap);
           if (wCost <= 0) return;
           const key = `${p.date || ''}::${(p.worker || '').trim().toLowerCase()}`;
@@ -2667,7 +2745,7 @@
           if (p.worker) workerSet.add(p.worker);
           if (p.date) daySet.add(p.date);
           totalHours += Number(p.hoursWorked) || 0;
-          earnedIncome += p.isRework ? 0 : (Number(p.earnedIncome) || 0);
+          earnedIncome += (p.isRework || p.isFinishing) ? 0 : (Number(p.earnedIncome) || 0);
           progressLabour += getProgressLabourCost(p, allocMap);
         });
 
@@ -3081,12 +3159,12 @@
             ? ['Date', 'Worker', 'Flat / Area', 'Work Type', 'Qty', 'Unit', 'Hours', 'Rework?', 'Mistake By', 'Remarks']
             : ['Date', 'Worker', 'Flat / Area', 'Work Type', 'Qty', 'Unit', 'Hours', 'Rework?', 'Mistake By', `Earned (${cur})`, `Wage Share (${cur})`, `Net (${cur})`, 'Remarks'];
           const rows = [header, ...pFiltered.map((p) => {
-            const inc = p.isRework ? 0 : (Number(p.earnedIncome) || 0);
+            const inc = (p.isRework || p.isFinishing) ? 0 : (Number(p.earnedIncome) || 0);
             const wage = getProgressLabourCost(p, allocMap);
             const base = [
               p.date || '', p.worker || '', p.locationLabel || 'General Site',
               p.workTypeName || p.task || '', Number(p.quantity) || 0, p.unit || '',
-              Number(p.hoursWorked) || 0, p.isRework ? 'REWORK' : 'Normal', p.mistakeByWorker || ''
+              Number(p.hoursWorked) || 0, p.isRework ? 'REWORK' : (p.isFinishing ? 'FINISHING' : 'Normal'), p.mistakeByWorker || ''
             ];
             return hideProfit
               ? [...base, p.remarks || '']
@@ -3748,7 +3826,10 @@
         const sMap = {};
         settingsRows.forEach((r) => { sMap[r.key] = r.value; });
         if (Array.isArray(sMap.workers)) {
-          sMap.workers = sMap.workers.map((w) => typeof w === 'string' ? { name: w, dailyWage: 0 } : { name: w.name || 'Worker', dailyWage: Number(w.dailyWage) || 0 });
+          sMap.workers = sMap.workers.map((w) => typeof w === 'string'
+            ? { name: w, dailyWage: 0, designation: 'Tile Mason (TM)' }
+            : { name: w.name || 'Worker', dailyWage: Number(w.dailyWage) || 0, designation: w.designation || 'Tile Mason (TM)' }
+          );
         }
         for (const key of Object.keys(DEFAULT_SETTINGS)) {
           if (sMap[key] === undefined) {
@@ -3905,6 +3986,22 @@
         }).join('');
       }
 
+      function getStoreSustainingBadge(item) {
+        if (!item || !item.itemName || !item.date) return '';
+        const norm = item.itemName.trim().toLowerCase();
+        const nextEntry = state.storeItems
+          .filter((s) => s.id !== item.id && (s.itemName || '').trim().toLowerCase() === norm && (s.date || '') > item.date)
+          .sort((a, b) => (a.date || '').localeCompare(b.date || ''))[0];
+        if (nextEntry) {
+          const days = daysBetween(item.date, nextEntry.date);
+          if (days !== null && days >= 0) {
+            return `<div class="item-meta" style="margin-top:4px;"><span class="badge badge-purple">Sustained ${days} ${days === 1 ? 'day' : 'days'} before next entry</span></div>`;
+          }
+        }
+        const ago = formatDaysAgo(item.date);
+        return ago ? `<div class="item-meta" style="margin-top:4px;"><span class="badge badge-slate">Logged ${escapeHtml(ago)}</span></div>` : '';
+      }
+
       /* --- SITE STORE (DATE-WISE) RENDERER --- */
       function renderSiteStore() {
         const qsDate = document.getElementById('qs-date');
@@ -3969,6 +4066,7 @@
                     <div>
                       <div class="item-title">${escapeHtml(s.itemName)}</div>
                       ${s.notes ? `<div class="item-sub">${escapeHtml(s.notes)}</div>` : ''}
+                      ${getStoreSustainingBadge(s)}
                     </div>
                     <span class="badge ${stBadge}">${escapeHtml(s.status || 'In Stock')}</span>
                   </div>
@@ -4002,7 +4100,7 @@
         const allocMap = buildDailyWageAllocationMap(state.progress);
         const showMoney = canSeeProfit();
 
-        const totalInc = filtered.reduce((s, p) => s + (p.isRework ? 0 : (Number(p.earnedIncome) || 0)), 0);
+        const totalInc = filtered.reduce((s, p) => s + ((p.isRework || p.isFinishing) ? 0 : (Number(p.earnedIncome) || 0)), 0);
         const totalWage = filtered.reduce((s, p) => s + getProgressLabourCost(p, allocMap), 0);
         const totalNet = totalInc - totalWage;
         const totalHrs = filtered.reduce((s, p) => s + (Number(p.hoursWorked) || 0), 0);
@@ -4027,7 +4125,8 @@
           if (!groupMap.has(gid)) {
             const g = {
               groupId: gid, date: p.date, worker: p.worker, locationLabel: p.locationLabel,
-              remarks: p.remarks, isRework: Boolean(p.isRework), mistakeByWorker: p.mistakeByWorker || '',
+              remarks: p.remarks, isRework: Boolean(p.isRework), isFinishing: Boolean(p.isFinishing),
+              mistakeByWorker: p.mistakeByWorker || '',
               items: []
             };
             groupMap.set(gid, g);
@@ -4037,21 +4136,25 @@
         });
 
         container.innerHTML = groups.map((g) => {
-          const gIncome = g.items.reduce((s, x) => s + (x.isRework ? 0 : (Number(x.earnedIncome) || 0)), 0);
+          const gIncome = g.items.reduce((s, x) => s + ((x.isRework || x.isFinishing) ? 0 : (Number(x.earnedIncome) || 0)), 0);
           const gWage = g.items.reduce((s, x) => s + getProgressLabourCost(x, allocMap), 0);
           const gNet = gIncome - gWage;
           const gHours = g.items.reduce((s, x) => s + (Number(x.hoursWorked) || 0), 0);
           const isMulti = g.items.length > 1;
           const firstAlloc = allocMap.get(g.items[0].id);
           const isSplit = firstAlloc && firstAlloc.jobCount > 1;
+          const wObj = getWorkerObj(g.worker);
+          const desigShort = wObj && wObj.designation ? (wObj.designation.includes('TM') ? 'TM' : wObj.designation) : '';
 
           return `
-            <div class="item-card ${g.isRework ? 'rework-accent' : ''}">
+            <div class="item-card ${g.isRework ? 'rework-accent' : (g.isFinishing ? 'finishing-accent' : '')}">
               <div class="item-header">
                 <div>
                   <div class="item-title">
                     ${escapeHtml(g.worker || 'Worker')}
-                    ${g.isRework ? '<span class="badge badge-red" style="margin-left:5px;">REWORK</span>' : ''}
+                    ${desigShort ? `<span class="badge badge-slate" style="margin-left:4px;font-size:0.66rem;">${escapeHtml(desigShort)}</span>` : ''}
+                    ${g.isRework ? '<span class="badge badge-red" style="margin-left:4px;">REWORK</span>' : ''}
+                    ${g.isFinishing ? '<span class="badge badge-purple" style="margin-left:4px;">FINISHING</span>' : ''}
                   </div>
                   <div class="item-sub">${escapeHtml(g.locationLabel || 'General Site')}</div>
                 </div>
@@ -4063,12 +4166,16 @@
                   <span class="badge badge-red">Mistake by: ${escapeHtml(g.mistakeByWorker || 'Not specified')}</span>
                   <span class="badge badge-slate">No Billing Profit</span>
                 </div>
-              ` : ''}
+              ` : (g.isFinishing ? `
+                <div class="item-meta" style="margin-top:6px;">
+                  <span class="badge badge-purple">Finishing Work • No Billing Profit</span>
+                </div>
+              ` : '')}
 
               ${isMulti ? `
                 <div class="group-sub-list">
                   ${g.items.map((it) => {
-                    const rInc = it.isRework ? 0 : (Number(it.earnedIncome) || 0);
+                    const rInc = (it.isRework || it.isFinishing) ? 0 : (Number(it.earnedIncome) || 0);
                     const rWage = getProgressLabourCost(it, allocMap);
                     return `
                     <div class="group-sub-item">
@@ -4135,7 +4242,7 @@
         if (state.filters.finView === 'all' || state.filters.finView === 'income') {
           if (state.filters.finCategory === 'ALL') {
             state.progress.forEach((p) => {
-              if (p.isRework) return;
+              if (p.isRework || p.isFinishing) return;
               if (state.filters.finDate && p.date !== state.filters.finDate) return;
               feed.push({
                 kind: 'prog_income', id: p.entryGroupId || p.id, date: p.date || '', createdAt: p.createdAt || '',
@@ -4172,10 +4279,12 @@
           // Show 1 capped daily worker wage per (date, worker) — never duplicated across multiple flats
           if (state.filters.finCategory === 'ALL' || isWageExpenseCategory(state.filters.finCategory)) {
             const manualWageKeys = getManualWageKeySet(state.expenses);
+            const manpowerDates = new Set(state.expenses.filter((e) => e.isManpowerWage && e.date).map((e) => e.date));
             const allocMap = buildDailyWageAllocationMap(state.progress);
             const seenDailyWage = new Set();
             state.progress.forEach((p) => {
               if (state.filters.finDate && p.date !== state.filters.finDate) return;
+              if (p.date && manpowerDates.has(p.date)) return;
               const key = `${p.date || ''}::${(p.worker || '').trim().toLowerCase()}`;
               if (manualWageKeys.has(key) || seenDailyWage.has(key)) return;
               const info = allocMap.get(p.id);
@@ -4499,10 +4608,10 @@
           const wName = p.worker || 'Unassigned';
           const qty = Number(p.quantity) || 0;
           const hrs = Number(p.hoursWorked) || 0;
-          const inc = p.isRework ? 0 : (Number(p.earnedIncome) || 0);
+          const inc = (p.isRework || p.isFinishing) ? 0 : (Number(p.earnedIncome) || 0);
           const wage = getProgressLabourCost(p, allocMap);
           const unit = p.unit || 'sq.m';
-          const wt = (p.isRework ? '[Rework] ' : '') + (p.workTypeName || p.task || 'Work');
+          const wt = (p.isRework ? '[Rework] ' : (p.isFinishing ? '[Finishing] ' : '')) + (p.workTypeName || p.task || 'Work');
 
           if (!workerMap[wName]) {
             workerMap[wName] = { worker: wName, totalQty: 0, totalHours: 0, earned: 0, wage: 0, units: new Set(), breakdown: {} };
@@ -4686,11 +4795,13 @@
 
         openModal(isEdit ? 'Edit Work Progress Submission' : 'Log Daily Work Progress', `
           <form id="progress-form">
-            <div class="segmented cols-2" id="pf-type-toggle" style="margin-bottom:10px;">
-              <button type="button" data-pftype="normal" class="${!base.isRework ? 'active' : ''}">Normal Work</button>
-              <button type="button" data-pftype="rework" class="${base.isRework ? 'active' : ''}" style="${base.isRework ? 'color:#dc2626;' : ''}">Rework (Mistake Fix)</button>
+            <div class="segmented" id="pf-type-toggle" style="margin-bottom:10px;">
+              <button type="button" data-pftype="normal" class="${(!base.isRework && !base.isFinishing) ? 'active' : ''}">Normal Work</button>
+              <button type="button" data-pftype="finishing" class="${base.isFinishing ? 'active' : ''}" style="${base.isFinishing ? 'color:#7c3aed;' : ''}">Finishing (0 Profit)</button>
+              <button type="button" data-pftype="rework" class="${base.isRework ? 'active' : ''}" style="${base.isRework ? 'color:#dc2626;' : ''}">Rework (Mistake)</button>
             </div>
             <input type="hidden" name="isRework" id="pf-is-rework" value="${base.isRework ? '1' : '0'}">
+            <input type="hidden" name="isFinishing" id="pf-is-finishing" value="${base.isFinishing ? '1' : '0'}">
 
             <div id="pf-rework-box" class="rework-banner-box" style="${base.isRework ? '' : 'display:none;'}">
               <div class="form-group" style="margin-bottom:4px;">
@@ -4779,6 +4890,7 @@
         const dateInpEl = document.getElementById('pf-date');
         const multSelEl = document.getElementById('pf-wage-mult');
         const isReworkInp = document.getElementById('pf-is-rework');
+        const isFinishingInp = document.getElementById('pf-is-finishing');
         const reworkBox = document.getElementById('pf-rework-box');
         const mistakeSel = document.getElementById('pf-mistake-worker');
         const prevWorkerHint = document.getElementById('pf-prev-worker-hint');
@@ -4802,12 +4914,15 @@
 
         document.querySelectorAll('#pf-type-toggle button').forEach((btn) => {
           btn.onclick = () => {
-            const isRw = btn.dataset.pftype === 'rework';
+            const mode = btn.dataset.pftype;
+            const isRw = mode === 'rework';
+            const isFin = mode === 'finishing';
             isReworkInp.value = isRw ? '1' : '0';
+            isFinishingInp.value = isFin ? '1' : '0';
             reworkBox.style.display = isRw ? 'block' : 'none';
             document.querySelectorAll('#pf-type-toggle button').forEach((b) => {
               b.classList.toggle('active', b === btn);
-              b.style.color = (b === btn && isRw) ? '#dc2626' : '';
+              b.style.color = b === btn ? (isRw ? '#dc2626' : (isFin ? '#7c3aed' : '')) : '';
             });
             suggestPreviousWorker();
             recalcAllRows();
@@ -4822,6 +4937,8 @@
           let grand = 0;
           let sumHrs = 0;
           const isRw = isReworkInp.value === '1';
+          const isFin = isFinishingInp.value === '1';
+          const noProfit = isRw || isFin;
           const wObj = getWorkerObj(workerSelEl.value);
           const dailyWage = wObj ? Number(wObj.dailyWage) || 0 : 0;
           const mult = Number(multSelEl.value);
@@ -4834,10 +4951,10 @@
             const r = getWorkRateObj(sel.value);
             const rate = r ? Number(r.rate) || 0 : 0;
             const unit = r ? r.unit : 'sq.m';
-            const earned = isRw ? 0 : Number((qty * rate).toFixed(currencyDecimals()));
+            const earned = noProfit ? 0 : Number((qty * rate).toFixed(currencyDecimals()));
             grand += earned;
             sumHrs += hrs;
-            card.querySelector('.wt-unit-lbl').textContent = isRw ? `${unit} (Rework — 0 billing)` : `${unit} @ ${formatMoney(rate)}`;
+            card.querySelector('.wt-unit-lbl').textContent = isRw ? `${unit} (Rework — 0 billing)` : (isFin ? `${unit} (Finishing — 0 billing)` : `${unit} @ ${formatMoney(rate)}`);
             card.querySelector('.wt-earned-lbl').textContent = formatMoney(earned);
           });
 
@@ -4869,7 +4986,7 @@
 
           const net = grand - estShare;
           totalHoursEl.textContent = `${formatNum(sumHrs)}h`;
-          totalEarnedEl.textContent = isRw ? `${formatMoney(0)} (Rework)` : formatMoney(grand);
+          totalEarnedEl.textContent = isRw ? `${formatMoney(0)} (Rework)` : (isFin ? `${formatMoney(0)} (Finishing)` : formatMoney(grand));
           document.getElementById('pf-wage-label').textContent = otherSameDay.length > 0 ? 'Allocated Wage Share (Split)' : 'Daily Wage Deduction';
           totalWageEl.textContent = estShare > 0 ? `-${formatMoney(estShare)}` : formatMoney(0);
           totalNetEl.textContent = `${net >= 0 ? '+' : ''}${formatMoney(net)}`;
@@ -4958,6 +5075,7 @@
 
           const workerName = fd.get('worker');
           const isRw = fd.get('isRework') === '1';
+          const isFin = fd.get('isFinishing') === '1';
           const mistakeByWorker = isRw ? (fd.get('mistakeByWorker') || '').trim() : '';
           const wageMultiplier = Number(fd.get('wageMultiplier'));
           const wObj = getWorkerObj(workerName);
@@ -4972,7 +5090,7 @@
             const qty = Number(card.querySelector('.wt-qty').value) || 0;
             const rowHours = Number(card.querySelector('.wt-hrs').value) || 0;
             const rate = r ? Number(r.rate) || 0 : 0;
-            const earned = isRw ? 0 : Number((qty * rate).toFixed(currencyDecimals()));
+            const earned = (isRw || isFin) ? 0 : Number((qty * rate).toFixed(currencyDecimals()));
             const recId = card.dataset.existingId || uid('prog');
             keptIds.add(recId);
 
@@ -4994,6 +5112,7 @@
               wageMultiplier: isNaN(wageMultiplier) ? 1 : wageMultiplier,
               labourCost: Number((dailyWage * (isNaN(wageMultiplier) ? 1 : wageMultiplier)).toFixed(currencyDecimals())),
               isRework: isRw,
+              isFinishing: isFin,
               mistakeByWorker,
               remarks: (fd.get('remarks') || '').trim(),
               createdAt: card.dataset.createdAt || now,
@@ -5765,8 +5884,13 @@
       }
 
       function openRatesModal() {
+        const desigList = state.settings.designations || DEFAULT_SETTINGS.designations;
+        const dRates = state.settings.designationRates || { ...DEFAULT_SETTINGS.designationRates };
+
         const renderRatesBody = () => {
           const unitOpts = state.settings.units.map((u) => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+          const buildDesigOpts = (sel) => desigList.map((d) => `<option value="${escapeHtml(d)}" ${d === sel ? 'selected' : ''}>${escapeHtml(d)}</option>`).join('');
+
           return `
             <div class="section-title" style="margin-top:0;">Work Prices (Per sq.m / lm / pcs)</div>
             ${state.settings.workRates.map((r, idx) => `
@@ -5784,24 +5908,56 @@
               </div>
               <button type="submit" class="btn btn-primary" style="min-height:38px;padding:8px;">+ Save Work Price</button>
             </form>
-            <div class="section-title">Workers &amp; Daily Wages (per 10h day)</div>
+
+            <div class="section-title">Designation Default Rates (8h Base → Auto 10h Shift)</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:8px;">
+              Used by Quick Paste (e.g., <em>7TM 2 helper</em>). Enter the 8-hour base rate; 10-hour shift is auto-calculated (×1.25).
+            </div>
+            ${desigList.map((des) => {
+              const r8 = Number(dRates[des]) || 0;
+              const r10 = Number(((r8 / 8) * 10).toFixed(currencyDecimals()));
+              return `
+                <div class="rate-list-row">
+                  <div>
+                    <strong style="font-size:0.86rem;">${escapeHtml(des)}</strong>
+                    <div style="font-size:0.72rem;color:var(--brand-blue-dark);font-weight:700;">10h Shift: ${formatMoney(r10)}</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span style="font-size:0.72rem;color:var(--text-muted);font-weight:700;">8h:</span>
+                    <input type="number" step="any" min="0" class="form-control" style="width:86px;min-height:34px;padding:4px 8px;" value="${escapeHtml(r8)}" data-desig-rate="${escapeHtml(des)}">
+                  </div>
+                </div>
+              `;
+            }).join('')}
+
+            <div class="section-title" style="margin-top:16px;">Workers, Designation &amp; Daily Wages (10h)</div>
             ${state.settings.workers.map((w, idx) => `
-              <div class="rate-list-row">
-                <strong style="font-size:0.89rem;">${escapeHtml(w.name)}</strong>
-                <div style="display:flex;align-items:center;gap:6px;">
-                  <input type="number" step="any" min="0" class="form-control" style="width:94px;min-height:36px;padding:4px 8px;" value="${escapeHtml(w.dailyWage)}" data-wage-idx="${idx}">
+              <div class="rate-list-row" style="flex-direction:column;align-items:stretch;gap:6px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <strong style="font-size:0.9rem;">${escapeHtml(w.name)}</strong>
                   <button type="button" class="btn-mini btn-delete" data-worker-del="${idx}">&times;</button>
+                </div>
+                <div style="display:grid;grid-template-columns:1.35fr 0.85fr;gap:6px;">
+                  <select class="form-control" style="min-height:36px;padding:4px 8px;font-size:0.82rem;" data-desig-idx="${idx}">
+                    ${buildDesigOpts(w.designation || 'Tile Mason (TM)')}
+                  </select>
+                  <input type="number" step="any" min="0" class="form-control" style="min-height:36px;padding:4px 8px;" placeholder="Wage" value="${escapeHtml(w.dailyWage)}" data-wage-idx="${idx}">
                 </div>
               </div>
             `).join('')}
-            <form id="add-worker-wage-form" class="inline-add" style="margin-top:8px;">
-              <input type="text" id="new-w-name" placeholder="Worker name" required>
-              <input type="number" step="any" min="0" id="new-w-wage" placeholder="Daily wage" style="max-width:110px;">
-              <button type="submit">+ Add</button>
+
+            <form id="add-worker-wage-form" style="background:var(--bg-subtle);padding:10px;border-radius:10px;border:1px solid var(--border-light);margin-top:8px;">
+              <div class="form-label">Add New Worker</div>
+              <div style="display:grid;grid-template-columns:1.2fr 1.1fr 0.8fr;gap:6px;margin-bottom:8px;">
+                <input type="text" id="new-w-name" class="form-control" style="min-height:38px;" placeholder="Name" required>
+                <select id="new-w-desig" class="form-control" style="min-height:38px;font-size:0.8rem;">${buildDesigOpts('Tile Mason (TM)')}</select>
+                <input type="number" step="any" min="0" id="new-w-wage" class="form-control" style="min-height:38px;" placeholder="10h Wage">
+              </div>
+              <button type="submit" class="btn btn-dark" style="min-height:38px;padding:8px;">+ Add Worker</button>
             </form>
           `;
         };
-        openModal('Work Prices & Worker Wages', renderRatesBody());
+        openModal('Work Prices, Designations & Wages', renderRatesBody());
         const bind = () => {
           document.getElementById('add-rate-form').onsubmit = async (e) => {
             e.preventDefault();
@@ -5818,14 +5974,33 @@
           document.getElementById('add-worker-wage-form').onsubmit = async (e) => {
             e.preventDefault();
             const name = document.getElementById('new-w-name').value.trim();
+            const desig = document.getElementById('new-w-desig').value;
             const wage = Number(document.getElementById('new-w-wage').value) || 0;
             if (!name) return;
             const ex = getWorkerObj(name);
-            if (ex) ex.dailyWage = wage; else state.settings.workers.push({ name, dailyWage: wage });
+            if (ex) { ex.dailyWage = wage; ex.designation = desig; }
+            else state.settings.workers.push({ name, dailyWage: wage, designation: desig });
             await DB.saveSetting('workers', state.settings.workers);
             await onDataChanged(true);
-            modalBody.innerHTML = renderRatesBody(); bind(); showToast(`Saved "${name}"`);
+            modalBody.innerHTML = renderRatesBody(); bind(); showToast(`Saved "${name}" (${desig})`);
           };
+          modalBody.querySelectorAll('[data-desig-rate]').forEach((inp) => {
+            inp.onchange = async () => {
+              dRates[inp.dataset.desigRate] = Number(inp.value) || 0;
+              state.settings.designationRates = dRates;
+              await DB.saveSetting('designationRates', dRates);
+              await onDataChanged(true);
+              modalBody.innerHTML = renderRatesBody(); bind();
+              showToast('Designation 8h rate updated');
+            };
+          });
+          modalBody.querySelectorAll('[data-desig-idx]').forEach((sel) => {
+            sel.onchange = async () => {
+              state.settings.workers[Number(sel.dataset.desigIdx)].designation = sel.value;
+              await DB.saveSetting('workers', state.settings.workers);
+              await onDataChanged(true); renderAll(); showToast('Designation updated');
+            };
+          });
           modalBody.querySelectorAll('[data-wage-idx]').forEach((inp) => {
             inp.onchange = async () => {
               state.settings.workers[Number(inp.dataset.wageIdx)].dailyWage = Number(inp.value) || 0;
@@ -5853,6 +6028,777 @@
       }
 
       /* ======================================================================
+         10B. SMART QUICK PASTE ENGINE (1-TAP BULK UPDATE WITH ZERO-MISTAKE GATE)
+         ====================================================================== */
+      function escapeRegExpStr(s) {
+        return String(s || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
+
+      function normalizeDesignationToken(tok) {
+        const t = (tok || '').toLowerCase().trim();
+        if (t === 'tm' || t.includes('mason')) return 'Tile Mason (TM)';
+        if (t.includes('hlp') || t.includes('help')) return 'Helper';
+        if (t.includes('fore')) return 'Foreman';
+        if (t.includes('driv')) return 'Driver';
+        if (t.includes('grout') || t.includes('finish')) return 'Grouting / Finishing';
+        return 'Tile Mason (TM)';
+      }
+
+      function findMatchingLocation(building, flat, areaType) {
+        const b = (building || '').trim().toLowerCase();
+        const f = (flat || '').trim().toLowerCase().replace(/^flat\s*/i, '');
+        const a = (areaType || '').trim().toLowerCase();
+        return state.locations.find((loc) => {
+          const lb = (loc.building || '').trim().toLowerCase();
+          const lf = (loc.flat || '').trim().toLowerCase().replace(/^flat\s*/i, '');
+          const la = (loc.areaType || '').trim().toLowerCase();
+          if (b && lb && lb !== b) return false;
+          if (f && lf !== f) return false;
+          if (a && la !== a && !la.includes(a) && !a.includes(la)) return false;
+          return Boolean((b || f) && (f || a));
+        }) || null;
+      }
+
+      function findLastWorkerInLocation(locationId, locationLabel) {
+        const match = state.progress.find((p) =>
+          !p.isRework && !p.isFinishing && (
+            (locationId && p.locationId === locationId) ||
+            (locationLabel && (p.locationLabel || '').toLowerCase() === locationLabel.toLowerCase())
+          )
+        );
+        return match ? match.worker : '';
+      }
+
+      function parseQuickPasteNote(rawText, defaultDate, defaultShiftHours = 10) {
+        const lines = String(rawText || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        const actions = [];
+        const dRates = state.settings.designationRates || DEFAULT_SETTINGS.designationRates;
+
+        const areaTypesSorted = [...(state.settings.areaTypes || []), 'Guest Bathroom', 'Master Bath', 'Guest Bath', 'Shower', 'Toilet', 'Bath']
+          .filter((v, i, arr) => arr.findIndex((x) => x.toLowerCase() === v.toLowerCase()) === i)
+          .sort((a, b) => b.length - a.length);
+
+        const workRatesSorted = [...(state.settings.workRates || [])].sort((a, b) => b.name.length - a.name.length);
+        const workersSorted = [...(state.settings.workers || [])].sort((a, b) => b.name.length - a.name.length);
+
+        lines.forEach((line) => {
+          const low = line.toLowerCase();
+
+          // 1. MANPOWER / WAGE LINE (e.g. "7TM 2 helper" or "5tm 15bd 2tm 14bd")
+          const mpRegex = /(\d+)\s*(tm|tile\s*masons?|masons?|hlprs?|helpers?|foreman|drivers?)\b(?:\s*(?:@|at)?\s*(\d+(?:\.\d+)?)\s*(?:bd|bhd|sar|aed|qar|kwd|omr|usd|rs|\/8h|\/8hr|\/day)?)?/gi;
+          const mpMatches = [...line.matchAll(mpRegex)];
+          if (mpMatches.length > 0 && !/\b(flat|room|bath|kitchen|order|store|blade|drill|rework|completed)\b/i.test(low)) {
+            const groups = mpMatches.map((m) => {
+              const count = Number(m[1]) || 0;
+              const designation = normalizeDesignationToken(m[2]);
+              const explicitRate = m[3] ? Number(m[3]) : null;
+              const rate8h = explicitRate !== null ? explicitRate : (Number(dRates[designation]) || 0);
+              return { count, designation, rate8h, shiftHours: defaultShiftHours };
+            });
+            const missingRate = groups.some((g) => g.rate8h <= 0);
+            actions.push({
+              id: uid('qpa'),
+              rawLine: line,
+              type: 'manpower',
+              status: missingRate ? 'warn' : 'ready',
+              question: missingRate ? 'Some designation 8h base rate is 0 — please enter the 8h rate below.' : '',
+              date: defaultDate,
+              groups
+            });
+            return;
+          }
+
+          // 2. ORDER LINE (e.g. "Ordered for blade and drill" / "Order 10 bags adhesive")
+          if (/^(order|ordered|need|buy|purchase|request)\b/i.test(low) || /\b(order\s+for|ordered\s+for)\b/i.test(low)) {
+            const cleaned = line.replace(/^(order|ordered|need|buy|purchase|request)(\s+for)?\s*/i, '').trim();
+            const parts = cleaned.split(/\s*(?:,|&|\band\b)\s*/i).map((s) => s.trim()).filter(Boolean);
+            if (parts.length) {
+              parts.forEach((part) => {
+                const qm = part.match(/^(\d+(?:\.\d+)?)\s*(pcs?|bags?|box(?:es)?|kg|liters?|sets?|sq\.?m|lm)?\s+(.+)$/i);
+                let qty = 1, unit = 'pcs', itemName = part;
+                if (qm) {
+                  qty = Number(qm[1]) || 1;
+                  unit = qm[2] ? qm[2].toLowerCase() : 'pcs';
+                  itemName = qm[3].trim();
+                }
+                actions.push({
+                  id: uid('qpa'),
+                  rawLine: line,
+                  type: 'order',
+                  status: itemName ? 'ready' : 'error',
+                  question: itemName ? '' : 'Which item should be added to Orders?',
+                  date: defaultDate,
+                  itemName: itemName.charAt(0).toUpperCase() + itemName.slice(1),
+                  qty,
+                  unit: state.settings.units.includes(unit) ? unit : 'pcs',
+                  note: ''
+                });
+              });
+              return;
+            }
+          }
+
+          // 3. SITE STORE LINE (e.g. "2 blade given on store", "2 diamond blade given to site store")
+          if (/\b(store|godown|site\s*store|given\s+(?:on|to)\s+(?:site\s*)?store)\b/i.test(low)) {
+            const cleaned = line
+              .replace(/\b(given\s+(?:on|to)\s+(?:site\s*)?store|to\s+site\s+store|in\s+site\s+store|on\s+store|in\s+store|site\s+store|store)\b/gi, '')
+              .replace(/\s+/g, ' ').trim();
+            const qm = cleaned.match(/^(\d+(?:\.\d+)?)\s*(pcs?|bags?|box(?:es)?|kg|liters?|sets?|sq\.?m|lm)?\s+(.+)$/i)
+              || cleaned.match(/^(.+?)\s+(\d+(?:\.\d+)?)\s*(pcs?|bags?|box(?:es)?|kg|liters?|sets?)?$/i);
+            let qty = 1, unit = 'pcs', itemName = cleaned;
+            if (qm) {
+              if (!isNaN(Number(qm[1]))) {
+                qty = Number(qm[1]) || 1;
+                unit = qm[2] ? qm[2].toLowerCase() : 'pcs';
+                itemName = qm[3].trim();
+              } else {
+                itemName = qm[1].trim();
+                qty = Number(qm[2]) || 1;
+                unit = qm[3] ? qm[3].toLowerCase() : 'pcs';
+              }
+            }
+            const isOut = /\b(issued|taken|used|out)\b/i.test(low);
+            actions.push({
+              id: uid('qpa'),
+              rawLine: line,
+              type: 'store',
+              status: itemName ? 'ready' : 'error',
+              question: itemName ? '' : 'Could not detect the store item name. Please fill it below.',
+              date: defaultDate,
+              itemName: itemName ? itemName.charAt(0).toUpperCase() + itemName.slice(1) : '',
+              qty,
+              unit: state.settings.units.includes(unit) ? unit : 'pcs',
+              storeStatus: isOut ? 'Issued' : 'Stock In',
+              note: 'Added via Quick Paste'
+            });
+            return;
+          }
+
+          // 4. COMPANY TILE SUPPLY LINE (contains tile size like 600x600 or 1200*600)
+          const tileSizeMatch = line.match(/(\d{3,4})\s*[x×*]\s*(\d{3,4})/i);
+          if (tileSizeMatch) {
+            const tileSize = `${tileSizeMatch[1]}×${tileSizeMatch[2]}`;
+            const bMatch = line.match(/\b(L\d+|GF|B\d+|floor\s*\d+|level\s*\d+)\b/i);
+            const fMatch = line.match(/\bflat\s*([a-z0-9-]+)\b/i);
+            const building = bMatch ? bMatch[1].toUpperCase().replace(/^LEVEL\s*/i, 'L').replace(/^FLOOR\s*/i, 'L') : '';
+            const flat = fMatch ? `Flat ${fMatch[1].toUpperCase()}` : '';
+            const qtyMatch = line.replace(tileSizeMatch[0], '').match(/\b(\d+(?:\.\d+)?)\s*(?:pcs?|tiles?|box(?:es)?)?\b/i);
+            const providedQty = qtyMatch ? Number(qtyMatch[1]) : 0;
+            const locLabel = [building, flat].filter(Boolean).join(' - ') || 'General Flat';
+            actions.push({
+              id: uid('qpa'),
+              rawLine: line,
+              type: 'tile',
+              status: providedQty > 0 ? 'ready' : 'warn',
+              question: providedQty > 0 ? '' : 'How many tiles were provided?',
+              date: defaultDate,
+              locationLabel: locLabel,
+              tileSize,
+              providedQty
+            });
+            return;
+          }
+
+          // 5. PROGRESS / REWORK / FINISHING / UNIT COMPLETED LINE
+          const bMatch = line.match(/\b(L\d+|GF|B\d+|level\s*\d+|floor\s*\d+)\b/i);
+          const fMatch = line.match(/\bflat\s*([a-z0-9-]+)\b/i) || line.match(/\bF([A-Z])\b/);
+          const building = bMatch ? bMatch[1].toUpperCase().replace(/^LEVEL\s*/i, 'L').replace(/^FLOOR\s*/i, 'L') : '';
+          const flat = fMatch ? `Flat ${fMatch[1].toUpperCase()}` : '';
+
+          let areaType = '';
+          for (const at of areaTypesSorted) {
+            const rx = new RegExp(`\\b${escapeRegExpStr(at)}\\b`, 'i');
+            if (rx.test(line)) {
+              if (at.toLowerCase() === 'master bath') areaType = 'Master Bathroom';
+              else if (at.toLowerCase() === 'guest bath') areaType = 'Guest Bathroom';
+              else if (at.toLowerCase() === 'bath') areaType = 'Bathroom';
+              else areaType = at;
+              break;
+            }
+          }
+
+          const isCompleted = /\b(completed|complete|done|handover)\b/i.test(low);
+          const isRework = /\b(rework|re-work|mistake|rectify|repair|redo|broken\s*replace)\b/i.test(low);
+          const isFinishing = !isRework && /\b(finishing|finish|grout|grouting|silicone|cleaning|touch\s*up|touchup)\b/i.test(low);
+
+          // Match Worker (full name or first word of saved worker)
+          let matchedWorker = '';
+          for (const w of workersSorted) {
+            const fullRx = new RegExp(`\\b${escapeRegExpStr(w.name)}\\b`, 'i');
+            if (fullRx.test(line)) { matchedWorker = w.name; break; }
+          }
+          if (!matchedWorker) {
+            for (const w of workersSorted) {
+              const firstTok = w.name.split(/\s+/)[0];
+              if (firstTok && firstTok.length >= 3) {
+                const tokRx = new RegExp(`\\b${escapeRegExpStr(firstTok)}\\b`, 'i');
+                if (tokRx.test(line)) { matchedWorker = w.name; break; }
+              }
+            }
+          }
+
+          // Match Quantity + Unit (e.g., 7m, 8.5 sqm, 10 lm, 4 pcs)
+          const qtyMatch = line.match(/\b(\d+(?:\.\d+)?)\s*(sq\.?\s*m|sqm|m2|m|lm|pcs?|box(?:es)?|nos?)\b/i);
+          const qty = qtyMatch ? Number(qtyMatch[1]) : 0;
+
+          // Match Work Type
+          let matchedRate = null;
+          for (const r of workRatesSorted) {
+            const rLow = r.name.toLowerCase();
+            if (low.includes(rLow) || (rLow.includes('floor') && /\bfloor\b/i.test(low)) || (rLow.includes('wall') && /\bwall\b/i.test(low)) || (rLow.includes('skirt') && /\bskirt/i.test(low)) || (rLow.includes('box') && /\bbox/i.test(low)) || (rLow.includes('waterproof') && /\bwaterproof/i.test(low))) {
+              matchedRate = r;
+              break;
+            }
+          }
+          const defaultRate = state.settings.workRates[0] || { id: 'wr_floor', name: 'Floor Tile', rate: 0, unit: 'sq.m' };
+          const workTypeAssumed = !matchedRate;
+          const finalRate = matchedRate || defaultRate;
+
+          const matchedLoc = findMatchingLocation(building, flat, areaType);
+          const locLabel = matchedLoc ? getLocationLabel(matchedLoc) : ([building, flat, areaType].filter(Boolean).join(' - ') || '');
+
+          // Case 5A: Pure Unit Completion Line
+          if (isCompleted && qty <= 0 && !matchedWorker && !isRework && !isFinishing && (building || flat || areaType)) {
+            actions.push({
+              id: uid('qpa'),
+              rawLine: line,
+              type: 'unit_status',
+              status: locLabel ? 'ready' : 'warn',
+              question: locLabel ? '' : 'Which unit should be marked Completed?',
+              date: defaultDate,
+              locationId: matchedLoc ? matchedLoc.id : '',
+              building, flat, areaType: areaType || 'Bathroom',
+              locationLabel: locLabel,
+              newStatus: 'Completed'
+            });
+            return;
+          }
+
+          // Case 5B: Work Progress / Rework / Finishing
+          if (qty > 0 || matchedWorker || isRework || isFinishing || (flat && areaType)) {
+            const questions = [];
+            if (!matchedWorker) questions.push('Worker name not found — select which worker did this work.');
+            if (!locLabel) questions.push('Location/Flat not detected — confirm the unit.');
+            if (qty <= 0 && !isFinishing) questions.push('Quantity not found — enter work quantity.');
+            if (workTypeAssumed && !isFinishing && !isRework) questions.push(`Work type defaulted to "${finalRate.name}" — change if needed.`);
+
+            const suggestedMistakeBy = isRework ? findLastWorkerInLocation(matchedLoc ? matchedLoc.id : null, locLabel) : '';
+            if (isRework && !suggestedMistakeBy) questions.push('Select which worker did the original work (mistake attribution).');
+
+            const isError = !matchedWorker && qty <= 0 && !locLabel;
+            actions.push({
+              id: uid('qpa'),
+              rawLine: line,
+              type: 'progress',
+              status: isError ? 'error' : (questions.length ? 'warn' : 'ready'),
+              question: questions.join(' '),
+              date: defaultDate,
+              worker: matchedWorker,
+              locationId: matchedLoc ? matchedLoc.id : '',
+              building, flat, areaType: areaType || 'Bathroom',
+              locationLabel: locLabel || 'General Site',
+              isNewUnit: Boolean(!matchedLoc && (building || flat)),
+              workTypeId: finalRate.id,
+              workTypeName: finalRate.name,
+              qty: qty || (isFinishing ? 1 : 0),
+              hours: defaultShiftHours,
+              workMode: isRework ? 'rework' : (isFinishing ? 'finishing' : 'normal'),
+              mistakeByWorker: suggestedMistakeBy,
+              markUnitCompleted: isCompleted,
+              remarks: isFinishing ? 'Finishing work (Quick Paste)' : (isRework ? 'Rework (Quick Paste)' : '')
+            });
+            return;
+          }
+
+          // 6. UNCLEAR LINE — ASK USER SPECIFICALLY; NEVER ADD WRONG DATA
+          actions.push({
+            id: uid('qpa'),
+            rawLine: line,
+            type: 'unclear',
+            status: 'error',
+            question: 'System could not understand this line. Choose what it means below, or tap Skip so no wrong data is added.',
+            date: defaultDate
+          });
+        });
+
+        return actions;
+      }
+
+      function openQuickPasteModal() {
+        if (!canEditApp()) { showToast('View-only mode: editing is disabled'); return; }
+        let parsedActions = [];
+
+        const renderStep1 = () => {
+          openModal('Smart Quick Paste (1-Tap Update)', `
+            <div style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:10px;">
+              Paste your daily WhatsApp/site note below. The app automatically separates <strong>Manpower Wages (8h→10h)</strong>, <strong>Work Progress</strong>, <strong>Rework</strong>, <strong>Finishing</strong>, <strong>Unit Completions</strong>, <strong>Orders</strong>, and <strong>Site Store</strong>—and lets you review everything before saving.
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Entry Date</label>
+                <input type="date" id="qp-date" class="form-control" value="${escapeHtml(state.filters.progDate || todayStr())}">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Default Shift Hours</label>
+                <select id="qp-shift-hrs" class="form-control">
+                  <option value="10" selected>10 Hours (Auto ×1.25 from 8h)</option>
+                  <option value="8">8 Hours (Standard Base)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Paste Daily Site Note (One item per line)</label>
+              <textarea id="qp-textarea" class="form-control" style="min-height:175px;font-size:0.88rem;line-height:1.5;" placeholder="Example:
+5tm 15bd 2tm 14bd 2 helper
+master bathroom l7 flat A shahin 7m
+Flat A Bathroom kader 8m floor tile completed
+Flat k guest bathroom ali 2m rework
+Flat B bathroom raju finishing
+Ordered for blade and drill
+2 blade given on store"></textarea>
+            </div>
+            <button type="button" class="btn btn-quick-paste" id="btn-qp-analyze">Analyze &amp; Preview Updates</button>
+          `);
+
+          document.getElementById('btn-qp-analyze').onclick = () => {
+            const raw = document.getElementById('qp-textarea').value.trim();
+            if (!raw) { showToast('Paste your site note first'); return; }
+            const dt = document.getElementById('qp-date').value || todayStr();
+            const hrs = Number(document.getElementById('qp-shift-hrs').value) || 10;
+            parsedActions = parseQuickPasteNote(raw, dt, hrs);
+            renderStep2(raw, dt, hrs);
+          };
+        };
+
+        const renderStep2 = (rawNote, noteDate, shiftHrs) => {
+          const activeItems = parsedActions.filter((a) => !a.skipped);
+          const errorCount = activeItems.filter((a) => a.type === 'unclear' || a.status === 'error').length;
+          const counts = { manpower: 0, progress: 0, unit_status: 0, order: 0, store: 0, tile: 0 };
+          activeItems.forEach((a) => {
+            if (counts[a.type] !== undefined) counts[a.type]++;
+            if (a.type === 'progress' && a.markUnitCompleted) counts.unit_status++;
+          });
+
+          const workerOpts = (sel) => `<option value="">-- Select Worker --</option>` +
+            state.settings.workers.map((w) => `<option value="${escapeHtml(w.name)}" ${w.name === sel ? 'selected' : ''}>${escapeHtml(w.name)}</option>`).join('');
+          const rateOpts = (selId) => state.settings.workRates.map((r) => `<option value="${escapeHtml(r.id)}" ${r.id === selId ? 'selected' : ''}>${escapeHtml(r.name)} (${formatMoney(r.rate)}/${escapeHtml(r.unit)})</option>`).join('');
+          const unitOpts = (sel) => state.settings.units.map((u) => `<option value="${escapeHtml(u)}" ${u === sel ? 'selected' : ''}>${escapeHtml(u)}</option>`).join('');
+          const desigOpts = (sel) => (state.settings.designations || DEFAULT_SETTINGS.designations).map((d) => `<option value="${escapeHtml(d)}" ${d === sel ? 'selected' : ''}>${escapeHtml(d)}</option>`).join('');
+
+          const cardsHtml = parsedActions.map((a, idx) => {
+            if (a.skipped) {
+              return `
+                <div class="qp-card qp-skipped">
+                  <div class="qp-card-head">
+                    <span class="badge badge-slate">Skipped</span>
+                    <button type="button" class="btn-mini btn-edit" data-qp-unskip="${idx}">Restore</button>
+                  </div>
+                  <div class="qp-raw-line" style="margin-bottom:0;">${escapeHtml(a.rawLine)}</div>
+                </div>
+              `;
+            }
+
+            const statusCls = a.status === 'error' || a.type === 'unclear' ? 'qp-error' : (a.status === 'warn' ? 'qp-warn' : 'qp-ready');
+            const badgeMap = {
+              manpower: '<span class="badge badge-blue">Manpower Wage (8h→10h)</span>',
+              progress: a.workMode === 'rework' ? '<span class="badge badge-red">Rework (0 Profit)</span>' : (a.workMode === 'finishing' ? '<span class="badge badge-purple">Finishing (0 Profit)</span>' : '<span class="badge badge-green">Work Progress</span>'),
+              unit_status: '<span class="badge badge-purple">Unit → Completed</span>',
+              order: '<span class="badge badge-amber">Order List</span>',
+              store: '<span class="badge badge-blue">Site Store</span>',
+              tile: '<span class="badge badge-slate">Tile Control</span>',
+              unclear: '<span class="badge badge-red">Unclear — Needs Your Input</span>'
+            };
+
+            let bodyHtml = '';
+            if (a.type === 'manpower') {
+              let grandWage = 0;
+              const rowsHtml = a.groups.map((g, gi) => {
+                const effRate = Number(((g.rate8h / 8) * g.shiftHours).toFixed(currencyDecimals()));
+                const sub = Number((g.count * effRate).toFixed(currencyDecimals()));
+                grandWage += sub;
+                return `
+                  <div style="background:var(--bg-subtle);border:1px solid var(--border-light);border-radius:8px;padding:7px;margin-bottom:6px;">
+                    <div class="qp-grid-3">
+                      <div><label class="qp-mini-lbl">Designation</label><select class="qp-mini-inp" data-qp-mp="${idx}:${gi}:designation">${desigOpts(g.designation)}</select></div>
+                      <div><label class="qp-mini-lbl">Count</label><input type="number" min="1" class="qp-mini-inp" value="${g.count}" data-qp-mp="${idx}:${gi}:count"></div>
+                      <div><label class="qp-mini-lbl">8h Rate</label><input type="number" step="any" min="0" class="qp-mini-inp" value="${g.rate8h}" data-qp-mp="${idx}:${gi}:rate8h"></div>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.74rem;font-weight:700;color:var(--brand-blue-dark);">
+                      <span>${g.count} × (${formatMoney(g.rate8h)}/8h → ${formatMoney(effRate)}/${g.shiftHours}h)</span>
+                      <strong class="text-red">${formatMoney(sub)}</strong>
+                    </div>
+                  </div>
+                `;
+              }).join('');
+              bodyHtml = `${rowsHtml}<div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:800;padding-top:4px;border-top:1px dashed var(--border);"><span>Total Daily Manpower Wage (Logged to Finance)</span><span class="text-red">${formatMoney(grandWage)}</span></div>`;
+            } else if (a.type === 'progress') {
+              bodyHtml = `
+                <div class="qp-grid-2">
+                  <div><label class="qp-mini-lbl">Worker</label><select class="qp-mini-inp" data-qp-f="${idx}:worker">${workerOpts(a.worker)}</select></div>
+                  <div><label class="qp-mini-lbl">Work Mode</label>
+                    <select class="qp-mini-inp" data-qp-f="${idx}:workMode">
+                      <option value="normal" ${a.workMode === 'normal' ? 'selected' : ''}>Normal Work</option>
+                      <option value="finishing" ${a.workMode === 'finishing' ? 'selected' : ''}>Finishing (0 Profit)</option>
+                      <option value="rework" ${a.workMode === 'rework' ? 'selected' : ''}>Rework (0 Profit)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="qp-grid-2">
+                  <div><label class="qp-mini-lbl">Location / Flat ${a.isNewUnit ? '(New Unit)' : ''}</label><input type="text" class="qp-mini-inp" value="${escapeHtml(a.locationLabel)}" data-qp-f="${idx}:locationLabel"></div>
+                  <div><label class="qp-mini-lbl">Work Type</label><select class="qp-mini-inp" data-qp-f="${idx}:workTypeId">${rateOpts(a.workTypeId)}</select></div>
+                </div>
+                <div class="qp-grid-2">
+                  <div><label class="qp-mini-lbl">Quantity</label><input type="number" step="any" min="0" class="qp-mini-inp" value="${a.qty}" data-qp-f="${idx}:qty"></div>
+                  <div><label class="qp-mini-lbl">Mark Unit Completed?</label>
+                    <select class="qp-mini-inp" data-qp-f="${idx}:markUnitCompleted">
+                      <option value="0" ${!a.markUnitCompleted ? 'selected' : ''}>No (Keep In Progress)</option>
+                      <option value="1" ${a.markUnitCompleted ? 'selected' : ''}>Yes → Set Completed</option>
+                    </select>
+                  </div>
+                </div>
+                ${a.workMode === 'rework' ? `
+                  <div><label class="qp-mini-lbl" style="color:#991b1b;">Mistake Caused By (Previous Worker)</label>
+                    <select class="qp-mini-inp" data-qp-f="${idx}:mistakeByWorker">${workerOpts(a.mistakeByWorker)}</select>
+                  </div>
+                ` : ''}
+              `;
+            } else if (a.type === 'unit_status') {
+              bodyHtml = `
+                <div class="qp-grid-2">
+                  <div><label class="qp-mini-lbl">Unit / Flat</label><input type="text" class="qp-mini-inp" value="${escapeHtml(a.locationLabel)}" data-qp-f="${idx}:locationLabel"></div>
+                  <div><label class="qp-mini-lbl">New Status</label>
+                    <select class="qp-mini-inp" data-qp-f="${idx}:newStatus">
+                      ${['Completed', 'In Progress', 'Not Started'].map((s) => `<option value="${s}" ${a.newStatus === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+              `;
+            } else if (a.type === 'order') {
+              bodyHtml = `
+                <div class="qp-grid-3">
+                  <div><label class="qp-mini-lbl">Order Item</label><input type="text" class="qp-mini-inp" value="${escapeHtml(a.itemName)}" data-qp-f="${idx}:itemName"></div>
+                  <div><label class="qp-mini-lbl">Qty</label><input type="number" step="any" min="0" class="qp-mini-inp" value="${a.qty}" data-qp-f="${idx}:qty"></div>
+                  <div><label class="qp-mini-lbl">Unit</label><select class="qp-mini-inp" data-qp-f="${idx}:unit">${unitOpts(a.unit)}</select></div>
+                </div>
+              `;
+            } else if (a.type === 'store') {
+              bodyHtml = `
+                <div class="qp-grid-3">
+                  <div><label class="qp-mini-lbl">Store Item</label><input type="text" class="qp-mini-inp" value="${escapeHtml(a.itemName)}" data-qp-f="${idx}:itemName"></div>
+                  <div><label class="qp-mini-lbl">Qty</label><input type="number" step="any" min="0" class="qp-mini-inp" value="${a.qty}" data-qp-f="${idx}:qty"></div>
+                  <div><label class="qp-mini-lbl">Status</label>
+                    <select class="qp-mini-inp" data-qp-f="${idx}:storeStatus">
+                      ${['Stock In', 'In Stock', 'Issued', 'Low Stock'].map((s) => `<option value="${s}" ${a.storeStatus === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+              `;
+            } else if (a.type === 'tile') {
+              bodyHtml = `
+                <div class="qp-grid-3">
+                  <div><label class="qp-mini-lbl">Flat / Unit</label><input type="text" class="qp-mini-inp" value="${escapeHtml(a.locationLabel)}" data-qp-f="${idx}:locationLabel"></div>
+                  <div><label class="qp-mini-lbl">Tile Size</label><input type="text" class="qp-mini-inp" value="${escapeHtml(a.tileSize)}" data-qp-f="${idx}:tileSize"></div>
+                  <div><label class="qp-mini-lbl">Provided Qty</label><input type="number" step="any" min="0" class="qp-mini-inp" value="${a.providedQty}" data-qp-f="${idx}:providedQty"></div>
+                </div>
+              `;
+            } else if (a.type === 'unclear') {
+              bodyHtml = `
+                <div class="form-label" style="margin-bottom:4px;">Convert this line into:</div>
+                <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                  <button type="button" class="btn-mini btn-edit" data-qp-convert="${idx}:progress">Progress</button>
+                  <button type="button" class="btn-mini btn-edit" data-qp-convert="${idx}:manpower">Manpower Wage</button>
+                  <button type="button" class="btn-mini btn-edit" data-qp-convert="${idx}:order">Order</button>
+                  <button type="button" class="btn-mini btn-edit" data-qp-convert="${idx}:store">Site Store</button>
+                  <button type="button" class="btn-mini btn-edit" data-qp-convert="${idx}:unit_status">Unit Status</button>
+                </div>
+              `;
+            }
+
+            return `
+              <div class="qp-card ${statusCls}">
+                <div class="qp-card-head">
+                  ${badgeMap[a.type] || ''}
+                  <button type="button" class="btn-mini btn-delete" style="min-height:26px;padding:3px 8px;" data-qp-skip="${idx}">Skip</button>
+                </div>
+                <div class="qp-raw-line">${escapeHtml(a.rawLine)}</div>
+                ${a.question ? `<div class="qp-question">⚠ ${escapeHtml(a.question)}</div>` : ''}
+                ${bodyHtml}
+              </div>
+            `;
+          }).join('');
+
+          openModal('Review Updates Before Saving', `
+            <div class="qp-summary-bar">
+              <div>Date: ${escapeHtml(noteDate)} • ${activeItems.length} Update(s) Ready${errorCount > 0 ? ` • <span style="color:#fca5a5;">${errorCount} Need Clarification</span>` : ''}</div>
+              <div class="qp-summary-pills">
+                ${counts.manpower ? `<span class="badge badge-blue">${counts.manpower} Manpower Wage</span>` : ''}
+                ${counts.progress ? `<span class="badge badge-green">${counts.progress} Progress</span>` : ''}
+                ${counts.unit_status ? `<span class="badge badge-purple">${counts.unit_status} Unit Completed</span>` : ''}
+                ${counts.order ? `<span class="badge badge-amber">${counts.order} Order</span>` : ''}
+                ${counts.store ? `<span class="badge badge-blue">${counts.store} Store</span>` : ''}
+                ${counts.tile ? `<span class="badge badge-slate">${counts.tile} Tile</span>` : ''}
+              </div>
+            </div>
+
+            ${cardsHtml}
+
+            <div class="btn-row" style="margin-top:12px;">
+              <button type="button" class="btn btn-outline" id="btn-qp-back">← Edit Note</button>
+              <button type="button" class="btn btn-success" id="btn-qp-commit">${errorCount > 0 ? `Fix ${errorCount} Unclear Line(s)` : 'Confirm & Save All'}</button>
+            </div>
+          `);
+
+          document.getElementById('btn-qp-back').onclick = () => {
+            renderStep1();
+            document.getElementById('qp-textarea').value = rawNote;
+            document.getElementById('qp-date').value = noteDate;
+            document.getElementById('qp-shift-hrs').value = String(shiftHrs);
+          };
+
+          modalBody.querySelectorAll('[data-qp-skip]').forEach((b) => {
+            b.onclick = () => { parsedActions[Number(b.dataset.qpSkip)].skipped = true; renderStep2(rawNote, noteDate, shiftHrs); };
+          });
+          modalBody.querySelectorAll('[data-qp-unskip]').forEach((b) => {
+            b.onclick = () => { parsedActions[Number(b.dataset.qpUnskip)].skipped = false; renderStep2(rawNote, noteDate, shiftHrs); };
+          });
+          modalBody.querySelectorAll('[data-qp-convert]').forEach((b) => {
+            b.onclick = () => {
+              const [iStr, newType] = b.dataset.qpConvert.split(':');
+              const a = parsedActions[Number(iStr)];
+              a.type = newType;
+              a.status = 'warn';
+              a.question = 'Fill in the details below and confirm.';
+              if (newType === 'progress') {
+                const defR = state.settings.workRates[0] || { id: 'wr_floor', name: 'Floor Tile' };
+                Object.assign(a, { worker: '', locationLabel: a.rawLine, workTypeId: defR.id, workTypeName: defR.name, qty: 0, hours: shiftHrs, workMode: 'normal', mistakeByWorker: '', markUnitCompleted: false });
+              } else if (newType === 'manpower') {
+                const dRates = state.settings.designationRates || DEFAULT_SETTINGS.designationRates;
+                a.groups = [{ count: 1, designation: 'Tile Mason (TM)', rate8h: Number(dRates['Tile Mason (TM)']) || 15, shiftHours: shiftHrs }];
+              } else if (newType === 'order') {
+                Object.assign(a, { itemName: a.rawLine, qty: 1, unit: 'pcs', note: '' });
+              } else if (newType === 'store') {
+                Object.assign(a, { itemName: a.rawLine, qty: 1, unit: 'pcs', storeStatus: 'Stock In', note: '' });
+              } else if (newType === 'unit_status') {
+                Object.assign(a, { locationLabel: a.rawLine, newStatus: 'Completed' });
+              }
+              renderStep2(rawNote, noteDate, shiftHrs);
+            };
+          });
+
+          modalBody.querySelectorAll('[data-qp-mp]').forEach((el) => {
+            el.onchange = () => {
+              const [iStr, giStr, field] = el.dataset.qpMp.split(':');
+              const g = parsedActions[Number(iStr)].groups[Number(giStr)];
+              g[field] = field === 'designation' ? el.value : (Number(el.value) || 0);
+              parsedActions[Number(iStr)].status = parsedActions[Number(iStr)].groups.some((x) => x.rate8h <= 0) ? 'warn' : 'ready';
+              renderStep2(rawNote, noteDate, shiftHrs);
+            };
+          });
+
+          modalBody.querySelectorAll('[data-qp-f]').forEach((el) => {
+            el.onchange = () => {
+              const [iStr, field] = el.dataset.qpF.split(':');
+              const a = parsedActions[Number(iStr)];
+              if (field === 'qty' || field === 'providedQty') a[field] = Number(el.value) || 0;
+              else if (field === 'markUnitCompleted') a[field] = el.value === '1';
+              else a[field] = el.value;
+              if (field === 'workTypeId') {
+                const r = getWorkRateObj(el.value);
+                if (r) a.workTypeName = r.name;
+              }
+              if (field === 'workMode') renderStep2(rawNote, noteDate, shiftHrs);
+              else {
+                if (a.type === 'progress' && a.worker && (a.qty > 0 || a.workMode === 'finishing')) {
+                  a.status = 'ready'; a.question = '';
+                }
+              }
+            };
+          });
+
+          document.getElementById('btn-qp-commit').onclick = async () => {
+            const toSave = parsedActions.filter((a) => !a.skipped);
+            const blocking = toSave.filter((a) => a.type === 'unclear' || a.status === 'error');
+            if (blocking.length > 0) {
+              showToast(`Please fix or skip the ${blocking.length} unclear line(s) first`);
+              return;
+            }
+            const missingWorker = toSave.find((a) => a.type === 'progress' && !a.worker);
+            if (missingWorker) {
+              showToast('Please select a Worker for every Progress entry (or skip it)');
+              return;
+            }
+
+            const now = new Date().toISOString();
+            let savedCount = 0;
+
+            for (const a of toSave) {
+              if (a.type === 'manpower') {
+                let totalAmt = 0;
+                const descParts = [];
+                a.groups.forEach((g) => {
+                  const eff = Number(((g.rate8h / 8) * g.shiftHours).toFixed(currencyDecimals()));
+                  const sub = Number((g.count * eff).toFixed(currencyDecimals()));
+                  totalAmt += sub;
+                  descParts.push(`${g.count} ${g.designation} @${g.rate8h}/8h→${eff}/${g.shiftHours}h`);
+                });
+                await DB.put('expenses', {
+                  id: uid('exp'),
+                  date: a.date,
+                  category: 'Worker Wages/Advances',
+                  amount: Number(totalAmt.toFixed(currencyDecimals())),
+                  paymentMethod: 'Cash',
+                  worker: '',
+                  locationId: null,
+                  locationLabel: '',
+                  isManpowerWage: true,
+                  description: `Daily Manpower: ${descParts.join(' + ')}`,
+                  createdAt: now,
+                  updatedAt: now
+                });
+                savedCount++;
+              } else if (a.type === 'progress') {
+                let locId = a.locationId || null;
+                let locLabel = a.locationLabel || 'General Site';
+                if (!locId && (a.building || a.flat)) {
+                  const existingLoc = findMatchingLocation(a.building, a.flat, a.areaType);
+                  if (existingLoc) {
+                    locId = existingLoc.id;
+                    locLabel = getLocationLabel(existingLoc);
+                  } else {
+                    const newLocId = uid('loc');
+                    const newLoc = {
+                      id: newLocId,
+                      building: a.building || '',
+                      flat: a.flat || '',
+                      areaType: a.areaType || 'Bathroom',
+                      status: a.markUnitCompleted ? 'Completed' : 'In Progress',
+                      notes: 'Auto-created via Quick Paste',
+                      manualStats: null,
+                      createdAt: now,
+                      updatedAt: now
+                    };
+                    await DB.put('locations', newLoc);
+                    state.locations.push(newLoc);
+                    locId = newLocId;
+                    locLabel = getLocationLabel(newLoc);
+                  }
+                }
+                if (locId && a.markUnitCompleted) {
+                  const u = state.locations.find((x) => x.id === locId);
+                  if (u) { u.status = 'Completed'; u.updatedAt = now; await DB.put('locations', u); }
+                }
+
+                const r = getWorkRateObj(a.workTypeId) || state.settings.workRates[0] || { id: null, name: 'Work', rate: 0, unit: 'sq.m' };
+                const isRw = a.workMode === 'rework';
+                const isFin = a.workMode === 'finishing';
+                const earned = (isRw || isFin) ? 0 : Number(((Number(a.qty) || 0) * (Number(r.rate) || 0)).toFixed(currencyDecimals()));
+                const wObj = getWorkerObj(a.worker);
+                const dailyWage = wObj ? Number(wObj.dailyWage) || 0 : 0;
+
+                await DB.put('progress', {
+                  id: uid('prog'),
+                  entryGroupId: uid('grp'),
+                  date: a.date,
+                  worker: a.worker,
+                  locationId: locId,
+                  locationLabel: locLabel,
+                  workTypeId: r.id,
+                  workTypeName: r.name,
+                  task: r.name,
+                  quantity: Number(a.qty) || 0,
+                  unit: r.unit || 'sq.m',
+                  unitRate: Number(r.rate) || 0,
+                  earnedIncome: earned,
+                  hoursWorked: Number(a.hours) || shiftHrs,
+                  wageMultiplier: 1,
+                  labourCost: dailyWage,
+                  isRework: isRw,
+                  isFinishing: isFin,
+                  mistakeByWorker: isRw ? (a.mistakeByWorker || '') : '',
+                  remarks: a.remarks || '',
+                  createdAt: now,
+                  updatedAt: now
+                });
+                savedCount++;
+              } else if (a.type === 'unit_status') {
+                let u = a.locationId ? state.locations.find((x) => x.id === a.locationId) : findMatchingLocation(a.building, a.flat, a.areaType);
+                if (u) {
+                  u.status = a.newStatus || 'Completed';
+                  u.updatedAt = now;
+                  await DB.put('locations', u);
+                } else {
+                  await DB.put('locations', {
+                    id: uid('loc'),
+                    building: a.building || '',
+                    flat: a.flat || a.locationLabel || 'Unit',
+                    areaType: a.areaType || 'Bathroom',
+                    status: a.newStatus || 'Completed',
+                    notes: 'Created via Quick Paste',
+                    manualStats: null,
+                    createdAt: now,
+                    updatedAt: now
+                  });
+                }
+                savedCount++;
+              } else if (a.type === 'order') {
+                await DB.put('materials', {
+                  id: uid('mat'),
+                  itemName: (a.itemName || '').trim(),
+                  quantity: Number(a.qty) || 1,
+                  unit: a.unit || 'pcs',
+                  locationLabel: a.note || '',
+                  notes: '',
+                  date: a.date,
+                  status: 'Pending',
+                  receivedAt: null,
+                  createdAt: now,
+                  updatedAt: now
+                });
+                savedCount++;
+              } else if (a.type === 'store') {
+                await DB.put('storeItems', {
+                  id: uid('str'),
+                  date: a.date,
+                  itemName: (a.itemName || '').trim(),
+                  quantity: Number(a.qty) || 1,
+                  unit: a.unit || 'pcs',
+                  status: a.storeStatus || 'Stock In',
+                  notes: a.note || '',
+                  createdAt: now,
+                  updatedAt: now
+                });
+                savedCount++;
+              } else if (a.type === 'tile') {
+                await DB.put('tileLogs', {
+                  id: uid('tile'),
+                  date: a.date,
+                  locationId: null,
+                  locationLabel: a.locationLabel || 'General Flat',
+                  tileSize: a.tileSize || '600×600',
+                  providedQty: Number(a.providedQty) || 0,
+                  availability: 'Verified Available',
+                  actualFoundQty: null,
+                  status: 'Active',
+                  checks: [],
+                  notes: 'Added via Quick Paste',
+                  createdAt: now,
+                  updatedAt: now
+                });
+                savedCount++;
+              }
+            }
+
+            closeModal();
+            await onDataChanged();
+            renderAll();
+            showToast(`Saved ${savedCount} update(s) across your app!`);
+          };
+        };
+
+        renderStep1();
+      }
+
+      /* ======================================================================
          11. EVENT BINDING & BOOTSTRAP
          ====================================================================== */
       function switchTab(tabName) {
@@ -5875,6 +6821,7 @@
         document.getElementById('header-sync-pill').addEventListener('click', () => switchTab('sync'));
         document.getElementById('header-settings-btn').addEventListener('click', () => switchTab('sync'));
         document.getElementById('btn-open-rates').addEventListener('click', openRatesModal);
+        document.getElementById('btn-open-quick-paste').addEventListener('click', openQuickPasteModal);
 
         document.querySelectorAll('#mat-subtabs button').forEach((b) => b.addEventListener('click', () => switchMatSub(b.dataset.msub)));
 
