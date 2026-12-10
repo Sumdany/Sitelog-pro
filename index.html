@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b1120">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>ENASS — SiteLog Pro v10</title>
+  <title>ENASS — SiteLog Pro v11</title>
   <style>
     /* ==========================================================================
        1. DESIGN TOKENS & RESET (Exact ENASS v4 Navy/Blue/Silver Theme)
@@ -1367,6 +1367,115 @@
     .gs-item-sub {
       font-size: 0.74rem; color: var(--text-secondary); margin-top: 2px;
     }
+
+    /* ==========================================================================
+       v11 SIMPLIFIED MOBILE UX (Today • Crew • Work • Stock • Insights)
+       ========================================================================== */
+    .header-menu-btn {
+      position: relative;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      height: 36px; padding: 0 11px; border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.1); color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.3); font-size: 0.78rem; font-weight: 700;
+    }
+    .header-menu-btn:active { background: rgba(29, 140, 248, 0.28); }
+    .menu-sync-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; flex-shrink: 0;
+    }
+    .menu-sync-dot.state-synced { background: #10b981; }
+    .menu-sync-dot.state-pending { background: #f59e0b; }
+    .menu-sync-dot.state-syncing { background: #1d8cf8; animation: pulseDot 1s infinite ease-in-out; }
+
+    .today-hero {
+      background: linear-gradient(135deg, #0b1120 0%, #172554 100%);
+      color: #ffffff; border-radius: 16px; padding: 14px; margin-bottom: 12px;
+      box-shadow: 0 6px 18px rgba(11, 17, 32, 0.18);
+    }
+    .today-hero-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .today-stat {
+      background: rgba(255, 255, 255, 0.09); border-radius: 11px; padding: 9px 8px; text-align: center;
+    }
+    .today-stat-lbl {
+      font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.5px; color: #93c5fd; font-weight: 700;
+    }
+    .today-stat-val {
+      font-size: 0.96rem; font-weight: 800; margin-top: 3px; word-break: break-word;
+    }
+
+    /* Minimal Work Cards (Tap to expand details) */
+    .work-card-min {
+      background: var(--bg-card); border-radius: var(--radius); padding: 12px 14px;
+      margin-bottom: 9px; border: 1px solid var(--border-light); box-shadow: var(--shadow);
+    }
+    .work-card-min.rework-accent { border-left: 4px solid var(--danger); background: #fffbeb; }
+    .work-card-min.finishing-accent { border-left: 4px solid var(--purple); background: #faf5ff; }
+    .work-card-top {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+      cursor: pointer;
+    }
+    .work-card-loc {
+      font-size: 0.94rem; font-weight: 800; color: var(--text-primary); line-height: 1.3;
+    }
+    .work-card-who {
+      font-size: 0.8rem; color: var(--text-secondary); margin-top: 3px;
+      display: flex; align-items: center; flex-wrap: wrap; gap: 5px;
+    }
+    .work-card-qty {
+      text-align: right; flex-shrink: 0;
+    }
+    .work-card-details {
+      display: none; margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--border-light);
+    }
+    .work-card-details.open { display: block; animation: fadeIn 0.14s ease; }
+
+    /* Crew Roll-Call Attendance Cards */
+    .crew-card {
+      background: var(--bg-card); border-radius: var(--radius); padding: 12px 13px;
+      margin-bottom: 9px; border: 1px solid var(--border-light); box-shadow: var(--shadow);
+    }
+    .crew-card-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 9px;
+    }
+    .crew-pills {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+    }
+    .crew-pill {
+      padding: 7px 4px; border-radius: 9px; font-size: 0.73rem; font-weight: 800;
+      background: var(--bg-app); color: var(--text-secondary); border: 1.5px solid var(--border-light);
+      text-align: center; transition: all 0.12s ease;
+    }
+    .crew-pill.active-full { background: var(--success-soft); color: #065f46; border-color: var(--success); }
+    .crew-pill.active-half { background: var(--accent-soft); color: #92400e; border-color: var(--accent); }
+    .crew-pill.active-ot { background: var(--brand-blue-soft); color: #1e40af; border-color: var(--brand-blue); }
+    .crew-pill.active-absent { background: var(--danger-soft); color: #991b1b; border-color: var(--danger); }
+
+    body.role-view-only .crew-pills button,
+    body.role-view-only #btn-crew-mark-all,
+    body.role-view-only #btn-crew-add-worker {
+      pointer-events: none; opacity: 0.65;
+    }
+
+    /* Clean Menu Sheet Buttons */
+    .menu-sheet-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 14px; border-radius: 12px; background: var(--bg-subtle);
+      border: 1px solid var(--border-light); margin-bottom: 8px; text-align: left;
+      font-weight: 800; font-size: 0.9rem; color: var(--text-primary);
+    }
+    .menu-sheet-btn:active { background: var(--bg-muted); }
+    .menu-sheet-sub {
+      display: block; font-size: 0.74rem; font-weight: 600; color: var(--text-muted); margin-top: 2px;
+    }
+    .back-bar {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+    }
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px;
+      border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border);
+      font-size: 0.82rem; font-weight: 800; color: var(--text-primary);
+    }
     .nav-btn.active { color: var(--brand-blue-dark); }
     .nav-btn.active::before {
       content: ""; position: absolute; top: 0; left: 16%; right: 16%;
@@ -1516,16 +1625,10 @@
       <button type="button" class="header-search-btn" id="btn-open-global-search" title="Search Flats, Workers, Dates, Materials" aria-label="Search">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       </button>
-      <button type="button" class="header-btn" id="btn-open-rates" title="Work Prices & Worker Wages">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        <span>Rates</span>
-      </button>
-      <button type="button" class="sync-pill state-local" id="header-sync-pill" title="Open Cloud Sync & Backup">
-        <span class="sync-dot"></span>
-        <span id="header-sync-text">Local Only</span>
-      </button>
-      <button type="button" class="header-gear-btn" id="header-settings-btn" title="Sync, Backup & Settings" aria-label="Settings">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <button type="button" class="header-menu-btn" id="btn-open-menu" title="Menu, Rates, Sync & Settings" aria-label="Menu">
+        <span class="menu-sync-dot" id="header-sync-dot"></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <span>Menu</span>
       </button>
     </div>
   </header>
@@ -1541,8 +1644,10 @@
        ======================================================================== -->
   <main class="app-main">
 
-    <!-- TAB 1: PROGRESS -->
-    <section id="tab-progress" class="tab-view active">
+    <!-- ====================================================================
+         TAB 1: TODAY (Daily Command Center — Crew, Area, Net + Quick Paste)
+         ==================================================================== -->
+    <section id="tab-today" class="tab-view active">
       <div class="date-bar">
         <button type="button" class="icon-btn" id="prog-prev-day" aria-label="Previous Day">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
@@ -1553,128 +1658,186 @@
         <button type="button" class="icon-btn" id="prog-next-day" aria-label="Next Day">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
-        <button type="button" class="toggle-pill" id="prog-all-dates">All Dates</button>
+        <button type="button" class="toggle-pill" id="prog-all-dates">All</button>
+      </div>
+
+      <div class="today-hero">
+        <div class="today-hero-grid">
+          <div class="today-stat">
+            <div class="today-stat-lbl">Crew Present</div>
+            <div class="today-stat-val" id="today-kpi-crew">0</div>
+          </div>
+          <div class="today-stat">
+            <div class="today-stat-lbl">Work Done</div>
+            <div class="today-stat-val val-amber" id="today-kpi-area">0</div>
+          </div>
+          <div class="today-stat profit-sensitive">
+            <div class="today-stat-lbl">Day Net</div>
+            <div class="today-stat-val val-green" id="today-kpi-net">0</div>
+          </div>
+        </div>
       </div>
 
       <div class="quick-paste-bar">
         <button type="button" class="btn btn-quick-paste" id="btn-open-quick-paste">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          <span>Smart Quick Paste (1-Tap Bulk Update)</span>
+          <span>Smart Quick Paste (1-Tap Update)</span>
         </button>
       </div>
 
-      <div class="kpi-strip">
-        <div class="kpi-strip-item">
-          <div class="kpi-strip-label">Work Area &amp; Hours</div>
-          <div class="kpi-strip-val val-amber" id="prog-kpi-output">0 (0h)</div>
-        </div>
-        <div class="kpi-strip-item profit-sensitive">
-          <div class="kpi-strip-label">Earned Income</div>
-          <div class="kpi-strip-val" id="prog-kpi-income">0</div>
-        </div>
-        <div class="kpi-strip-item profit-sensitive">
-          <div class="kpi-strip-label">Worker Wages</div>
-          <div class="kpi-strip-val val-red" id="prog-kpi-wage">0</div>
-        </div>
-        <div class="kpi-strip-item profit-sensitive">
-          <div class="kpi-strip-label">Net Profit</div>
-          <div class="kpi-strip-val val-green" id="prog-kpi-net">0</div>
-        </div>
+      <div class="section-title">
+        <span id="today-feed-title">Today's Work Log</span>
+        <span id="today-feed-count" style="font-weight:800;">0</span>
       </div>
-
-      <div id="prog-list"></div>
+      <div id="today-work-list"></div>
     </section>
 
-    <!-- TAB 2: FINANCE -->
-    <section id="tab-finance" class="tab-view">
-      <div class="finance-grid">
-        <div class="fin-card">
-          <div class="fin-card-title">Today</div>
-          <div class="fin-row"><span>Income</span><strong class="text-green" id="fin-today-inc">0</strong></div>
-          <div class="fin-row"><span>Expenses</span><strong class="text-red" id="fin-today-exp">0</strong></div>
-          <div class="fin-row net"><span>Net Profit</span><span id="fin-today-net">0</span></div>
+    <!-- ====================================================================
+         TAB 2: CREW (1-Tap Daily Roll-Call, Duty Time & Wages)
+         ==================================================================== -->
+    <section id="tab-crew" class="tab-view">
+      <div class="date-bar">
+        <button type="button" class="icon-btn" id="crew-prev-day" aria-label="Previous Day">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="date-input-wrap">
+          <input type="date" id="crew-date-input">
         </div>
-        <div class="fin-card">
-          <div class="fin-card-title">This Week (7d)</div>
-          <div class="fin-row"><span>Income</span><strong class="text-green" id="fin-week-inc">0</strong></div>
-          <div class="fin-row"><span>Expenses</span><strong class="text-red" id="fin-week-exp">0</strong></div>
-          <div class="fin-row net"><span>Net Profit</span><span id="fin-week-net">0</span></div>
+        <button type="button" class="icon-btn" id="crew-next-day" aria-label="Next Day">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <div class="summary-grid-3">
+        <div class="summary-box">
+          <div class="summary-label">Present</div>
+          <div class="summary-value text-green" id="crew-kpi-present">0</div>
         </div>
-        <div class="fin-card">
-          <div class="fin-card-title">This Month</div>
-          <div class="fin-row"><span>Income</span><strong class="text-green" id="fin-month-inc">0</strong></div>
-          <div class="fin-row"><span>Expenses</span><strong class="text-red" id="fin-month-exp">0</strong></div>
-          <div class="fin-row net"><span>Net Profit</span><span id="fin-month-net">0</span></div>
+        <div class="summary-box">
+          <div class="summary-label">Duty Hours</div>
+          <div class="summary-value text-blue" id="crew-kpi-hours">0h</div>
+        </div>
+        <div class="summary-box profit-sensitive">
+          <div class="summary-label">Crew Wage</div>
+          <div class="summary-value text-red" id="crew-kpi-wage">0</div>
         </div>
       </div>
 
-      <div class="btn-row" style="margin-top:0;margin-bottom:10px;">
-        <button type="button" class="btn btn-success" id="fin-btn-add-income">+ Manual Income</button>
-        <button type="button" class="btn btn-primary" id="fin-btn-add-expense">+ Log Expense</button>
+      <div class="btn-row" style="margin-top:0;margin-bottom:12px;">
+        <button type="button" class="btn btn-success" style="min-height:38px;font-size:0.8rem;" id="btn-crew-mark-all">✓ Mark All 10h</button>
+        <button type="button" class="btn btn-outline" style="min-height:38px;font-size:0.8rem;" id="btn-crew-add-worker">+ Manage Crew</button>
       </div>
 
-      <div class="segmented" id="fin-view-tabs">
-        <button type="button" data-finview="all" class="active">All</button>
-        <button type="button" data-finview="income">Income</button>
-        <button type="button" data-finview="expenses">Expenses</button>
-      </div>
-
-      <div class="filter-row">
-        <input type="date" id="fin-filter-date" title="Filter by Date">
-        <select id="fin-filter-category">
-          <option value="ALL">All Categories</option>
-        </select>
-        <button type="button" class="toggle-pill" id="fin-clear-filters">Clear</button>
-      </div>
-
-      <div id="fin-list"></div>
+      <div id="crew-list"></div>
     </section>
 
-    <!-- TAB 3: MATERIALS & INVENTORY HUB (Tile Control | Site Store | Orders) -->
-    <section id="tab-materials" class="tab-view">
-      <div class="segmented" id="mat-subtabs" style="margin-bottom:12px;">
-        <button type="button" data-msub="tiles" class="active">Tile Control</button>
-        <button type="button" data-msub="store">Site Store</button>
-        <button type="button" data-msub="orders">Orders</button>
+    <!-- ====================================================================
+         TAB 3: WORK (Work Log | Units & Flats)
+         ==================================================================== -->
+    <section id="tab-work" class="tab-view">
+      <div class="segmented cols-2" id="work-subtabs" style="margin-bottom:12px;">
+        <button type="button" data-wsub="log" class="active">Work Log</button>
+        <button type="button" data-wsub="units">Units / Flats</button>
       </div>
 
-      <!-- SUB-TAB 3A: COMPANY TILE DAILY UPDATE & ANTI-WASTE AUDIT -->
-      <div id="msub-tiles" class="subtab-view active">
+      <!-- SUB-TAB 3A: MINIMAL WORK LOG -->
+      <div id="wsub-log" class="subtab-view active">
+        <div class="date-bar">
+          <button type="button" class="icon-btn" id="work-prev-day" aria-label="Previous Day">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div class="date-input-wrap">
+            <input type="date" id="work-date-input">
+          </div>
+          <button type="button" class="icon-btn" id="work-next-day" aria-label="Next Day">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <button type="button" class="toggle-pill" id="work-all-dates">All</button>
+        </div>
+
+        <div id="prog-list"></div>
+      </div>
+
+      <!-- SUB-TAB 3B: UNITS / FLATS -->
+      <div id="wsub-units" class="subtab-view">
         <div class="summary-grid-3">
           <div class="summary-box">
-            <div class="summary-label">Provided</div>
-            <div class="summary-value text-blue" id="tile-kpi-provided">0</div>
+            <div class="summary-label">Total Areas</div>
+            <div class="summary-value" id="unit-total">0</div>
           </div>
           <div class="summary-box">
-            <div class="summary-label">Current Balance</div>
-            <div class="summary-value text-amber" id="tile-kpi-balance">0</div>
+            <div class="summary-label">In Progress</div>
+            <div class="summary-value text-amber" id="unit-progress">0</div>
           </div>
           <div class="summary-box">
-            <div class="summary-label">Damaged / Waste</div>
-            <div class="summary-value text-red" id="tile-kpi-damaged">0</div>
+            <div class="summary-label">Completed</div>
+            <div class="summary-value text-green" id="unit-completed">0</div>
           </div>
         </div>
 
         <div class="filter-row" style="margin-bottom:8px;">
-          <input type="search" id="tile-search" placeholder="Search flat, floor, or tile size (e.g. 600x600)...">
-          <button type="button" class="btn btn-primary" id="btn-add-tile-supply" style="width:auto;min-height:40px;padding:0 14px;">+ Add Tile Supply</button>
+          <input type="search" id="unit-search" placeholder="Search floor, flat, room, bathroom...">
         </div>
 
-        <div class="pill-row" id="tile-filter-pills">
-          <button type="button" class="filter-pill active" data-tfilter="ALL">All Flats</button>
-          <button type="button" class="filter-pill" data-tfilter="Active">Active Work</button>
-          <button type="button" class="filter-pill" data-tfilter="Completed Leftover">Completed Leftovers</button>
-          <button type="button" class="filter-pill" data-tfilter="Shortage">Shortage / Alert</button>
+        <div class="pill-row" id="unit-status-pills">
+          <button type="button" class="filter-pill active" data-ustatus="ALL">All</button>
+          <button type="button" class="filter-pill" data-ustatus="Not Started">Not Started</button>
+          <button type="button" class="filter-pill" data-ustatus="In Progress">In Progress</button>
+          <button type="button" class="filter-pill" data-ustatus="Completed">Completed</button>
         </div>
 
-        <div id="tile-list"></div>
+        <div id="unit-list"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 4: STOCK (Wanted Orders | Have Store | Flat Tiles)
+         ==================================================================== -->
+    <section id="tab-stock" class="tab-view">
+      <div class="segmented" id="mat-subtabs" style="margin-bottom:12px;">
+        <button type="button" data-msub="orders" class="active">Wanted</button>
+        <button type="button" data-msub="store">Have (Store)</button>
+        <button type="button" data-msub="tiles">Flat Tiles</button>
       </div>
 
-      <!-- SUB-TAB 3B: SITE STORE ITEMS LIST (DATE-WISE) -->
+      <!-- SUB-TAB 4A: WANTED (ORDERS) -->
+      <div id="msub-orders" class="subtab-view active">
+        <div class="card">
+          <div class="form-label" style="margin-bottom:6px;">Add Wanted Material / Order</div>
+          <form id="quick-order-form">
+            <div style="display:flex;gap:6px;margin-bottom:6px;">
+              <input type="text" id="qo-name" list="order-item-history" class="form-control" style="min-height:40px;flex:2;" placeholder="Item name (e.g., Tile Adhesive 20kg)" autocomplete="off" required>
+              <datalist id="order-item-history"></datalist>
+              <input type="number" step="any" min="0" id="qo-qty" class="form-control" style="min-height:40px;width:74px;" placeholder="Qty" required>
+              <select id="qo-unit" class="form-control" style="min-height:40px;width:82px;"></select>
+            </div>
+            <div id="qo-reorder-notice" class="reorder-notice"></div>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="qo-note" class="form-control" style="min-height:38px;flex:1;font-size:0.84rem;" placeholder="Target Flat / Note (optional)">
+              <button type="submit" class="btn btn-primary" style="width:auto;min-height:38px;padding:0 16px;">+ Order</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="section-title">
+          <span>Pending Orders (<span id="orders-pending-count">0</span>)</span>
+        </div>
+        <div id="orders-pending-list"></div>
+
+        <button type="button" class="collapsible-header" id="orders-completed-toggle" aria-expanded="false">
+          <span>Received Orders (<span id="orders-completed-count">0</span>)</span>
+          <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="collapsible-body" id="orders-completed-body">
+          <div id="orders-completed-list"></div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 4B: HAVE (SITE STORE — DATE-WISE) -->
       <div id="msub-store" class="subtab-view">
         <div class="summary-grid-3">
           <div class="summary-box">
-            <div class="summary-label">Store Entries</div>
+            <div class="summary-label">Items</div>
             <div class="summary-value" id="store-kpi-total">0</div>
           </div>
           <div class="summary-box">
@@ -1688,11 +1851,11 @@
         </div>
 
         <div class="card">
-          <div class="form-label" style="margin-bottom:6px;">Quick Add Site Store Item</div>
+          <div class="form-label" style="margin-bottom:6px;">Add Site Store Item</div>
           <form id="quick-store-form">
             <div style="display:grid;grid-template-columns:1.1fr 1.5fr;gap:6px;margin-bottom:6px;">
               <input type="date" id="qs-date" class="form-control" style="min-height:40px;font-size:0.84rem;" required>
-              <input type="text" id="qs-name" list="store-item-history" class="form-control" style="min-height:40px;" placeholder="Item (e.g., Tile Spacers, Adhesive)" autocomplete="off" required>
+              <input type="text" id="qs-name" list="store-item-history" class="form-control" style="min-height:40px;" placeholder="Item (e.g., Grinder, Blade, Patta)" autocomplete="off" required>
               <datalist id="store-item-history"></datalist>
             </div>
             <div style="display:grid;grid-template-columns:0.8fr 0.9fr 1.1fr;gap:6px;margin-bottom:6px;">
@@ -1706,7 +1869,7 @@
               </select>
             </div>
             <div style="display:flex;gap:6px;">
-              <input type="text" id="qs-note" class="form-control" style="min-height:38px;flex:1;font-size:0.84rem;" placeholder="Store shelf / note (optional)">
+              <input type="text" id="qs-note" class="form-control" style="min-height:38px;flex:1;font-size:0.84rem;" placeholder="Shelf / Note (optional)">
               <button type="submit" class="btn btn-primary" style="width:auto;min-height:38px;padding:0 16px;">+ Add</button>
             </div>
           </form>
@@ -1721,164 +1884,191 @@
         <div id="store-list"></div>
       </div>
 
-      <!-- SUB-TAB 3C: ORDERS -->
-      <div id="msub-orders" class="subtab-view">
+      <!-- SUB-TAB 4C: COMPANY FLAT TILES AUDIT -->
+      <div id="msub-tiles" class="subtab-view">
+        <div class="summary-grid-3">
+          <div class="summary-box">
+            <div class="summary-label">Provided</div>
+            <div class="summary-value text-blue" id="tile-kpi-provided">0</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-label">Balance</div>
+            <div class="summary-value text-amber" id="tile-kpi-balance">0</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-label">Dmg / Waste</div>
+            <div class="summary-value text-red" id="tile-kpi-damaged">0</div>
+          </div>
+        </div>
+
+        <div class="filter-row" style="margin-bottom:8px;">
+          <input type="search" id="tile-search" placeholder="Search flat or tile size (600x600)...">
+          <button type="button" class="btn btn-primary" id="btn-add-tile-supply" style="width:auto;min-height:40px;padding:0 14px;">+ Add Tiles</button>
+        </div>
+
+        <div class="pill-row" id="tile-filter-pills">
+          <button type="button" class="filter-pill active" data-tfilter="ALL">All Flats</button>
+          <button type="button" class="filter-pill" data-tfilter="Active">Active</button>
+          <button type="button" class="filter-pill" data-tfilter="Completed Leftover">Leftovers</button>
+          <button type="button" class="filter-pill" data-tfilter="Shortage">Shortage</button>
+        </div>
+
+        <div id="tile-list"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 5: INSIGHTS (Overview & Ranking | Money Ledger)
+         ==================================================================== -->
+    <section id="tab-insights" class="tab-view">
+      <div class="segmented cols-2 profit-sensitive" id="ins-subtabs" style="margin-bottom:12px;">
+        <button type="button" data-isub="overview" class="active">Overview &amp; Ranking</button>
+        <button type="button" data-isub="money">Expenses &amp; Ledger</button>
+      </div>
+
+      <!-- SUB-TAB 5A: OVERVIEW & WORKER RANKING -->
+      <div id="isub-overview" class="subtab-view active">
         <div class="card">
-          <div class="form-label" style="margin-bottom:6px;">Quick Add Purchase / Order Item</div>
-          <form id="quick-order-form">
-            <div style="display:flex;gap:6px;margin-bottom:6px;">
-              <input type="text" id="qo-name" list="order-item-history" class="form-control" style="min-height:40px;flex:2;" placeholder="Item name (e.g., Tile Adhesive 20kg)" autocomplete="off" required>
-              <datalist id="order-item-history"></datalist>
-              <input type="number" step="any" min="0" id="qo-qty" class="form-control" style="min-height:40px;width:74px;" placeholder="Qty" required>
-              <select id="qo-unit" class="form-control" style="min-height:40px;width:82px;"></select>
+          <div class="card-title">
+            <span>Worker Progress Ranking</span>
+            <span class="badge badge-blue" id="rep-active-period-badge">Daily</span>
+          </div>
+
+          <div class="segmented" id="rep-timeframe-tabs" style="margin-top:8px;">
+            <button type="button" data-tf="day" class="active">Daily</button>
+            <button type="button" data-tf="lifetime">Lifetime</button>
+            <button type="button" data-tf="range">From – To</button>
+          </div>
+
+          <div id="rep-day-wrap" class="filter-row" style="margin-bottom:8px;">
+            <input type="date" id="rep-date-input" title="Select Date">
+          </div>
+
+          <div id="rep-range-wrap" class="date-range-row" style="display:none;">
+            <div class="date-range-box">
+              <label for="rep-from-date">From Date</label>
+              <input type="date" id="rep-from-date">
             </div>
-            <div id="qo-reorder-notice" class="reorder-notice"></div>
-            <div style="display:flex;gap:6px;">
-              <input type="text" id="qo-note" class="form-control" style="min-height:38px;flex:1;font-size:0.84rem;" placeholder="Target Area / Note (optional)">
-              <button type="submit" class="btn btn-primary" style="width:auto;min-height:38px;padding:0 16px;">+ Order</button>
+            <div class="date-range-box">
+              <label for="rep-to-date">To Date</label>
+              <input type="date" id="rep-to-date">
             </div>
-          </form>
-        </div>
-
-        <div class="section-title">
-          <span>Active / Pending Orders (<span id="orders-pending-count">0</span>)</span>
-        </div>
-        <div id="orders-pending-list"></div>
-
-        <button type="button" class="collapsible-header" id="orders-completed-toggle" aria-expanded="false">
-          <span>Completed / Received Orders (<span id="orders-completed-count">0</span>)</span>
-          <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <div class="collapsible-body" id="orders-completed-body">
-          <div id="orders-completed-list"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: UNITS -->
-    <section id="tab-units" class="tab-view">
-      <div class="summary-grid-3">
-        <div class="summary-box">
-          <div class="summary-label">Total Areas</div>
-          <div class="summary-value" id="unit-total">0</div>
-        </div>
-        <div class="summary-box">
-          <div class="summary-label">In Progress</div>
-          <div class="summary-value text-amber" id="unit-progress">0</div>
-        </div>
-        <div class="summary-box">
-          <div class="summary-label">Completed</div>
-          <div class="summary-value text-green" id="unit-completed">0</div>
-        </div>
-      </div>
-
-      <div class="filter-row" style="margin-bottom:8px;">
-        <input type="search" id="unit-search" placeholder="Search floor, flat, room, bathroom...">
-      </div>
-
-      <div class="pill-row" id="unit-status-pills">
-        <button type="button" class="filter-pill active" data-ustatus="ALL">All</button>
-        <button type="button" class="filter-pill" data-ustatus="Not Started">Not Started</button>
-        <button type="button" class="filter-pill" data-ustatus="In Progress">In Progress</button>
-        <button type="button" class="filter-pill" data-ustatus="Completed">Completed</button>
-      </div>
-
-      <div id="unit-list"></div>
-    </section>
-
-    <!-- TAB 5: REPORTS -->
-    <section id="tab-reports" class="tab-view">
-      <div class="card">
-        <div class="card-title">
-          <span>Worker Progress Ranking (High → Low)</span>
-          <span class="badge badge-blue" id="rep-active-period-badge">Daily</span>
-        </div>
-
-        <div class="segmented" id="rep-timeframe-tabs" style="margin-top:8px;">
-          <button type="button" data-tf="day" class="active">Daily</button>
-          <button type="button" data-tf="lifetime">Lifetime</button>
-          <button type="button" data-tf="range">From – To</button>
-        </div>
-
-        <div id="rep-day-wrap" class="filter-row" style="margin-bottom:8px;">
-          <input type="date" id="rep-date-input" title="Select Date">
-        </div>
-
-        <div id="rep-range-wrap" class="date-range-row" style="display:none;">
-          <div class="date-range-box">
-            <label for="rep-from-date">From Date</label>
-            <input type="date" id="rep-from-date">
           </div>
-          <div class="date-range-box">
-            <label for="rep-to-date">To Date</label>
-            <input type="date" id="rep-to-date">
+
+          <div class="filter-row" style="margin-bottom:10px;">
+            <select id="rep-filter-worktype">
+              <option value="ALL">All Work Types</option>
+            </select>
+            <select id="rep-filter-unit">
+              <option value="ALL">All Units / Areas</option>
+            </select>
+          </div>
+
+          <div id="rep-chart-container"></div>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <button type="button" class="btn btn-dark" id="btn-rep-export-center">Export Report (Excel .xlsx / PDF)</button>
+        </div>
+
+        <div class="card profit-sensitive">
+          <div class="card-title">
+            <span>Financial &amp; Production Summary</span>
+            <span class="badge badge-slate" id="rep-fin-period-badge">Daily</span>
+          </div>
+
+          <div class="summary-grid-2" style="margin-top:8px;margin-bottom:10px;">
+            <div class="summary-box">
+              <div class="summary-label">Total Work Area</div>
+              <div class="summary-value text-amber" id="rep-ov-area">0</div>
+            </div>
+            <div class="summary-box">
+              <div class="summary-label">Earned Income</div>
+              <div class="summary-value text-green" id="rep-ov-income">0</div>
+            </div>
+            <div class="summary-box">
+              <div class="summary-label">Expenses &amp; Wages</div>
+              <div class="summary-value text-red" id="rep-ov-expense">0</div>
+            </div>
+            <div class="summary-box">
+              <div class="summary-label">Net Balance</div>
+              <div class="summary-value" id="rep-ov-net">0</div>
+            </div>
+          </div>
+
+          <div class="section-title" style="margin-top:6px;">Expense &amp; Wage Breakdown</div>
+          <div id="rep-expense-cats" style="margin-bottom:12px;"></div>
+
+          <div class="section-title" style="margin-top:6px;">All Periods Comparison</div>
+          <div class="overview-table-wrap">
+            <table class="overview-table">
+              <thead>
+                <tr>
+                  <th>Period</th>
+                  <th>Work Area</th>
+                  <th>Income</th>
+                  <th>Expense</th>
+                  <th>Net</th>
+                </tr>
+              </thead>
+              <tbody id="rep-compare-tbody"></tbody>
+            </table>
           </div>
         </div>
+      </div>
 
-        <div class="filter-row" style="margin-bottom:10px;">
-          <select id="rep-filter-worktype">
-            <option value="ALL">All Work Types</option>
+      <!-- SUB-TAB 5B: MONEY / EXPENSES LEDGER -->
+      <div id="isub-money" class="subtab-view profit-sensitive">
+        <div class="finance-grid">
+          <div class="fin-card">
+            <div class="fin-card-title">Today</div>
+            <div class="fin-row"><span>Income</span><strong class="text-green" id="fin-today-inc">0</strong></div>
+            <div class="fin-row"><span>Expenses</span><strong class="text-red" id="fin-today-exp">0</strong></div>
+            <div class="fin-row net"><span>Net</span><span id="fin-today-net">0</span></div>
+          </div>
+          <div class="fin-card">
+            <div class="fin-card-title">This Week (7d)</div>
+            <div class="fin-row"><span>Income</span><strong class="text-green" id="fin-week-inc">0</strong></div>
+            <div class="fin-row"><span>Expenses</span><strong class="text-red" id="fin-week-exp">0</strong></div>
+            <div class="fin-row net"><span>Net</span><span id="fin-week-net">0</span></div>
+          </div>
+          <div class="fin-card">
+            <div class="fin-card-title">This Month</div>
+            <div class="fin-row"><span>Income</span><strong class="text-green" id="fin-month-inc">0</strong></div>
+            <div class="fin-row"><span>Expenses</span><strong class="text-red" id="fin-month-exp">0</strong></div>
+            <div class="fin-row net"><span>Net</span><span id="fin-month-net">0</span></div>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top:0;margin-bottom:10px;">
+          <button type="button" class="btn btn-success" id="fin-btn-add-income">+ Manual Income</button>
+          <button type="button" class="btn btn-primary" id="fin-btn-add-expense">+ Log Expense</button>
+        </div>
+
+        <div class="segmented" id="fin-view-tabs">
+          <button type="button" data-finview="all" class="active">All</button>
+          <button type="button" data-finview="income">Income</button>
+          <button type="button" data-finview="expenses">Expenses</button>
+        </div>
+
+        <div class="filter-row">
+          <input type="date" id="fin-filter-date" title="Filter by Date">
+          <select id="fin-filter-category">
+            <option value="ALL">All Categories</option>
           </select>
-          <select id="rep-filter-unit">
-            <option value="ALL">All Units / Areas</option>
-          </select>
+          <button type="button" class="toggle-pill" id="fin-clear-filters">Clear</button>
         </div>
 
-        <div id="rep-chart-container"></div>
-      </div>
-
-      <div style="margin-bottom:12px;">
-        <button type="button" class="btn btn-dark" id="btn-rep-export-center">Export Report (Excel .xlsx / PDF)</button>
-      </div>
-
-      <div class="card profit-sensitive">
-        <div class="card-title">
-          <span>Financial &amp; Production Overview</span>
-          <span class="badge badge-slate" id="rep-fin-period-badge">Daily</span>
-        </div>
-
-        <div class="summary-grid-2" style="margin-top:8px;margin-bottom:10px;">
-          <div class="summary-box">
-            <div class="summary-label">Total Work Area</div>
-            <div class="summary-value text-amber" id="rep-ov-area">0</div>
-          </div>
-          <div class="summary-box">
-            <div class="summary-label">Earned Income</div>
-            <div class="summary-value text-green" id="rep-ov-income">0</div>
-          </div>
-          <div class="summary-box">
-            <div class="summary-label">Total Expenses &amp; Wages</div>
-            <div class="summary-value text-red" id="rep-ov-expense">0</div>
-          </div>
-          <div class="summary-box">
-            <div class="summary-label">Net Profit / Loss</div>
-            <div class="summary-value" id="rep-ov-net">0</div>
-          </div>
-        </div>
-
-        <div class="section-title" style="margin-top:6px;">Expense &amp; Wage Breakdown</div>
-        <div id="rep-expense-cats" style="margin-bottom:12px;"></div>
-
-        <div class="section-title" style="margin-top:6px;">All Periods Comparison</div>
-        <div class="overview-table-wrap">
-          <table class="overview-table">
-            <thead>
-              <tr>
-                <th>Period</th>
-                <th>Work Area</th>
-                <th>Income</th>
-                <th>Expense</th>
-                <th>Net Profit</th>
-              </tr>
-            </thead>
-            <tbody id="rep-compare-tbody"></tbody>
-          </table>
-        </div>
+        <div id="fin-list"></div>
       </div>
     </section>
 
     <!-- TAB 6: FIREBASE LOGIN & REAL-TIME SYNC + EXCEL BACKUP + SETTINGS -->
     <section id="tab-sync" class="tab-view">
+      <div class="back-bar">
+        <button type="button" class="back-btn" id="btn-sync-back">← Back</button>
+        <strong style="font-size:0.95rem;">Sync, Backup &amp; Settings</strong>
+      </div>
 
       <!-- A. FIREBASE REAL-TIME CLOUD SYNC & ACCOUNT -->
       <div class="cloud-hero">
@@ -2007,27 +2197,27 @@
     </svg>
   </button>
 
-  <!-- 5-TAB BOTTOM NAVIGATION BAR (Industry-Standard Mobile Construction UX) -->
+  <!-- 5-TAB BOTTOM NAVIGATION BAR (Today • Crew • Work • Stock • Insights) -->
   <nav class="bottom-nav" aria-label="Main Navigation">
-    <button type="button" class="nav-btn active" data-tab="progress">
+    <button type="button" class="nav-btn active" data-tab="today">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Today</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="crew">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Crew</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="work">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-      <span>Progress</span>
+      <span>Work</span>
     </button>
-    <button type="button" class="nav-btn" data-tab="units">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><line x1="8" y1="6" x2="8.01" y2="6"/><line x1="16" y1="6" x2="16.01" y2="6"/><line x1="12" y1="6" x2="12.01" y2="6"/><line x1="12" y1="10" x2="12.01" y2="10"/></svg>
-      <span>Units</span>
-    </button>
-    <button type="button" class="nav-btn" data-tab="materials">
+    <button type="button" class="nav-btn" data-tab="stock">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-      <span>Materials</span>
+      <span>Stock</span>
     </button>
-    <button type="button" class="nav-btn" data-tab="finance">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-      <span>Finance</span>
-    </button>
-    <button type="button" class="nav-btn" data-tab="reports">
+    <button type="button" class="nav-btn" data-tab="insights">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-      <span>Reports</span>
+      <span>Insights</span>
     </button>
   </nav>
 
@@ -2070,8 +2260,8 @@
          1. INDEXEDDB LAYER (SiteLogProDB v5 — Non-Destructive Upgrade)
          ====================================================================== */
       const DB_NAME = 'SiteLogProDB';
-      const DB_VERSION = 6;
-      const DATA_STORES = ['locations', 'progress', 'expenses', 'incomes', 'materials', 'tileLogs', 'storeItems'];
+      const DB_VERSION = 7;
+      const DATA_STORES = ['locations', 'progress', 'expenses', 'incomes', 'materials', 'tileLogs', 'storeItems', 'attendance'];
       const ALL_STORES = [...DATA_STORES, 'settings', 'syncMeta', 'localSnapshots', 'tombstones'];
 
       const CHART_PALETTE = [
@@ -2207,6 +2397,10 @@
                 const s = db.createObjectStore('storeItems', { keyPath: 'id' });
                 s.createIndex('date', 'date', { unique: false });
               }
+              if (!db.objectStoreNames.contains('attendance')) {
+                const s = db.createObjectStore('attendance', { keyPath: 'id' });
+                s.createIndex('date', 'date', { unique: false });
+              }
               if (!db.objectStoreNames.contains('tombstones')) {
                 // Tracks deleted record IDs so deletions propagate cleanly across devices
                 db.createObjectStore('tombstones', { keyPath: 'key' });
@@ -2272,8 +2466,12 @@
          2. APPLICATION STATE & HELPERS
          ====================================================================== */
       const state = {
-        activeTab: 'progress',
-        activeMatSub: 'tiles',
+        activeTab: 'today',
+        lastMainTab: 'today',
+        activeWorkSub: 'log',
+        activeMatSub: 'orders',
+        activeInsSub: 'overview',
+        attendance: [],
         activeRoleUserId: localStorage.getItem('sitelog_active_role_id') || 'OWNER',
         remoteStaffProfile: null,
         activeWorkspaceUid: null,
@@ -2587,14 +2785,24 @@
           badge.className = `badge ${prof.isOwner ? 'badge-green' : 'badge-amber'}`;
         }
 
-        // Show/hide bottom nav tabs according to role permissions
+        // Backward-compatible tab permission mapping (v8-v10 keys -> v11 tabs)
+        const isTabAllowedForRole = (t) => {
+          if (prof.isOwner) return true;
+          const pt = prof.tabs || {};
+          if (t === 'today') return Boolean(pt.progress || pt.today);
+          if (t === 'crew') return Boolean(pt.progress || pt.crew);
+          if (t === 'work') return Boolean(pt.progress || pt.units || pt.work);
+          if (t === 'stock') return Boolean(pt.materials || pt.stock);
+          if (t === 'insights') return Boolean(pt.reports || pt.insights || (!prof.hideProfit && pt.finance));
+          return false;
+        };
+
         const navBtns = Array.from(document.querySelectorAll('.bottom-nav .nav-btn'));
         let visibleCount = 0;
-        let firstAllowedTab = 'progress';
+        let firstAllowedTab = 'today';
         navBtns.forEach((btn) => {
           const t = btn.dataset.tab;
-          let allowed = prof.isOwner || Boolean(prof.tabs && prof.tabs[t]);
-          if (t === 'finance' && !prof.isOwner && prof.hideProfit) allowed = false;
+          const allowed = isTabAllowedForRole(t);
           btn.style.display = allowed ? 'flex' : 'none';
           if (allowed) {
             if (visibleCount === 0) firstAllowedTab = t;
@@ -2606,14 +2814,7 @@
           navEl.style.gridTemplateColumns = `repeat(${visibleCount}, 1fr)`;
         }
 
-        // Strictly hide Settings & Sync controls for non-owners
-        const gearBtn = document.getElementById('header-settings-btn');
-        const syncPill = document.getElementById('header-sync-pill');
-        if (gearBtn) gearBtn.style.display = prof.isOwner ? 'inline-flex' : 'none';
-        if (syncPill) syncPill.style.pointerEvents = prof.isOwner ? 'auto' : 'none';
-
-        // If current active tab is disallowed, switch to first allowed tab
-        const curAllowed = prof.isOwner || (state.activeTab !== 'sync' && prof.tabs && prof.tabs[state.activeTab] && !(state.activeTab === 'finance' && prof.hideProfit));
+        const curAllowed = prof.isOwner || (state.activeTab !== 'sync' && isTabAllowedForRole(state.activeTab));
         if (!curAllowed) {
           switchTab(firstAllowedTab);
         }
@@ -2742,18 +2943,29 @@
 
         const manualExpense = exps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
 
-        // Automatically deduct capped daily worker wages (skipping any date covered by bulk Manpower Wage OR date+worker manual wage expense)
+        // Automatically deduct Crew Attendance wages first (if marked for that date), otherwise fallback to capped daily Progress wages (skipping dates with bulk Manpower Wage or manual wage expense)
         const manualWageKeys = getManualWageKeySet(exps);
         const manpowerDates = new Set(exps.filter((e) => e.isManpowerWage && e.date).map((e) => e.date));
+        const attInPeriod = (state.attendance || []).filter((a) => matchDate(a.date));
+        const attWorkerKeys = new Set();
         let autoWageTotal = 0;
+
+        attInPeriod.forEach((a) => {
+          if (!a.date || !a.worker || manpowerDates.has(a.date)) return;
+          const key = `${a.date}::${a.worker.trim().toLowerCase()}`;
+          attWorkerKeys.add(key);
+          if (manualWageKeys.has(key)) return;
+          if (a.status === 'absent') return;
+          const wCost = Number(a.wage) || 0;
+          if (wCost > 0) autoWageTotal += wCost;
+        });
+
         prog.forEach((p) => {
           if (p.date && manpowerDates.has(p.date)) return;
-          const wCost = getProgressLabourCost(p, allocMap);
-          if (wCost <= 0) return;
           const key = `${p.date || ''}::${(p.worker || '').trim().toLowerCase()}`;
-          if (!manualWageKeys.has(key)) {
-            autoWageTotal += wCost;
-          }
+          if (attWorkerKeys.has(key) || manualWageKeys.has(key)) return;
+          const wCost = getProgressLabourCost(p, allocMap);
+          if (wCost > 0) autoWageTotal += wCost;
         });
 
         const totalExpense = manualExpense + autoWageTotal;
@@ -2798,10 +3010,20 @@
         let progressLabour = 0;
 
         const allocMap = buildDailyWageAllocationMap(state.progress);
+        // Count how many progress entries each (date, worker) has so daily hours are split fairly instead of double-counted
+        const dayWorkerCount = {};
+        state.progress.forEach((p) => {
+          const k = `${p.date || ''}::${(p.worker || '').trim().toLowerCase()}`;
+          dayWorkerCount[k] = (dayWorkerCount[k] || 0) + 1;
+        });
+
         matchedProg.forEach((p) => {
           if (p.worker) workerSet.add(p.worker);
           if (p.date) daySet.add(p.date);
-          totalHours += Number(p.hoursWorked) || 0;
+          const k = `${p.date || ''}::${(p.worker || '').trim().toLowerCase()}`;
+          const jobsThatDay = dayWorkerCount[k] || 1;
+          const rawHrs = Number(p.hoursWorked) || 0;
+          totalHours += jobsThatDay > 1 ? Number((rawHrs / jobsThatDay).toFixed(2)) : rawHrs;
           earnedIncome += (p.isRework || p.isFinishing) ? 0 : (Number(p.earnedIncome) || 0);
           progressLabour += getProgressLabourCost(p, allocMap);
         });
@@ -2872,6 +3094,7 @@
             materials: state.materials,
             tileLogs: state.tileLogs,
             storeItems: state.storeItems,
+            attendance: state.attendance,
             settings: state.settings
           }
         };
@@ -3517,8 +3740,7 @@
       }
 
       function updateSyncBadgeUI() {
-        const pill = document.getElementById('header-sync-pill');
-        const text = document.getElementById('header-sync-text');
+        const dot = document.getElementById('header-sync-dot');
         const heroBadge = document.getElementById('cloud-hero-badge');
         const emailEl = document.getElementById('cloud-account-email');
         const lastSyncEl = document.getElementById('cloud-last-sync');
@@ -3527,26 +3749,20 @@
         const cached = getCachedSession();
         const pending = Number(state.syncMeta.pendingOfflineCount) || 0;
 
-        pill.className = 'sync-pill';
+        if (dot) dot.className = 'menu-sync-dot';
         if (state.isSyncing) {
-          pill.classList.add('state-syncing');
-          text.textContent = 'Syncing...';
+          if (dot) dot.classList.add('state-syncing');
           if (heroBadge) { heroBadge.className = 'badge badge-blue'; heroBadge.textContent = 'Syncing...'; }
         } else if ((user || cached) && !navigator.onLine) {
-          pill.classList.add('state-pending');
-          text.textContent = pending > 0 ? `Offline (${pending})` : 'Offline';
-          if (heroBadge) { heroBadge.className = 'badge badge-amber'; heroBadge.textContent = 'Offline Queue'; }
+          if (dot) dot.classList.add('state-pending');
+          if (heroBadge) { heroBadge.className = 'badge badge-amber'; heroBadge.textContent = pending > 0 ? `Offline (${pending})` : 'Offline Queue'; }
         } else if (user && pending > 0) {
-          pill.classList.add('state-pending');
-          text.textContent = `Pending (${pending})`;
+          if (dot) dot.classList.add('state-pending');
           if (heroBadge) { heroBadge.className = 'badge badge-amber'; heroBadge.textContent = `Pending (${pending})`; }
         } else if (user) {
-          pill.classList.add('state-synced');
-          text.textContent = 'Synced';
+          if (dot) dot.classList.add('state-synced');
           if (heroBadge) { heroBadge.className = 'badge badge-green'; heroBadge.textContent = 'Live Sync ON'; }
         } else {
-          pill.classList.add('state-local');
-          text.textContent = 'Locked';
           if (heroBadge) { heroBadge.className = 'badge badge-slate'; heroBadge.textContent = 'Signed Out'; }
         }
 
@@ -3856,7 +4072,7 @@
          8. LOAD ALL DATA FROM INDEXEDDB
          ====================================================================== */
       async function loadAllData() {
-        const [locations, progress, expenses, incomes, materials, tileLogs, storeItems, settingsRows, syncRows, snapshots, tombstones] = await Promise.all([
+        const [locations, progress, expenses, incomes, materials, tileLogs, storeItems, attendance, settingsRows, syncRows, snapshots, tombstones] = await Promise.all([
           DB.getAll('locations'),
           DB.getAll('progress'),
           DB.getAll('expenses'),
@@ -3864,6 +4080,7 @@
           DB.getAll('materials'),
           DB.getAll('tileLogs'),
           DB.getAll('storeItems'),
+          DB.getAll('attendance'),
           DB.getAll('settings'),
           DB.getAll('syncMeta'),
           DB.getAll('localSnapshots'),
@@ -3877,6 +4094,7 @@
         state.materials = materials.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
         state.tileLogs = tileLogs.sort((a, b) => (b.updatedAt || b.date || '').localeCompare(a.updatedAt || a.date || ''));
         state.storeItems = storeItems.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
+        state.attendance = attendance.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
         state.localSnapshots = snapshots.sort((a, b) => b.date.localeCompare(a.date));
         state.tombstones = tombstones;
 
@@ -3912,6 +4130,7 @@
         applyRolePermissionsUI();
         updateSyncBadgeUI();
         renderProgress();
+        renderCrew();
         renderFinance();
         renderTileControl();
         renderSiteStore();
@@ -4145,38 +4364,17 @@
         }).join('');
       }
 
-      /* --- TAB 1: PROGRESS (GROUPED BY entryGroupId + REWORK + AUTO-SPLIT WAGE) --- */
-      function renderProgress() {
-        document.getElementById('prog-date-input').value = state.filters.progDate;
-        document.getElementById('prog-all-dates').classList.toggle('active', state.filters.progAllDates);
-
-        const filtered = state.filters.progAllDates
-          ? state.progress
-          : state.progress.filter((p) => p.date === state.filters.progDate);
+      /* --- v11 RENDERERS: TODAY + WORK (MINIMAL CARDS) + CREW ROLL-CALL --- */
+      function buildMinimalWorkCardsHtml(filtered, prefix = 'w') {
+        if (!filtered.length) {
+          return `<div class="empty-state"><p>No work logged${state.filters.progAllDates ? '' : ' for ' + escapeHtml(state.filters.progDate)}</p><span>Tap ⚡ Quick Paste or + to log work.</span></div>`;
+        }
 
         const allocMap = buildDailyWageAllocationMap(state.progress);
         const showMoney = canSeeProfit();
-
-        const totalInc = filtered.reduce((s, p) => s + ((p.isRework || p.isFinishing) ? 0 : (Number(p.earnedIncome) || 0)), 0);
-        const totalWage = filtered.reduce((s, p) => s + getProgressLabourCost(p, allocMap), 0);
-        const totalNet = totalInc - totalWage;
-        const totalHrs = filtered.reduce((s, p) => s + (Number(p.hoursWorked) || 0), 0);
-
-        document.getElementById('prog-kpi-output').textContent = `${summarizeAreas(filtered)} (${formatNum(totalHrs)}h)`;
-        document.getElementById('prog-kpi-income').textContent = formatMoney(totalInc);
-        document.getElementById('prog-kpi-wage').textContent = totalWage > 0 ? `-${formatMoney(totalWage)}` : formatMoney(0);
-        const netEl = document.getElementById('prog-kpi-net');
-        netEl.textContent = `${totalNet >= 0 ? '+' : ''}${formatMoney(totalNet)}`;
-        netEl.className = `kpi-strip-val ${totalNet >= 0 ? 'val-green' : 'val-red'}`;
-
-        const container = document.getElementById('prog-list');
-        if (!filtered.length) {
-          container.innerHTML = `<div class="empty-state"><p>No work logged${state.filters.progAllDates ? '' : ' for ' + escapeHtml(state.filters.progDate)}</p><span>Tap + to log worker production or rework.</span></div>`;
-          return;
-        }
-
         const groups = [];
         const groupMap = new Map();
+
         filtered.forEach((p) => {
           const gid = p.entryGroupId || p.id;
           if (!groupMap.has(gid)) {
@@ -4194,92 +4392,206 @@
           groupMap.get(gid).items.push(p);
         });
 
-        container.innerHTML = groups.map((g) => {
+        return groups.map((g) => {
           const gIncome = g.items.reduce((s, x) => s + ((x.isRework || x.isFinishing) ? 0 : (Number(x.earnedIncome) || 0)), 0);
           const gWage = g.items.reduce((s, x) => s + getProgressLabourCost(x, allocMap), 0);
           const gNet = gIncome - gWage;
-          const gHours = g.items.reduce((s, x) => s + (Number(x.hoursWorked) || 0), 0);
           const isMulti = g.items.length > 1;
-          const firstAlloc = allocMap.get(g.items[0].id);
-          const isSplit = firstAlloc && firstAlloc.jobCount > 1;
-          const wObj = getWorkerObj(g.worker);
-          const desigShort = wObj && wObj.designation ? (wObj.designation.includes('TM') ? 'TM' : wObj.designation) : '';
+          const cardDomId = `${prefix}-${g.groupId}`;
+          const qtySummary = isMulti
+            ? `${g.items.length} tasks`
+            : `${formatNum(g.items[0].quantity)} ${g.items[0].unit || ''}`;
+          const taskSummary = isMulti
+            ? summarizeAreas(g.items)
+            : (g.items[0].workTypeName || g.items[0].task || 'Work');
 
           return `
-            <div class="item-card ${g.isRework ? 'rework-accent' : (g.isFinishing ? 'finishing-accent' : '')}">
-              <div class="item-header">
-                <div>
-                  <div class="item-title">
-                    ${escapeHtml(g.worker || 'Worker')}
-                    ${desigShort ? `<span class="badge badge-slate" style="margin-left:4px;font-size:0.66rem;">${escapeHtml(desigShort)}</span>` : ''}
-                    ${g.isRework ? '<span class="badge badge-red" style="margin-left:4px;">REWORK</span>' : ''}
-                    ${g.isFinishing ? '<span class="badge badge-purple" style="margin-left:4px;">FINISHING</span>' : ''}
+            <div class="work-card-min ${g.isRework ? 'rework-accent' : (g.isFinishing ? 'finishing-accent' : '')}">
+              <div class="work-card-top" data-action="toggle-work-card" data-id="${escapeHtml(cardDomId)}">
+                <div style="min-width:0;">
+                  <div class="work-card-loc">${escapeHtml(g.locationLabel || 'General Site')}</div>
+                  <div class="work-card-who">
+                    <strong>${escapeHtml(g.worker || 'Worker')}</strong>
+                    ${g.coWorker ? `<span class="badge badge-blue" style="font-size:0.66rem;">${g.splitPct || 50}% w/ ${escapeHtml(g.coWorker)}</span>` : ''}
+                    ${g.isRework ? '<span class="badge badge-red" style="font-size:0.66rem;">REWORK</span>' : ''}
+                    ${g.isFinishing ? '<span class="badge badge-purple" style="font-size:0.66rem;">FINISHING</span>' : ''}
                   </div>
-                  <div class="item-sub">${escapeHtml(g.locationLabel || 'General Site')}</div>
                 </div>
-                ${showMoney ? `<span class="badge ${gNet >= 0 ? 'badge-green' : 'badge-red'} profit-sensitive">Net: ${gNet >= 0 ? '+' : ''}${formatMoney(gNet)}</span>` : ''}
+                <div class="work-card-qty">
+                  <span class="badge badge-amber">${escapeHtml(qtySummary)}</span>
+                  <div style="font-size:0.7rem;color:var(--text-muted);font-weight:700;margin-top:3px;">${escapeHtml(taskSummary)} ▾</div>
+                </div>
               </div>
 
-              ${g.isRework ? `
-                <div class="item-meta" style="margin-top:6px;">
-                  <span class="badge badge-red">Mistake by: ${escapeHtml(g.mistakeByWorker || 'Not specified')}</span>
-                  <span class="badge badge-slate">No Billing Profit</span>
-                </div>
-              ` : (g.isFinishing ? `
-                <div class="item-meta" style="margin-top:6px;">
-                  <span class="badge badge-purple">Finishing Work • No Billing Profit</span>
-                </div>
-              ` : '')}
-
-              ${isMulti ? `
-                <div class="group-sub-list">
-                  ${g.items.map((it) => {
-                    const rInc = (it.isRework || it.isFinishing) ? 0 : (Number(it.earnedIncome) || 0);
-                    const rWage = getProgressLabourCost(it, allocMap);
-                    return `
-                    <div class="group-sub-item">
-                      <span><strong>${escapeHtml(it.workTypeName || it.task || 'Work')}</strong> (${formatNum(it.quantity)} ${escapeHtml(it.unit || '')})</span>
-                      <span>${formatNum(it.hoursWorked || 0)}h${showMoney ? ` • <strong class="text-green">${formatMoney(rInc)}</strong>${rWage > 0 ? ` • <strong class="text-red">-${formatMoney(rWage)}</strong>` : ''}` : ''}</span>
-                    </div>
-                  `;
-                  }).join('')}
-                </div>
-              ` : `
-                <div class="item-meta">
-                  <span class="badge badge-blue">${escapeHtml(g.items[0].workTypeName || g.items[0].task || 'Work')}</span>
-                  <span class="badge badge-amber">${formatNum(g.items[0].quantity)} ${escapeHtml(g.items[0].unit || '')}</span>
-                  <span class="badge badge-slate">${formatNum(gHours)}h</span>
-                </div>
-              `}
-
-              ${showMoney ? `
-                <div class="item-meta profit-sensitive" style="margin-top:7px;">
-                  <span class="badge badge-slate">Earned: ${formatMoney(gIncome)}</span>
-                  <span class="badge ${gWage > 0 ? 'badge-red' : 'badge-slate'}">Wage: ${gWage > 0 ? '-' : ''}${formatMoney(gWage)}${isSplit ? ` (Split ${firstAlloc.jobCount} jobs)` : ''}</span>
-                </div>
-              ` : ''}
-
-              ${g.coWorker ? `<div class="item-meta" style="margin-top:6px;"><span class="badge badge-blue">Split ${g.splitPct || 50}% w/ ${escapeHtml(g.coWorker)}</span></div>` : ''}
-
-              ${(g.sourceNote || g.remarks) ? `
-                <div>
-                  <button type="button" class="note-toggle-btn" data-action="toggle-prog-note" data-id="${escapeHtml(g.groupId)}">Note ▾</button>
-                  <div class="note-collapsible" id="prog-note-${escapeHtml(g.groupId)}">
-                    ${g.remarks ? `<div>${escapeHtml(g.remarks)}</div>` : ''}
-                    ${g.sourceNote ? `<span class="orig-line">Original: ${escapeHtml(g.sourceNote)}</span>` : ''}
+              <div class="work-card-details" id="wdet-${escapeHtml(cardDomId)}">
+                ${isMulti ? `
+                  <div class="group-sub-list" style="margin-top:0;margin-bottom:8px;">
+                    ${g.items.map((it) => `
+                      <div class="group-sub-item">
+                        <span><strong>${escapeHtml(it.workTypeName || it.task || 'Work')}</strong></span>
+                        <span>${formatNum(it.quantity)} ${escapeHtml(it.unit || '')}</span>
+                      </div>
+                    `).join('')}
                   </div>
-                </div>
-              ` : ''}
-              <div class="item-footer">
-                <span class="item-date">${escapeHtml(g.date)}${isMulti ? ` • ${g.items.length} tasks` : ''}</span>
-                <div class="card-actions">
-                  <button type="button" class="btn-mini btn-edit" data-action="edit-progress-group" data-id="${escapeHtml(g.groupId)}">Edit</button>
-                  <button type="button" class="btn-mini btn-delete" data-action="del-progress-group" data-id="${escapeHtml(g.groupId)}">Delete</button>
+                ` : ''}
+
+                ${g.isRework ? `<div class="item-meta" style="margin-top:0;margin-bottom:6px;"><span class="badge badge-red">Mistake by: ${escapeHtml(g.mistakeByWorker || 'Not specified')}</span><span class="badge badge-slate">0 Billing Profit</span></div>` : ''}
+
+                ${showMoney ? `
+                  <div class="item-meta profit-sensitive" style="margin-top:0;margin-bottom:8px;">
+                    <span class="badge badge-slate">Earned: ${formatMoney(gIncome)}</span>
+                    <span class="badge badge-red">Wage: -${formatMoney(gWage)}</span>
+                    <span class="badge ${gNet >= 0 ? 'badge-green' : 'badge-red'}">Net: ${gNet >= 0 ? '+' : ''}${formatMoney(gNet)}</span>
+                  </div>
+                ` : ''}
+
+                ${g.remarks ? `<div style="font-size:0.76rem;color:var(--text-secondary);margin-bottom:4px;">Note: ${escapeHtml(g.remarks)}</div>` : ''}
+                ${g.sourceNote ? `<div style="font-size:0.7rem;color:var(--text-muted);font-family:ui-monospace,monospace;background:var(--bg-subtle);padding:5px 7px;border-radius:6px;margin-bottom:8px;">Original: ${escapeHtml(g.sourceNote)}</div>` : ''}
+
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <span class="item-date">${escapeHtml(g.date)}</span>
+                  <div class="card-actions">
+                    <button type="button" class="btn-mini btn-edit" data-action="edit-progress-group" data-id="${escapeHtml(g.groupId)}">Edit</button>
+                    <button type="button" class="btn-mini btn-delete" data-action="del-progress-group" data-id="${escapeHtml(g.groupId)}">Delete</button>
+                  </div>
                 </div>
               </div>
             </div>
           `;
         }).join('');
+      }
+
+      function renderProgress() {
+        const dt = state.filters.progDate;
+        const allD = state.filters.progAllDates;
+
+        // Sync both Today & Work date bars
+        ['prog-date-input', 'work-date-input'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = dt;
+        });
+        ['prog-all-dates', 'work-all-dates'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle('active', allD);
+        });
+
+        const filtered = allD ? state.progress : state.progress.filter((p) => p.date === dt);
+
+        // Today Hero KPIs
+        const dayAtt = (state.attendance || []).filter((a) => a.date === dt && a.status !== 'absent');
+        const activeWorkersFromProg = new Set(filtered.map((p) => p.worker).filter(Boolean));
+        const crewCount = (!allD && dayAtt.length > 0) ? dayAtt.length : activeWorkersFromProg.size;
+
+        const mPeriod = allD ? computePeriodMetrics('lifetime') : computePeriodMetrics('day', dt);
+        const crewEl = document.getElementById('today-kpi-crew');
+        const areaEl = document.getElementById('today-kpi-area');
+        const netEl = document.getElementById('today-kpi-net');
+        if (crewEl) crewEl.textContent = String(crewCount);
+        if (areaEl) areaEl.textContent = summarizeAreas(filtered);
+        if (netEl) {
+          netEl.textContent = `${mPeriod.netProfit >= 0 ? '+' : ''}${formatMoney(mPeriod.netProfit)}`;
+          netEl.className = `today-stat-val ${mPeriod.netProfit >= 0 ? 'val-green' : 'val-red'}`;
+        }
+
+        const feedTitle = document.getElementById('today-feed-title');
+        const feedCount = document.getElementById('today-feed-count');
+        if (feedTitle) feedTitle.textContent = allD ? 'All Work Logs' : (dt === todayStr() ? "Today's Work Log" : `Work Log (${dt})`);
+        if (feedCount) feedCount.textContent = `${filtered.length}`;
+
+        const todayList = document.getElementById('today-work-list');
+        if (todayList) todayList.innerHTML = buildMinimalWorkCardsHtml(filtered, 'td');
+
+        const workList = document.getElementById('prog-list');
+        if (workList) workList.innerHTML = buildMinimalWorkCardsHtml(filtered, 'wk');
+      }
+
+      /* --- TAB 2: CREW ROLL-CALL (1-Tap Attendance & Daily Wage) --- */
+      function getCrewRecord(dateStr, workerName) {
+        return (state.attendance || []).find((a) =>
+          a.date === dateStr && (a.worker || '').trim().toLowerCase() === (workerName || '').trim().toLowerCase()
+        ) || null;
+      }
+
+      async function setCrewAttendance(dateStr, workerObj, status) {
+        if (!canEditApp()) { showToast('View-only mode: editing disabled'); return; }
+        const existing = getCrewRecord(dateStr, workerObj.name);
+        const base10h = Number(workerObj.dailyWage) || 0;
+        let hours = 0, wage = 0;
+        if (status === 'full') { hours = 10; wage = base10h; }
+        else if (status === 'half') { hours = 5; wage = Number((base10h * 0.5).toFixed(currencyDecimals())); }
+        else if (status === 'ot') { hours = 12; wage = Number((base10h * 1.2).toFixed(currencyDecimals())); }
+        else { hours = 0; wage = 0; }
+
+        const now = new Date().toISOString();
+        await DB.put('attendance', {
+          id: existing ? existing.id : `att_${dateStr}_${workerObj.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_')}`,
+          date: dateStr,
+          worker: workerObj.name,
+          designation: workerObj.designation || 'Tile Mason (TM)',
+          status,
+          hours,
+          wage,
+          createdAt: existing ? (existing.createdAt || now) : now,
+          updatedAt: now
+        });
+        await onDataChanged();
+        renderAll();
+      }
+
+      function renderCrew() {
+        const dt = state.filters.progDate || todayStr();
+        const inp = document.getElementById('crew-date-input');
+        if (inp) inp.value = dt;
+
+        const workers = state.settings.workers || [];
+        let presentCount = 0, totalHrs = 0, totalWage = 0;
+
+        const cardsHtml = workers.map((w, idx) => {
+          const rec = getCrewRecord(dt, w.name);
+          const st = rec ? rec.status : '';
+          if (rec && rec.status !== 'absent') {
+            presentCount++;
+            totalHrs += Number(rec.hours) || 0;
+            totalWage += Number(rec.wage) || 0;
+          }
+          const desigShort = w.designation ? (w.designation.includes('TM') ? 'TM' : w.designation) : 'Worker';
+          const showMoney = canSeeProfit();
+          const wageTxt = rec && rec.status !== 'absent'
+            ? formatMoney(rec.wage)
+            : `${formatMoney(w.dailyWage || 0)}/10h`;
+
+          return `
+            <div class="crew-card">
+              <div class="crew-card-top">
+                <div>
+                  <strong style="font-size:0.94rem;">${escapeHtml(w.name)}</strong>
+                  <span class="badge badge-slate" style="margin-left:5px;font-size:0.67rem;">${escapeHtml(desigShort)}</span>
+                </div>
+                ${showMoney ? `<span class="badge ${rec && rec.status !== 'absent' ? 'badge-red' : 'badge-slate'} profit-sensitive">${escapeHtml(wageTxt)}</span>` : ''}
+              </div>
+              <div class="crew-pills">
+                <button type="button" class="crew-pill ${st === 'full' ? 'active-full' : ''}" data-action="crew-set" data-id="${idx}:full">10h Full</button>
+                <button type="button" class="crew-pill ${st === 'half' ? 'active-half' : ''}" data-action="crew-set" data-id="${idx}:half">5h Half</button>
+                <button type="button" class="crew-pill ${st === 'ot' ? 'active-ot' : ''}" data-action="crew-set" data-id="${idx}:ot">12h OT</button>
+                <button type="button" class="crew-pill ${st === 'absent' ? 'active-absent' : ''}" data-action="crew-set" data-id="${idx}:absent">Absent</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const pEl = document.getElementById('crew-kpi-present');
+        const hEl = document.getElementById('crew-kpi-hours');
+        const wEl = document.getElementById('crew-kpi-wage');
+        if (pEl) pEl.textContent = `${presentCount}/${workers.length}`;
+        if (hEl) hEl.textContent = `${formatNum(totalHrs)}h`;
+        if (wEl) wEl.textContent = formatMoney(totalWage);
+
+        const listEl = document.getElementById('crew-list');
+        if (listEl) {
+          listEl.innerHTML = workers.length
+            ? cardsHtml
+            : `<div class="empty-state"><p>No workers added yet</p><span>Tap "+ Manage Crew" to add your masons and helpers.</span></div>`;
+        }
       }
 
       /* --- TAB 2: FINANCE --- */
@@ -6157,18 +6469,28 @@
         return 'Tile Mason (TM)';
       }
 
+      function normalizeFlatCode(val) {
+        let s = (val || '').trim().toLowerCase();
+        s = s.replace(/^flat\s*[-:]?\s*/i, '');
+        // Normalize shorthand "fa", "fb", "fi" -> "a", "b", "i"
+        if (/^f([a-z0-9])$/i.test(s)) s = s.slice(1);
+        return s;
+      }
+
       function findMatchingLocation(building, flat, areaType) {
         const b = (building || '').trim().toLowerCase();
-        const f = (flat || '').trim().toLowerCase().replace(/^flat\s*/i, '');
+        const f = normalizeFlatCode(flat);
         const a = (areaType || '').trim().toLowerCase();
+        // Require at least a flat code to match a specific unit (prevents dumping into the first L7 flat!)
+        if (!f) return null;
         return state.locations.find((loc) => {
           const lb = (loc.building || '').trim().toLowerCase();
-          const lf = (loc.flat || '').trim().toLowerCase().replace(/^flat\s*/i, '');
+          const lf = normalizeFlatCode(loc.flat);
           const la = (loc.areaType || '').trim().toLowerCase();
           if (b && lb && lb !== b) return false;
-          if (f && lf !== f) return false;
+          if (lf !== f) return false;
           if (a && la !== a && !la.includes(a) && !a.includes(la)) return false;
-          return Boolean((b || f) && (f || a));
+          return true;
         }) || null;
       }
 
@@ -6407,7 +6729,8 @@
 
           // 5. PROGRESS / REWORK / FINISHING / UNIT COMPLETED LINE
           const bMatch = line.match(/\b(L\d+|GF|B\d+|level\s*\d+|floor\s*\d+)\b/i);
-          const fMatch = line.match(/\bflat\s*([a-z0-9-]+)\b/i) || line.match(/\bF([A-Z])\b/);
+          // Case-insensitive flat match: "flat a", "flat i", "FA", "fi", "F-I"
+          const fMatch = line.match(/\bflat\s*[-:]?\s*([a-z0-9-]+)\b/i) || line.match(/\bF[- ]?([a-z0-9])\b/i);
           const building = bMatch ? bMatch[1].toUpperCase().replace(/^LEVEL\s*/i, 'L').replace(/^FLOOR\s*/i, 'L') : '';
           const flat = fMatch ? `Flat ${fMatch[1].toUpperCase()}` : '';
 
@@ -6427,23 +6750,44 @@
           const isRework = /\b(rework|re-work|mistake|rectify|repair|redo|broken\s*replace)\b/i.test(low);
           const isFinishing = !isRework && /\b(finishing|finish|grout|grouting|silicone|cleaning|touch\s*up|touchup)\b/i.test(low);
 
-          // Match up to 2 Workers (supports "Rashed & Alam", "Rashed and Alam", plus 70/30 when one worked less)
+          // Match up to 2 Workers accurately (exact full name first, then unique non-generic name tokens)
+          const genericPrefixes = new Set(['md', 'md.', 'mohammad', 'mohammed', 'mohd', 'muhammad', 'sk', 'abdul', 'mr', 'khan', 'mia', 'hossain', 'islam', 'ahmed', 'uddin']);
           const matchedWorkers = [];
+          const claimedRanges = [];
+          const overlapsClaimed = (start, len) => claimedRanges.some(([s, e]) => start < e && (start + len) > s);
+
+          // Pass 1: Full worker names (longest first)
           for (const w of workersSorted) {
             const fullRx = new RegExp(`\\b${escapeRegExpStr(w.name)}\\b`, 'i');
             const mFull = line.match(fullRx);
-            if (mFull) {
+            if (mFull && !overlapsClaimed(mFull.index, mFull[0].length)) {
               matchedWorkers.push({ name: w.name, index: mFull.index });
-            } else {
-              const firstTok = w.name.split(/\s+/)[0];
-              if (firstTok && firstTok.length >= 3) {
-                const tokRx = new RegExp(`\\b${escapeRegExpStr(firstTok)}\\b`, 'i');
-                const mTok = line.match(tokRx);
-                if (mTok) matchedWorkers.push({ name: w.name, index: mTok.index });
-              }
+              claimedRanges.push([mFull.index, mFull.index + mFull[0].length]);
             }
           }
-          // Sort by position in the note and deduplicate
+          // Pass 2: Distinctive single-word tokens (only if token uniquely belongs to 1 worker)
+          const tokenToWorkers = {};
+          workersSorted.forEach((w) => {
+            w.name.split(/[\s.]+/).forEach((tok) => {
+              const tLow = tok.toLowerCase();
+              if (tLow.length >= 3 && !genericPrefixes.has(tLow)) {
+                if (!tokenToWorkers[tLow]) tokenToWorkers[tLow] = [];
+                if (!tokenToWorkers[tLow].includes(w.name)) tokenToWorkers[tLow].push(w.name);
+              }
+            });
+          });
+          Object.entries(tokenToWorkers).forEach(([tok, wNames]) => {
+            if (wNames.length !== 1) return; // Skip ambiguous tokens so we never pick the wrong person
+            const wName = wNames[0];
+            if (matchedWorkers.some((mw) => mw.name === wName)) return;
+            const tokRx = new RegExp(`\\b${escapeRegExpStr(tok)}\\b`, 'i');
+            const mTok = line.match(tokRx);
+            if (mTok && !overlapsClaimed(mTok.index, mTok[0].length)) {
+              matchedWorkers.push({ name: wName, index: mTok.index });
+              claimedRanges.push([mTok.index, mTok.index + mTok[0].length]);
+            }
+          });
+
           matchedWorkers.sort((a, b) => a.index - b.index);
           const uniqueWorkers = [];
           matchedWorkers.forEach((mw) => {
@@ -6505,6 +6849,7 @@
             const questions = [];
             if (!matchedWorker) questions.push('Worker name not found — select which worker did this work.');
             if (!locLabel) questions.push('Location/Flat not detected — confirm the unit.');
+            else if (!matchedLoc && (building || flat)) questions.push(`"${locLabel}" is not in your Units list yet — confirm to auto-add it.`);
             if (qty <= 0 && !isFinishing) questions.push('Quantity not found — enter work quantity.');
             if (workTypeAssumed && !isFinishing && !isRework) questions.push(`Work type defaulted to "${finalRate.name}" — change if needed.`);
 
@@ -7221,35 +7566,115 @@ Ordered for blade and drill
          11. EVENT BINDING & BOOTSTRAP
          ====================================================================== */
       function switchTab(tabName) {
+        if (tabName !== 'sync') state.lastMainTab = tabName;
         state.activeTab = tabName;
         document.querySelectorAll('.tab-view').forEach((s) => s.classList.toggle('active', s.id === `tab-${tabName}`));
         document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
-        const gearBtn = document.getElementById('header-settings-btn');
-        if (gearBtn) gearBtn.classList.toggle('active', tabName === 'sync');
-        document.getElementById('fab-add').classList.toggle('hidden', tabName === 'reports' || tabName === 'sync');
+        document.getElementById('fab-add').classList.toggle('hidden', tabName === 'crew' || tabName === 'insights' || tabName === 'sync');
+      }
+
+      function switchWorkSub(subName) {
+        state.activeWorkSub = subName;
+        document.querySelectorAll('#work-subtabs button').forEach((b) => b.classList.toggle('active', b.dataset.wsub === subName));
+        document.querySelectorAll('#tab-work .subtab-view').forEach((v) => v.classList.toggle('active', v.id === `wsub-${subName}`));
       }
 
       function switchMatSub(subName) {
         state.activeMatSub = subName;
         document.querySelectorAll('#mat-subtabs button').forEach((b) => b.classList.toggle('active', b.dataset.msub === subName));
-        document.querySelectorAll('.subtab-view').forEach((v) => v.classList.toggle('active', v.id === `msub-${subName}`));
+        document.querySelectorAll('#tab-stock .subtab-view').forEach((v) => v.classList.toggle('active', v.id === `msub-${subName}`));
+      }
+
+      function switchInsSub(subName) {
+        state.activeInsSub = subName;
+        document.querySelectorAll('#ins-subtabs button').forEach((b) => b.classList.toggle('active', b.dataset.isub === subName));
+        document.querySelectorAll('#tab-insights .subtab-view').forEach((v) => v.classList.toggle('active', v.id === `isub-${subName}`));
+      }
+
+      function openMenuSheet() {
+        const prof = getActiveRoleProfile();
+        const email = state.fb.user ? state.fb.user.email : (getCachedSession()?.email || 'Signed In');
+        openModal('ENASS SiteLog Pro Menu', `
+          <div style="background:var(--bg-header);color:#fff;border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div style="min-width:0;">
+              <div style="font-size:0.7rem;color:#93c5fd;text-transform:uppercase;font-weight:700;">${prof.isOwner ? 'Owner Account' : escapeHtml(prof.name)}</div>
+              <div style="font-size:0.86rem;font-weight:800;word-break:break-all;">${escapeHtml(email)}</div>
+            </div>
+            <span class="badge ${state.fb.user ? 'badge-green' : 'badge-amber'}">${state.fb.user ? 'Synced' : 'Offline'}</span>
+          </div>
+
+          ${prof.isOwner ? `
+            <button type="button" class="menu-sheet-btn" id="ms-rates">
+              <div>Work Prices, Designations &amp; Wages<span class="menu-sheet-sub">Edit tile rates, TM/Helper 8h→10h rates &amp; workers</span></div>
+              <span>›</span>
+            </button>
+          ` : ''}
+
+          <button type="button" class="menu-sheet-btn" id="ms-export">
+            <div>Export &amp; Share (.xlsx / PDF)<span class="menu-sheet-sub">Mobile Excel, PDF reports, full or specific dates</span></div>
+            <span>›</span>
+          </button>
+
+          ${prof.isOwner ? `
+            <button type="button" class="menu-sheet-btn" id="ms-settings">
+              <div>Cloud Sync, Backup &amp; Access Control<span class="menu-sheet-sub">Sync now, restore backup, Guest/Staff IDs &amp; settings</span></div>
+              <span>›</span>
+            </button>
+          ` : ''}
+
+          <button type="button" class="menu-sheet-btn" id="ms-logout" style="color:var(--danger-dark);border-color:#fecaca;background:#fef2f2;">
+            <div>Sign Out<span class="menu-sheet-sub" style="color:#991b1b;">Lock app &amp; return to login screen</span></div>
+            <span>›</span>
+          </button>
+        `);
+
+        const rBtn = document.getElementById('ms-rates');
+        if (rBtn) rBtn.onclick = () => { closeModal(); openRatesModal(); };
+        const eBtn = document.getElementById('ms-export');
+        if (eBtn) eBtn.onclick = () => { closeModal(); openExportCenterModal(); };
+        const sBtn = document.getElementById('ms-settings');
+        if (sBtn) sBtn.onclick = () => { closeModal(); switchTab('sync'); };
+        const lBtn = document.getElementById('ms-logout');
+        if (lBtn) lBtn.onclick = () => { closeModal(); document.getElementById('btn-fb-logout').click(); };
       }
 
       function bindEvents() {
         document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-        document.getElementById('header-sync-pill').addEventListener('click', () => switchTab('sync'));
-        document.getElementById('header-settings-btn').addEventListener('click', () => switchTab('sync'));
-        document.getElementById('btn-open-rates').addEventListener('click', openRatesModal);
+        document.getElementById('btn-open-menu').addEventListener('click', openMenuSheet);
+        document.getElementById('btn-sync-back').addEventListener('click', () => switchTab(state.lastMainTab || 'today'));
         document.getElementById('btn-open-quick-paste').addEventListener('click', openQuickPasteModal);
         document.getElementById('btn-open-global-search').addEventListener('click', openGlobalSearchModal);
 
+        document.querySelectorAll('#work-subtabs button').forEach((b) => b.addEventListener('click', () => switchWorkSub(b.dataset.wsub)));
         document.querySelectorAll('#mat-subtabs button').forEach((b) => b.addEventListener('click', () => switchMatSub(b.dataset.msub)));
+        document.querySelectorAll('#ins-subtabs button').forEach((b) => b.addEventListener('click', () => switchInsSub(b.dataset.isub)));
+
+        // Sync Work & Crew date bars with progDate
+        document.getElementById('work-date-input').addEventListener('change', (e) => { state.filters.progDate = e.target.value || todayStr(); state.filters.progAllDates = false; renderProgress(); renderCrew(); });
+        document.getElementById('work-prev-day').addEventListener('click', () => { state.filters.progDate = shiftDate(state.filters.progDate, -1); state.filters.progAllDates = false; renderProgress(); renderCrew(); });
+        document.getElementById('work-next-day').addEventListener('click', () => { state.filters.progDate = shiftDate(state.filters.progDate, 1); state.filters.progAllDates = false; renderProgress(); renderCrew(); });
+        document.getElementById('work-all-dates').addEventListener('click', () => { state.filters.progAllDates = !state.filters.progAllDates; renderProgress(); });
+
+        document.getElementById('crew-date-input').addEventListener('change', (e) => { state.filters.progDate = e.target.value || todayStr(); renderCrew(); renderProgress(); });
+        document.getElementById('crew-prev-day').addEventListener('click', () => { state.filters.progDate = shiftDate(state.filters.progDate, -1); renderCrew(); renderProgress(); });
+        document.getElementById('crew-next-day').addEventListener('click', () => { state.filters.progDate = shiftDate(state.filters.progDate, 1); renderCrew(); renderProgress(); });
+
+        document.getElementById('btn-crew-add-worker').addEventListener('click', openRatesModal);
+        document.getElementById('btn-crew-mark-all').addEventListener('click', async () => {
+          if (!canEditApp()) return;
+          const dt = state.filters.progDate || todayStr();
+          for (const w of (state.settings.workers || [])) {
+            await setCrewAttendance(dt, w, 'full');
+          }
+          showToast(`Marked all ${(state.settings.workers || []).length} workers Present (10h)`);
+        });
 
         document.getElementById('fab-add').addEventListener('click', () => {
-          if (state.activeTab === 'progress') openProgressForm();
-          else if (state.activeTab === 'finance') openExpenseForm();
-          else if (state.activeTab === 'units') openUnitForm();
-          else if (state.activeTab === 'materials') {
+          if (state.activeTab === 'today') openProgressForm();
+          else if (state.activeTab === 'work') {
+            if (state.activeWorkSub === 'units') openUnitForm();
+            else openProgressForm();
+          } else if (state.activeTab === 'stock') {
             if (state.activeMatSub === 'tiles') openTileSupplyForm();
             else if (state.activeMatSub === 'store') openStoreItemForm();
             else openOrderForm();
@@ -7296,10 +7721,10 @@ Ordered for blade and drill
         document.getElementById('modal-close').addEventListener('click', closeModal);
         formModal.addEventListener('click', (e) => { if (e.target === formModal) closeModal(); });
 
-        // Progress Date Bar
-        document.getElementById('prog-date-input').addEventListener('change', (e) => { state.filters.progDate = e.target.value || todayStr(); state.filters.progAllDates = false; renderProgress(); });
-        document.getElementById('prog-prev-day').addEventListener('click', () => { state.filters.progDate = shiftDate(state.filters.progDate, -1); state.filters.progAllDates = false; renderProgress(); });
-        document.getElementById('prog-next-day').addEventListener('click', () => { state.filters.progDate = shiftDate(state.filters.progDate, 1); state.filters.progAllDates = false; renderProgress(); });
+        // Today Date Bar (synced with Crew & Work)
+        document.getElementById('prog-date-input').addEventListener('change', (e) => { state.filters.progDate = e.target.value || todayStr(); state.filters.progAllDates = false; renderProgress(); renderCrew(); });
+        document.getElementById('prog-prev-day').addEventListener('click', () => { state.filters.progDate = shiftDate(state.filters.progDate, -1); state.filters.progAllDates = false; renderProgress(); renderCrew(); });
+        document.getElementById('prog-next-day').addEventListener('click', () => { state.filters.progDate = shiftDate(state.filters.progDate, 1); state.filters.progAllDates = false; renderProgress(); renderCrew(); });
         document.getElementById('prog-all-dates').addEventListener('click', () => { state.filters.progAllDates = !state.filters.progAllDates; renderProgress(); });
 
         // Finance Controls
@@ -7483,6 +7908,7 @@ Ordered for blade and drill
           state.materials = [];
           state.tileLogs = [];
           state.storeItems = [];
+          state.attendance = [];
           state.tombstones = [];
           state.localSnapshots = [];
           state.settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
@@ -7504,13 +7930,20 @@ Ordered for blade and drill
           const btn = e.target.closest('[data-action]');
           if (!btn) return;
           const action = btn.dataset.action, id = btn.dataset.id;
-          const readOnlyAllowed = ['toggle-unit-stats', 'toggle-prog-note', 'activate-guest', 'edit-guest', 'del-guest'];
+          const readOnlyAllowed = ['toggle-unit-stats', 'toggle-prog-note', 'toggle-work-card', 'activate-guest', 'edit-guest', 'del-guest'];
           if (!canEditApp() && !readOnlyAllowed.includes(action)) {
             showToast('View-only mode: editing disabled');
             return;
           }
 
-          if (action === 'toggle-prog-note') {
+          if (action === 'toggle-work-card') {
+            const det = document.getElementById(`wdet-${id}`);
+            if (det) det.classList.toggle('open');
+          } else if (action === 'crew-set') {
+            const [idxStr, st] = id.split(':');
+            const wObj = (state.settings.workers || [])[Number(idxStr)];
+            if (wObj) await setCrewAttendance(state.filters.progDate || todayStr(), wObj, st);
+          } else if (action === 'toggle-prog-note') {
             const box = document.getElementById(`prog-note-${id}`);
             if (box) {
               const isOpen = box.classList.toggle('open');
