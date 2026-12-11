@@ -2,11 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="ENASS SiteLog Pro v12 — offline-first construction site work, crew, materials and finance log.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; frame-src 'self' blob: https://*.firebaseapp.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b1120">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>ENASS — SiteLog Pro v11</title>
+  <title>ENASS — SiteLog Pro v12</title>
   <style>
     /* ==========================================================================
        1. DESIGN TOKENS & RESET (Exact ENASS v4 Navy/Blue/Silver Theme)
@@ -1530,6 +1535,11 @@
       .modal-backdrop { align-items: center; padding: 16px; }
       .modal-sheet { border-radius: 18px; }
     }
+    :focus-visible { outline: 3px solid rgba(29,140,248,.55); outline-offset: 2px; }
+    .list-limit-note { text-align:center; color:var(--text-muted); font-size:.78rem; font-weight:700; padding:10px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+    }
   </style>
 </head>
 <body class="auth-locked">
@@ -1550,7 +1560,7 @@
           </svg>
         </div>
         <div class="auth-wall-title">ENASS</div>
-        <div class="auth-wall-sub">SiteLog Pro • Authorized Sign In</div>
+        <div class="auth-wall-sub">SiteLog Pro v12 • Authorized Sign In</div>
       </div>
 
       <div id="auth-wall-loading" style="text-align:center;padding:18px 0;font-weight:700;color:var(--text-secondary);font-size:0.88rem;">
@@ -1617,7 +1627,7 @@
       </div>
       <div class="brand-text">
         <div class="brand-title">ENASS</div>
-        <div class="brand-subtitle">SiteLog Pro</div>
+        <div class="brand-subtitle">SiteLog Pro v12</div>
       </div>
     </div>
 
@@ -2098,7 +2108,7 @@
             <button type="button" class="btn btn-outline" id="btn-fb-logout">Log Out</button>
           </div>
           <div style="font-size:0.76rem;color:var(--text-muted);margin-top:8px;text-align:center;">
-            All site modules, Settings, and Deletions sync automatically in real time.
+            Only changed records sync automatically. Pending changes stay safely queued on this device while offline.
           </div>
         </div>
       </div>
@@ -2138,10 +2148,11 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">Owner Admin PIN (4–6 digits to lock Settings &amp; Owner Mode)</label>
+          <label class="form-label">Owner Admin PIN (4–6 digits, hashed on this device only)</label>
           <div class="inline-add" style="margin-top:0;">
-            <input type="password" inputmode="numeric" id="ac-owner-pin" maxlength="6" placeholder="e.g., 1234">
+            <input type="password" inputmode="numeric" id="ac-owner-pin" maxlength="6" autocomplete="new-password" placeholder="Set or change PIN">
             <button type="button" id="btn-save-owner-pin">Save PIN</button>
+            <button type="button" id="btn-clear-owner-pin">Clear</button>
           </div>
         </div>
 
@@ -2181,7 +2192,7 @@
         <div id="master-lists-container"></div>
 
         <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border-light);">
-          <button type="button" class="btn btn-danger" id="btn-clear-all-data">Clear All Local Data</button>
+          <button type="button" class="btn btn-danger" id="btn-clear-all-data">Clear Workspace Data (Device + Cloud)</button>
         </div>
       </div>
 
@@ -2313,8 +2324,8 @@
         tileSizes: ['600×600', '1200×600', '300×600', '800×800', '300×300', '600×1200', '400×400'],
         currency: 'BHD',
         accessControl: {
-          ownerPin: '',
-          users: []
+          users: [],
+          updatedAt: ''
         },
         updatedAt: ''
       };
@@ -2331,7 +2342,11 @@
       const DEFAULT_SYNC_META = {
         firebaseConfig: { ...DEFAULT_FIREBASE_CONFIG },
         lastSyncedAt: null,
-        pendingOfflineCount: 0
+        pendingOfflineCount: 0,
+        dirtyRecords: {},
+        settingsDirty: false,
+        workspaceUid: null,
+        v12SyncInitialized: false
       };
 
       const DB = {
@@ -2409,8 +2424,13 @@
 
             req.onsuccess = (e) => {
               this.instance = e.target.result;
+              this.instance.onversionchange = () => {
+                try { this.instance.close(); } catch (_) {}
+                showToast('App updated in another tab — please refresh this tab');
+              };
               resolve(this.instance);
             };
+            req.onblocked = () => reject(new Error('Database is open in another tab. Close other SiteLog tabs and refresh.'));
             req.onerror = (e) => reject(e.target.error);
           });
         },
@@ -2425,40 +2445,100 @@
             req.onerror = () => reject(req.error);
           });
         },
-        put(storeName, value) {
-          return new Promise((resolve, reject) => {
+        async put(storeName, value, options = {}) {
+          await new Promise((resolve, reject) => {
             const req = this.tx(storeName, 'readwrite').put(value);
             req.onsuccess = () => resolve(value);
             req.onerror = () => reject(req.error);
           });
+          if (DATA_STORES.includes(storeName) && value && value.id) {
+            upsertStateRecord(storeName, value);
+            if (!options.suppressDirty && !state.suppressDirtyTracking) markDirtyRecord(storeName, value.id, false);
+          }
+          return value;
         },
-        delete(storeName, key) {
-          return new Promise((resolve, reject) => {
+        async putMany(storeName, values, options = {}) {
+          const list = Array.isArray(values) ? values : [];
+          if (!list.length) return list;
+          await new Promise((resolve, reject) => {
+            const tx = this.instance.transaction(storeName, 'readwrite');
+            const os = tx.objectStore(storeName);
+            list.forEach((value) => os.put(value));
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+            tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted'));
+          });
+          if (DATA_STORES.includes(storeName)) {
+            list.forEach((value) => {
+              if (value && value.id) {
+                upsertStateRecord(storeName, value);
+                if (!options.suppressDirty && !state.suppressDirtyTracking) markDirtyRecord(storeName, value.id, false);
+              }
+            });
+          }
+          return list;
+        },
+        async delete(storeName, key, options = {}) {
+          await new Promise((resolve, reject) => {
             const req = this.tx(storeName, 'readwrite').delete(key);
             req.onsuccess = () => resolve();
             req.onerror = () => reject(req.error);
           });
+          if (DATA_STORES.includes(storeName)) {
+            removeStateRecord(storeName, key);
+            if (!options.suppressDirty && !state.suppressDirtyTracking) markDirtyRecord(storeName, key, true);
+          }
         },
-        clear(storeName) {
-          return new Promise((resolve, reject) => {
+        async deleteMany(storeName, keys, options = {}) {
+          const list = Array.isArray(keys) ? keys : [];
+          if (!list.length) return;
+          await new Promise((resolve, reject) => {
+            const tx = this.instance.transaction(storeName, 'readwrite');
+            const os = tx.objectStore(storeName);
+            list.forEach((key) => os.delete(key));
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+            tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted'));
+          });
+          if (DATA_STORES.includes(storeName)) {
+            list.forEach((key) => {
+              removeStateRecord(storeName, key);
+              if (!options.suppressDirty && !state.suppressDirtyTracking) markDirtyRecord(storeName, key, true);
+            });
+          }
+        },
+        async clear(storeName) {
+          await new Promise((resolve, reject) => {
             const req = this.tx(storeName, 'readwrite').clear();
             req.onsuccess = () => resolve();
             req.onerror = () => reject(req.error);
           });
+          if (DATA_STORES.includes(storeName)) {
+            state[storeName] = [];
+            invalidateDataCaches();
+          }
         },
-        async saveSetting(key, value) {
+        async saveSetting(key, value, options = {}) {
           await this.put('settings', { key, value });
+          state.settings[key] = value;
+          invalidateDataCaches();
+          if (!options.suppressDirty && !state.suppressDirtyTracking) markSettingsDirty();
         },
         async saveSyncMeta(key, value) {
           await this.put('syncMeta', { key, value });
+          state.syncMeta[key] = value;
         },
         async recordTombstone(storeName, id) {
-          await this.put('tombstones', {
+          const tomb = {
             key: `${storeName}::${id}`,
             store: storeName,
             id,
             deletedAt: new Date().toISOString()
-          });
+          };
+          await this.put('tombstones', tomb);
+          const idx = state.tombstones.findIndex((t) => t.key === tomb.key);
+          if (idx >= 0) state.tombstones[idx] = tomb; else state.tombstones.push(tomb);
+          markDirtyRecord(storeName, id, true);
         }
       };
 
@@ -2497,6 +2577,17 @@
           sdk: null
         },
         isSyncing: false,
+        dataVersion: 0,
+        dirtyRecords: {},
+        settingsDirty: false,
+        suppressDirtyTracking: false,
+        applyingRemote: false,
+        remoteInitialStores: {},
+        metricsCache: {},
+        wageAllocCache: null,
+        unitIndexCache: null,
+        renderTimer: null,
+        lastFocusedElement: null,
         completedOrdersOpen: false,
         fbConfigOpen: false,
         guideOpen: false,
@@ -2572,7 +2663,10 @@
       }
 
       function uid(prefix) {
-        return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          return `${prefix}_${window.crypto.randomUUID()}`;
+        }
+        return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
       }
 
       function escapeHtml(str) {
@@ -2588,6 +2682,7 @@
       function xmlEscape(str) {
         if (str === null || str === undefined) return '';
         return String(str)
+          .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '')
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
@@ -2722,7 +2817,7 @@
           };
         }
         // 2. Owner or Same-Device Local Guest Lock
-        const ac = state.settings.accessControl || { ownerPin: '', users: [] };
+        const ac = sanitizeAccessControl(state.settings.accessControl);
         if (!state.activeRoleUserId || state.activeRoleUserId === 'OWNER') {
           return {
             id: 'OWNER',
@@ -2757,6 +2852,229 @@
         const p = getActiveRoleProfile();
         return Boolean(p.isOwner || !p.hideProfit);
       }
+
+      /* --- v12: PERMISSION GUARDS, LOCAL PIN HASHES, DIRTY SYNC QUEUE --- */
+      function requireEdit(actionLabel = 'editing') {
+        if (canEditApp()) return true;
+        showToast(`View-only mode: ${actionLabel} is disabled`);
+        return false;
+      }
+      function requireOwner(actionLabel = 'this action') {
+        if (getActiveRoleProfile().isOwner) return true;
+        showToast(`Owner mode required for ${actionLabel}`);
+        return false;
+      }
+      function canAccessFinance() {
+        const prof = getActiveRoleProfile();
+        return Boolean(prof.isOwner || (!prof.hideProfit && prof.tabs && prof.tabs.finance));
+      }
+      function requireFinance(actionLabel = 'finance editing') {
+        if (canAccessFinance() && canEditApp()) return true;
+        showToast(`Finance access required for ${actionLabel}`);
+        return false;
+      }
+
+      function getPinHashes() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem('sitelog_pin_hashes_v12') || '{}');
+          return { owner: parsed.owner || '', users: parsed.users || {} };
+        } catch (_) { return { owner: '', users: {} }; }
+      }
+      function savePinHashes(hashes) {
+        try { localStorage.setItem('sitelog_pin_hashes_v12', JSON.stringify(hashes)); } catch (_) {}
+      }
+      function getPinSalt() {
+        let salt = '';
+        try { salt = localStorage.getItem('sitelog_pin_salt_v12') || ''; } catch (_) {}
+        if (!salt) {
+          salt = (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : `${Date.now()}_${Math.random()}`;
+          try { localStorage.setItem('sitelog_pin_salt_v12', salt); } catch (_) {}
+        }
+        return salt;
+      }
+      async function hashPin(pin) {
+        const text = `${getPinSalt()}::${String(pin || '')}`;
+        if (window.crypto && window.crypto.subtle) {
+          const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+          return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+        }
+        // Fallback only for very old browsers; still avoids storing the PIN itself.
+        let h1 = 0x811c9dc5, h2 = 0x01000193;
+        for (let i = 0; i < text.length; i++) {
+          h1 = Math.imul(h1 ^ text.charCodeAt(i), 0x01000193) >>> 0;
+          h2 = Math.imul(h2 + text.charCodeAt(i), 0x85ebca6b) >>> 0;
+        }
+        return `fallback_${h1.toString(16)}_${h2.toString(16)}`;
+      }
+      function hasLocalPin(kind, id = '') {
+        const hashes = getPinHashes();
+        return kind === 'owner' ? Boolean(hashes.owner) : Boolean(id && hashes.users[id]);
+      }
+      async function setLocalPin(kind, id, pin) {
+        const hashes = getPinHashes();
+        const value = pin ? await hashPin(pin) : '';
+        if (kind === 'owner') hashes.owner = value;
+        else if (id) {
+          if (value) hashes.users[id] = value; else delete hashes.users[id];
+        }
+        savePinHashes(hashes);
+      }
+      async function verifyLocalPin(kind, id, pin) {
+        const hashes = getPinHashes();
+        const expected = kind === 'owner' ? hashes.owner : (id ? hashes.users[id] : '');
+        if (!expected) return true;
+        return (await hashPin(pin || '')) === expected;
+      }
+      async function migratePlaintextPins(settingsObj) {
+        const ac = settingsObj && settingsObj.accessControl;
+        if (!ac || typeof ac !== 'object') return false;
+        let changed = false;
+        if (ac.ownerPin) {
+          if (!hasLocalPin('owner')) await setLocalPin('owner', '', ac.ownerPin);
+          delete ac.ownerPin;
+          changed = true;
+        }
+        if (Array.isArray(ac.users)) {
+          for (const user of ac.users) {
+            if (user && user.pin) {
+              if (user.id && !hasLocalPin('user', user.id)) await setLocalPin('user', user.id, user.pin);
+              delete user.pin;
+              changed = true;
+            }
+          }
+        }
+        return changed;
+      }
+      function sanitizeAccessControl(ac) {
+        const source = (ac && typeof ac === 'object') ? ac : {};
+        return {
+          users: (Array.isArray(source.users) ? source.users : []).map((u) => {
+            const clean = { ...(u || {}) };
+            delete clean.pin;
+            return clean;
+          }),
+          updatedAt: source.updatedAt || ''
+        };
+      }
+      function sanitizeSettings(settingsObj, includeAccessControl = false) {
+        const clean = JSON.parse(JSON.stringify(settingsObj || {}));
+        if (includeAccessControl) clean.accessControl = sanitizeAccessControl(clean.accessControl);
+        else delete clean.accessControl;
+        return clean;
+      }
+      function normalizeSettings(settingsObj) {
+        const source = (settingsObj && typeof settingsObj === 'object') ? settingsObj : {};
+        const out = { ...JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), ...source };
+        out.workers = (Array.isArray(source.workers) ? source.workers : DEFAULT_SETTINGS.workers)
+          .filter((w) => w && (typeof w === 'string' || w.name))
+          .map((w) => typeof w === 'string'
+            ? { name: w, dailyWage: 0, designation: 'Tile Mason (TM)' }
+            : { name: String(w.name), dailyWage: Math.max(0, Number(w.dailyWage) || 0), designation: w.designation || 'Tile Mason (TM)' });
+        out.workRates = (Array.isArray(source.workRates) ? source.workRates : DEFAULT_SETTINGS.workRates)
+          .filter((r) => r && r.name)
+          .map((r, idx) => ({ id: r.id || `wr_${idx}`, name: String(r.name), rate: Math.max(0, Number(r.rate) || 0), unit: r.unit || 'sq.m' }));
+        ['designations','expenseCategories','areaTypes','units','tileSizes'].forEach((key) => {
+          out[key] = (Array.isArray(source[key]) && source[key].length ? source[key] : DEFAULT_SETTINGS[key])
+            .map((v) => String(v)).filter(Boolean);
+        });
+        out.designationRates = (source.designationRates && typeof source.designationRates === 'object')
+          ? source.designationRates : { ...DEFAULT_SETTINGS.designationRates };
+        out.currency = typeof source.currency === 'string' && source.currency ? source.currency : 'BHD';
+        out.accessControl = sanitizeAccessControl(source.accessControl);
+        out.updatedAt = source.updatedAt || '';
+        return out;
+      }
+
+      function invalidateDataCaches() {
+        state.dataVersion += 1;
+        state.metricsCache = {};
+        state.wageAllocCache = null;
+        state.unitIndexCache = null;
+      }
+      function sortStateStore(storeName) {
+        const list = state[storeName];
+        if (!Array.isArray(list)) return;
+        if (storeName === 'locations') list.sort((a,b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+        else if (['progress','expenses','incomes','storeItems'].includes(storeName)) list.sort((a,b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
+        else if (storeName === 'materials') list.sort((a,b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+        else if (storeName === 'tileLogs') list.sort((a,b) => (b.updatedAt || b.date || '').localeCompare(a.updatedAt || a.date || ''));
+        else if (storeName === 'attendance') list.sort((a,b) => (b.date || '').localeCompare(a.date || ''));
+      }
+      function upsertStateRecord(storeName, value) {
+        if (!Array.isArray(state[storeName])) state[storeName] = [];
+        const idx = state[storeName].findIndex((x) => x.id === value.id);
+        if (idx >= 0) state[storeName][idx] = value; else state[storeName].push(value);
+        sortStateStore(storeName);
+        invalidateDataCaches();
+      }
+      function removeStateRecord(storeName, id) {
+        if (!Array.isArray(state[storeName])) return;
+        state[storeName] = state[storeName].filter((x) => x.id !== id);
+        invalidateDataCaches();
+      }
+      let dirtyPersistTimer = null;
+      function persistDirtyQueue() {
+        clearTimeout(dirtyPersistTimer);
+        dirtyPersistTimer = setTimeout(async () => {
+          try {
+            await DB.saveSyncMeta('dirtyRecords', state.dirtyRecords);
+            await DB.saveSyncMeta('settingsDirty', state.settingsDirty);
+            await DB.saveSyncMeta('pendingOfflineCount', getPendingSyncCount());
+          } catch (_) {}
+          updateSyncBadgeUI();
+        }, 60);
+      }
+      function getPendingSyncCount() {
+        return Object.keys(state.dirtyRecords || {}).length + (state.settingsDirty ? 1 : 0);
+      }
+      function markDirtyRecord(storeName, id, deleted = false) {
+        if (!storeName || !id) return;
+        state.dirtyRecords[`${storeName}::${id}`] = {
+          store: storeName, id, deleted: Boolean(deleted), queuedAt: new Date().toISOString()
+        };
+        persistDirtyQueue();
+      }
+      function markSettingsDirty() {
+        state.settingsDirty = true;
+        persistDirtyQueue();
+      }
+      function scheduleRenderAll(delay = 80) {
+        clearTimeout(state.renderTimer);
+        state.renderTimer = setTimeout(() => renderAll(), delay);
+      }
+      async function clearLocalWorkspaceData(options = {}) {
+        const keepQueue = Boolean(options.keepQueue);
+        detachFirestoreListeners();
+        state.suppressDirtyTracking = true;
+        try {
+          for (const storeName of DATA_STORES) await DB.clear(storeName);
+          await DB.clear('settings');
+          await DB.clear('localSnapshots');
+          if (!keepQueue) {
+            await DB.clear('tombstones');
+            state.tombstones = [];
+            state.dirtyRecords = {};
+            state.settingsDirty = false;
+          }
+        } finally {
+          state.suppressDirtyTracking = false;
+        }
+        state.localSnapshots = [];
+        state.settings = normalizeSettings({});
+        state.activeRoleUserId = 'OWNER';
+        state.remoteStaffProfile = null;
+        try { localStorage.removeItem('sitelog_active_role_id'); } catch (_) {}
+        invalidateDataCaches();
+        await loadAllData();
+        if (!keepQueue) {
+          state.dirtyRecords = {};
+          state.settingsDirty = false;
+          await DB.saveSyncMeta('dirtyRecords', {});
+          await DB.saveSyncMeta('settingsDirty', false);
+          await DB.saveSyncMeta('pendingOfflineCount', 0);
+        }
+      }
+
 
       function applyRolePermissionsUI() {
         const prof = getActiveRoleProfile();
@@ -2822,6 +3140,10 @@
 
       /* --- v7 SMART DAILY WAGE ALLOCATION ENGINE (1 Daily Wage Cap + Pro-Rata Split) --- */
       function buildDailyWageAllocationMap(progList = state.progress) {
+        const useCache = progList === state.progress;
+        if (useCache && state.wageAllocCache && state.wageAllocCache.version === state.dataVersion) {
+          return state.wageAllocCache.map;
+        }
         const map = new Map(); // progress.id -> { allocatedWage, dailyWageTotal, jobCount, shiftMultiplier }
         const byDayWorker = {};
 
@@ -2838,7 +3160,19 @@
         Object.values(byDayWorker).forEach((entries) => {
           const workerName = entries[0].worker || '';
           const wObj = getWorkerObj(workerName);
-          const baseDailyWage = wObj ? (Number(wObj.dailyWage) || 0) : 0;
+          // v12: use the wage snapshot saved with the work. Changing today's
+          // wage must not rewrite historical profit. Legacy records derive
+          // their base wage from the labourCost saved at entry time.
+          const snapshotEntry = entries.find((e) => Number(e.dailyWageSnapshot) > 0);
+          let baseDailyWage = snapshotEntry ? Number(snapshotEntry.dailyWageSnapshot) : 0;
+          if (!baseDailyWage) {
+            const legacy = entries.find((e) => Number(e.labourCost) > 0);
+            if (legacy) {
+              const legacyMult = Number(legacy.wageMultiplier);
+              baseDailyWage = Number(legacy.labourCost) / (legacyMult > 0 ? legacyMult : 1);
+            }
+          }
+          if (!baseDailyWage) baseDailyWage = wObj ? (Number(wObj.dailyWage) || 0) : 0;
 
           // Determine day shift multiplier: default 1.0 (Full Day). If user explicitly set Half Day (0.5), Overtime (1.5), or No Wage (0), respect the highest multiplier logged for that day.
           let maxMult = 0;
@@ -2888,6 +3222,7 @@
           });
         });
 
+        if (useCache) state.wageAllocCache = { version: state.dataVersion, map };
         return map;
       }
 
@@ -2914,6 +3249,8 @@
       }
 
       function computePeriodMetrics(tf, refDate = todayStr(), fromDate = '', toDate = '') {
+        const cacheKey = `${state.dataVersion}|${tf}|${refDate || ''}|${fromDate}|${toDate}`;
+        if (state.metricsCache[cacheKey]) return state.metricsCache[cacheKey];
         const today = refDate || todayStr();
         const weekStart = shiftDate(today, -6);
         const monthPrefix = today.slice(0, 7);
@@ -2980,7 +3317,7 @@
           catTotals['Worker Wages (Auto)'] = (catTotals['Worker Wages (Auto)'] || 0) + autoWageTotal;
         }
 
-        return {
+        const result = {
           workAreaStr: summarizeAreas(prog),
           totalIncome,
           totalExpense,
@@ -2990,18 +3327,37 @@
           prog,
           exps
         };
+        state.metricsCache[cacheKey] = result;
+        return result;
       }
 
       /* ======================================================================
          5. AUDIT FIX #3: AUTHORITATIVE LABOUR COST (NO DOUBLE-COUNTING)
          ====================================================================== */
+      function getProgressForUnit(unit) {
+        if (!state.unitIndexCache || state.unitIndexCache.version !== state.dataVersion) {
+          const byId = new Map();
+          const byLabel = new Map();
+          state.progress.forEach((p) => {
+            if (p.locationId) {
+              if (!byId.has(p.locationId)) byId.set(p.locationId, []);
+              byId.get(p.locationId).push(p);
+            } else if (p.locationLabel) {
+              if (!byLabel.has(p.locationLabel)) byLabel.set(p.locationLabel, []);
+              byLabel.get(p.locationLabel).push(p);
+            }
+          });
+          state.unitIndexCache = { version: state.dataVersion, byId, byLabel };
+        }
+        const unitLabel = getLocationLabel(unit);
+        return [
+          ...(unit.id ? (state.unitIndexCache.byId.get(unit.id) || []) : []),
+          ...(state.unitIndexCache.byLabel.get(unitLabel) || [])
+        ];
+      }
       function computeUnitStats(unit) {
         const unitLabel = getLocationLabel(unit);
-
-        const matchedProg = state.progress.filter((p) =>
-          (p.locationId && p.locationId === unit.id) ||
-          (!p.locationId && p.locationLabel === unitLabel)
-        );
+        const matchedProg = getProgressForUnit(unit);
 
         const workerSet = new Set();
         const daySet = new Set();
@@ -3084,6 +3440,7 @@
       function buildExportPayload() {
         return {
           app: 'ENASS SiteLog Pro',
+          appVersion: '12.0',
           schemaVersion: DB_VERSION,
           exportedAt: new Date().toISOString(),
           data: {
@@ -3095,7 +3452,7 @@
             tileLogs: state.tileLogs,
             storeItems: state.storeItems,
             attendance: state.attendance,
-            settings: state.settings
+            settings: sanitizeSettings(state.settings, true)
           }
         };
       }
@@ -3377,7 +3734,20 @@
         const restoreIdx = sheetEls.findIndex((s) => s.getAttribute('name') === 'App_Restore_Data');
         if (restoreIdx === -1) throw new Error('App_Restore_Data sheet not found in .xlsx');
 
-        const sheetXml = await readZipText(`xl/worksheets/sheet${restoreIdx + 1}.xml`);
+        let sheetPath = `xl/worksheets/sheet${restoreIdx + 1}.xml`;
+        const relsXml = await readZipText('xl/_rels/workbook.xml.rels');
+        if (relsXml) {
+          const relDoc = parser.parseFromString(relsXml, 'application/xml');
+          const relId = sheetEls[restoreIdx].getAttribute('r:id') || sheetEls[restoreIdx].getAttribute('id');
+          const relEl = Array.from(relDoc.getElementsByTagName('Relationship'))
+            .find((el) => el.getAttribute('Id') === relId);
+          const target = relEl && relEl.getAttribute('Target');
+          if (target) {
+            sheetPath = target.startsWith('/') ? target.slice(1)
+              : (target.startsWith('xl/') ? target : `xl/${target.replace(/^\.\//, '')}`);
+          }
+        }
+        const sheetXml = await readZipText(sheetPath);
         if (!sheetXml) throw new Error('Restore sheet XML missing');
         const shDoc = parser.parseFromString(sheetXml, 'application/xml');
         const rows = Array.from(shDoc.getElementsByTagName('row'));
@@ -3627,57 +3997,173 @@
         if (!parsed || typeof parsed !== 'object' || !parsed.data || typeof parsed.data !== 'object') {
           throw new Error('Invalid backup format: missing data object');
         }
+        const numericFields = ['quantity','amount','rate','dailyWage','hoursWorked','hours','wage','earnedIncome','labourCost','providedQty','actualFoundQty','balanceQty','damagedQty'];
         for (const store of DATA_STORES) {
           if (parsed.data[store] !== undefined && !Array.isArray(parsed.data[store])) {
             throw new Error(`Invalid backup format: "${store}" must be an array`);
           }
           const arr = parsed.data[store] || [];
+          const seen = new Set();
           for (const item of arr) {
-            if (!item || typeof item !== 'object' || !item.id) {
+            if (!item || typeof item !== 'object' || !item.id || typeof item.id !== 'string') {
               throw new Error(`Invalid record found in "${store}" (missing id)`);
+            }
+            if (seen.has(item.id)) throw new Error(`Duplicate record id "${item.id}" in "${store}"`);
+            seen.add(item.id);
+            if (item.date !== undefined && item.date !== null && item.date !== '' &&
+                !/^\d{4}-\d{2}-\d{2}$/.test(String(item.date))) {
+              throw new Error(`Invalid date in "${store}" record ${item.id}`);
+            }
+            for (const field of numericFields) {
+              if (item[field] !== undefined && item[field] !== null && item[field] !== '') {
+                const n = Number(item[field]);
+                if (!Number.isFinite(n) || n < 0) {
+                  throw new Error(`Invalid ${field} in "${store}" record ${item.id}`);
+                }
+              }
             }
           }
         }
-        if (parsed.data.settings && typeof parsed.data.settings !== 'object') {
+        if (parsed.data.settings !== undefined &&
+            (!parsed.data.settings || typeof parsed.data.settings !== 'object' || Array.isArray(parsed.data.settings))) {
           throw new Error('Invalid backup format: settings must be an object');
         }
         return true;
       }
 
+      async function fetchCloudRecordIds(workspaceUid) {
+        const result = {};
+        DATA_STORES.forEach((storeName) => { result[storeName] = new Set(); });
+        if (!state.fb.user || !state.fb.db || !state.fb.sdk || !navigator.onLine) return result;
+        const { collection, getDocs } = state.fb.sdk.fsMod;
+        for (const storeName of DATA_STORES) {
+          const snap = await getDocs(collection(state.fb.db, 'users', workspaceUid, 'sitelog', 'data', storeName));
+          snap.docs.forEach((docSnap) => result[storeName].add(docSnap.id));
+        }
+        return result;
+      }
+
       async function restorePayloadToLocal(parsed, label = 'Backup') {
+        if (!requireOwner('restoring a backup')) return;
         validateBackupPayload(parsed);
+        if (parsed.data.settings) await migratePlaintextPins(parsed.data.settings);
 
-        // Execute full restore inside a single atomic IndexedDB transaction
-        await new Promise((resolve, reject) => {
-          const tx = DB.instance.transaction([...DATA_STORES, 'settings', 'tombstones'], 'readwrite');
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error || new Error('IndexedDB restore transaction failed'));
-          tx.onabort = () => reject(tx.error || new Error('IndexedDB restore transaction aborted'));
+        const workspaceUid = state.activeWorkspaceUid || (state.fb.user && state.fb.user.uid);
+        let cloudIds = {};
+        DATA_STORES.forEach((storeName) => { cloudIds[storeName] = new Set(); });
+        if (state.fb.user && navigator.onLine && workspaceUid) {
+          // Fetch before changing anything. If this fails, abort so cloud-only
+          // records cannot silently reappear after the restore.
+          cloudIds = await fetchCloudRecordIds(workspaceUid);
+        }
 
-          for (const store of DATA_STORES) {
-            const os = tx.objectStore(store);
-            os.clear();
-            const list = Array.isArray(parsed.data[store]) ? parsed.data[store] : [];
-            for (const item of list) os.put(item);
-          }
-
-          if (parsed.data.settings && typeof parsed.data.settings === 'object') {
-            const sOs = tx.objectStore('settings');
-            for (const [k, v] of Object.entries(parsed.data.settings)) {
-              sOs.put({ key: k, value: v });
-            }
-            sOs.put({ key: 'updatedAt', value: new Date().toISOString() });
-          }
-          tx.objectStore('tombstones').clear();
+        const restoredIds = {};
+        const absent = [];
+        DATA_STORES.forEach((storeName) => {
+          const list = Array.isArray(parsed.data[storeName]) ? parsed.data[storeName] : [];
+          restoredIds[storeName] = new Set(list.map((item) => item.id));
+          const known = new Set([
+            ...(state[storeName] || []).map((item) => item.id),
+            ...cloudIds[storeName]
+          ]);
+          known.forEach((id) => {
+            if (!restoredIds[storeName].has(id)) absent.push({ store: storeName, id });
+          });
         });
 
+        const restoredSettings = parsed.data.settings
+          ? normalizeSettings(parsed.data.settings)
+          : normalizeSettings(state.settings);
+        restoredSettings.updatedAt = new Date().toISOString();
+
+        detachFirestoreListeners();
+        state.suppressDirtyTracking = true;
+        try {
+          await new Promise((resolve, reject) => {
+            const tx = DB.instance.transaction([...DATA_STORES, 'settings', 'tombstones'], 'readwrite');
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error || new Error('IndexedDB restore transaction failed'));
+            tx.onabort = () => reject(tx.error || new Error('IndexedDB restore transaction aborted'));
+            for (const store of DATA_STORES) {
+              const os = tx.objectStore(store);
+              os.clear();
+              const list = Array.isArray(parsed.data[store]) ? parsed.data[store] : [];
+              list.forEach((item) => os.put(item));
+            }
+            const sOs = tx.objectStore('settings');
+            sOs.clear();
+            Object.entries(restoredSettings).forEach(([k, v]) => sOs.put({ key: k, value: v }));
+            const tOs = tx.objectStore('tombstones');
+            tOs.clear();
+            absent.forEach(({ store, id }) => tOs.put({
+              key: `${store}::${id}`, store, id, deletedAt: new Date().toISOString()
+            }));
+          });
+        } finally {
+          state.suppressDirtyTracking = false;
+        }
+
         await loadAllData();
-        await saveLocalDailySnapshot();
+        // Queue exactly what must change in the cloud: restored records up,
+        // absent records deleted. This also works if restore happens offline.
+        state.dirtyRecords = {};
+        DATA_STORES.forEach((storeName) => {
+          restoredIds[storeName].forEach((id) => markDirtyRecord(storeName, id, false));
+        });
+        absent.forEach(({ store, id }) => markDirtyRecord(store, id, true));
+        state.settingsDirty = true;
+        persistDirtyQueue();
+        await saveLocalDailySnapshot(true);
         renderAll();
-        if (state.fb.user && navigator.onLine) {
-          pushAllToFirestore({ silent: true });
+
+        if (state.fb.user && workspaceUid) {
+          if (navigator.onLine) await pushAllToFirestore({ silent: true });
+          attachFirestoreListeners(workspaceUid);
         }
         showToast(`${label} verified & restored!`);
+      }
+
+      async function clearWorkspaceEverywhere() {
+        if (!requireOwner('clearing workspace data')) return;
+        const workspaceUid = state.activeWorkspaceUid || (state.fb.user && state.fb.user.uid);
+        let cloudIds = {};
+        DATA_STORES.forEach((storeName) => { cloudIds[storeName] = new Set(); });
+        if (state.fb.user && navigator.onLine && workspaceUid) {
+          cloudIds = await fetchCloudRecordIds(workspaceUid);
+        }
+        const absent = [];
+        DATA_STORES.forEach((storeName) => {
+          const known = new Set([
+            ...(state[storeName] || []).map((item) => item.id),
+            ...cloudIds[storeName]
+          ]);
+          known.forEach((id) => absent.push({ store: storeName, id }));
+        });
+
+        detachFirestoreListeners();
+        await clearLocalWorkspaceData({ keepQueue: true });
+        state.dirtyRecords = {};
+        absent.forEach(({ store, id }) => markDirtyRecord(store, id, true));
+        state.tombstones = absent.map(({ store, id }) => ({
+          key: `${store}::${id}`, store, id, deletedAt: new Date().toISOString()
+        }));
+        state.suppressDirtyTracking = true;
+        try {
+          await DB.clear('tombstones');
+          if (state.tombstones.length) await DB.putMany('tombstones', state.tombstones);
+          state.settings.updatedAt = new Date().toISOString();
+          await DB.saveSetting('updatedAt', state.settings.updatedAt, { suppressDirty: true });
+        } finally {
+          state.suppressDirtyTracking = false;
+        }
+        state.settingsDirty = true;
+        persistDirtyQueue();
+        renderAll();
+        if (state.fb.user && workspaceUid) {
+          if (navigator.onLine) await pushAllToFirestore({ silent: true });
+          attachFirestoreListeners(workspaceUid);
+        }
+        showToast(navigator.onLine ? 'Workspace data cleared' : 'Workspace cleared on device; cloud deletion queued');
       }
 
       function downloadFile(filename, content, mime) {
@@ -3747,7 +4233,7 @@
 
         const user = state.fb.user;
         const cached = getCachedSession();
-        const pending = Number(state.syncMeta.pendingOfflineCount) || 0;
+        const pending = getPendingSyncCount();
 
         if (dot) dot.className = 'menu-sync-dot';
         if (state.isSyncing) {
@@ -3793,8 +4279,16 @@
           console.warn('Staff access lookup skipped or denied:', err);
         }
 
+        const previousWorkspaceUid = state.syncMeta.workspaceUid ||
+          (getCachedSession() && getCachedSession().workspaceUid) || null;
+        if (previousWorkspaceUid && previousWorkspaceUid !== workspaceUid) {
+          // Never carry one workspace's local records into another account.
+          await clearLocalWorkspaceData();
+        }
         state.activeWorkspaceUid = workspaceUid;
         state.remoteStaffProfile = remoteStaff;
+        state.syncMeta.workspaceUid = workspaceUid;
+        await DB.saveSyncMeta('workspaceUid', workspaceUid);
         saveCachedSession({
           uid: user.uid,
           email: user.email || '',
@@ -3836,9 +4330,12 @@
         if (!hasValidFirebaseConfig()) return false;
         if (!navigator.onLine) {
           const cached = getCachedSession();
-          if (cached && cached.uid) {
-            state.activeWorkspaceUid = cached.workspaceUid || cached.uid;
+          const cachedWorkspace = cached && (cached.workspaceUid || cached.uid);
+          if (cached && cached.uid &&
+              (!state.syncMeta.workspaceUid || state.syncMeta.workspaceUid === cachedWorkspace)) {
+            state.activeWorkspaceUid = cachedWorkspace;
             state.remoteStaffProfile = cached.remoteStaffProfile || null;
+            state.syncMeta.workspaceUid = cachedWorkspace;
             unlockAppUI();
             renderAll();
           } else {
@@ -3877,7 +4374,10 @@
               renderAll();
               attachFirestoreListeners(state.activeWorkspaceUid || user.uid);
               if (canEditApp()) {
-                await pushAllToFirestore({ silent: true });
+                await pushAllToFirestore({
+                  silent: true,
+                  forceAll: !state.syncMeta.v12SyncInitialized
+                });
               }
             } else {
               state.activeWorkspaceUid = null;
@@ -3891,7 +4391,18 @@
           return true;
         } catch (err) {
           console.error('Firebase init error:', err);
-          showAuthWall(true, 'Could not connect to authentication server. Please refresh.');
+          const cached = getCachedSession();
+          const cachedWorkspace = cached && (cached.workspaceUid || cached.uid);
+          if (cached && cached.uid &&
+              (!state.syncMeta.workspaceUid || state.syncMeta.workspaceUid === cachedWorkspace)) {
+            state.activeWorkspaceUid = cachedWorkspace;
+            state.remoteStaffProfile = cached.remoteStaffProfile || null;
+            unlockAppUI();
+            renderAll();
+            showToast('Offline local mode — changes will queue for sync');
+          } else {
+            showAuthWall(true, 'Could not connect to authentication server. Please refresh.');
+          }
           return false;
         }
       }
@@ -3903,129 +4414,248 @@
 
       function attachFirestoreListeners(workspaceUid) {
         if (!state.fb.db || !state.fb.sdk || !workspaceUid) return;
+        detachFirestoreListeners();
+        state.remoteInitialStores = {};
         const { collection, doc, onSnapshot } = state.fb.sdk.fsMod;
         const db = state.fb.db;
 
-        // 1. Listen to all data collections for real-time adds, edits & deletions
         DATA_STORES.forEach((storeName) => {
           const colRef = collection(db, 'users', workspaceUid, 'sitelog', 'data', storeName);
           const unsub = onSnapshot(colRef, async (snap) => {
             let changed = false;
+            const isInitial = !state.remoteInitialStores[storeName];
+            state.remoteInitialStores[storeName] = true;
             const tombMap = new Map(state.tombstones.filter((t) => t.store === storeName).map((t) => [t.id, t]));
-
-            for (const docSnap of snap.docs) {
-              const rItem = docSnap.data();
-              if (!rItem || !rItem.id) continue;
-
-              const tomb = tombMap.get(rItem.id);
-              if (tomb && (tomb.deletedAt || '') > (rItem.updatedAt || '')) continue;
-
-              const localItem = state[storeName].find((x) => x.id === rItem.id);
-              if (!localItem || (rItem.updatedAt || '') > (localItem.updatedAt || '')) {
-                await DB.put(storeName, rItem);
-                changed = true;
-              }
-            }
-
-            for (const change of snap.docChanges()) {
-              if (change.type === 'removed') {
-                const remId = change.doc.id;
-                const existsLocally = state[storeName].some((x) => x.id === remId);
-                if (existsLocally) {
-                  await DB.delete(storeName, remId);
+            state.suppressDirtyTracking = true;
+            try {
+              for (const change of snap.docChanges()) {
+                const docSnap = change.doc;
+                const rItem = docSnap.data();
+                if (change.type === 'removed') {
+                  const dirty = state.dirtyRecords[`${storeName}::${docSnap.id}`];
+                  // Keep a newer unsynced local edit; the dirty queue will
+                  // re-upload it instead of silently losing the work.
+                  if (!dirty || dirty.deleted) {
+                    if (state[storeName].some((x) => x.id === docSnap.id)) {
+                      await DB.delete(storeName, docSnap.id, { suppressDirty: true });
+                      changed = true;
+                    }
+                  }
+                  continue;
+                }
+                if (!rItem || !rItem.id) continue;
+                const tomb = tombMap.get(rItem.id);
+                if (tomb && (tomb.deletedAt || '') > (rItem.updatedAt || '')) continue;
+                const localItem = state[storeName].find((x) => x.id === rItem.id);
+                if (!localItem || (rItem.updatedAt || '') > (localItem.updatedAt || '')) {
+                  await DB.put(storeName, rItem, { suppressDirty: true });
                   changed = true;
                 }
               }
-            }
 
-            if (changed) {
-              await loadAllData();
-              renderAll();
+              // On the first snapshot for an already-initialised workspace,
+              // remove clean local records that no longer exist in cloud.
+              // Dirty records are preserved because they are pending upload.
+              if (isInitial && state.syncMeta.v12SyncInitialized &&
+                  state.syncMeta.workspaceUid === workspaceUid) {
+                const remoteIds = new Set(snap.docs.map((d) => d.id));
+                const staleIds = (state[storeName] || [])
+                  .map((x) => x.id)
+                  .filter((id) => !remoteIds.has(id) && !state.dirtyRecords[`${storeName}::${id}`]);
+                if (staleIds.length) {
+                  await DB.deleteMany(storeName, staleIds, { suppressDirty: true });
+                  changed = true;
+                }
+              }
+            } finally {
+              state.suppressDirtyTracking = false;
             }
+            if (changed) scheduleRenderAll();
             const now = new Date().toISOString();
             state.syncMeta.lastSyncedAt = now;
-            await DB.saveSyncMeta('lastSyncedAt', now);
+            DB.saveSyncMeta('lastSyncedAt', now).catch(() => {});
             updateSyncBadgeUI();
           }, (err) => {
+            // Expected for private finance collections when staff rules deny
+            // access; keep the rest of the app working.
             console.warn(`Firestore listener error (${storeName}):`, err);
           });
           state.fb.unsubscribers.push(unsub);
         });
 
-        // 2. Listen to application settings document
         const settingsRef = doc(db, 'users', workspaceUid, 'sitelog', 'settings');
         const unsubSet = onSnapshot(settingsRef, async (docSnap) => {
           if (!docSnap.exists()) return;
           const rSet = docSnap.data();
           if (rSet && (rSet.updatedAt || '') > (state.settings.updatedAt || '')) {
-            for (const key of Object.keys(DEFAULT_SETTINGS)) {
-              if (rSet[key] !== undefined) await DB.saveSetting(key, rSet[key]);
+            const localAccessControl = state.settings.accessControl;
+            await migratePlaintextPins(rSet);
+            const normalized = normalizeSettings({
+              ...rSet,
+              accessControl: rSet.accessControl || localAccessControl
+            });
+            state.suppressDirtyTracking = true;
+            try {
+              for (const key of Object.keys(DEFAULT_SETTINGS)) {
+                await DB.saveSetting(key, normalized[key], { suppressDirty: true });
+              }
+            } finally {
+              state.suppressDirtyTracking = false;
             }
-            await loadAllData();
-            renderAll();
+            state.settings = normalized;
+            invalidateDataCaches();
+            scheduleRenderAll();
           }
-        }, (err) => {
-          console.warn('Firestore settings listener error:', err);
-        });
+        }, (err) => console.warn('Firestore settings listener error:', err));
         state.fb.unsubscribers.push(unsubSet);
+
+        // Access-control list is owner-only and stored separately from the
+        // operational settings staff need to read.
+        if (state.fb.user && workspaceUid === state.fb.user.uid) {
+          const acRef = doc(db, 'users', workspaceUid, 'sitelog', 'accessControl');
+          const unsubAc = onSnapshot(acRef, async (docSnap) => {
+            if (!docSnap.exists()) return;
+            const remoteAc = sanitizeAccessControl(docSnap.data());
+            const localAc = sanitizeAccessControl(state.settings.accessControl);
+            if ((remoteAc.updatedAt || '') > (localAc.updatedAt || '')) {
+              state.suppressDirtyTracking = true;
+              try {
+                await DB.saveSetting('accessControl', remoteAc, { suppressDirty: true });
+              } finally {
+                state.suppressDirtyTracking = false;
+              }
+              state.settings.accessControl = remoteAc;
+              scheduleRenderAll();
+            }
+          }, (err) => console.warn('Firestore access-control listener error:', err));
+          state.fb.unsubscribers.push(unsubAc);
+        }
       }
 
-      async function pushAllToFirestore({ silent = false } = {}) {
+      async function pushAllToFirestore({ silent = false, forceAll = false } = {}) {
         if (!state.fb.user || !state.fb.db || !navigator.onLine || !canEditApp()) {
           updateSyncBadgeUI();
-          return;
+          return false;
         }
+        if (state.isSyncing) return false;
 
         const workspaceUid = state.activeWorkspaceUid || state.fb.user.uid;
         const prof = getActiveRoleProfile();
+        const queueSnapshot = { ...state.dirtyRecords };
+        const settingsWasDirty = state.settingsDirty;
+        const hasWork = forceAll || settingsWasDirty || Object.keys(queueSnapshot).length > 0;
+        if (!hasWork) {
+          updateSyncBadgeUI();
+          if (!silent) showToast('Already synced');
+          return true;
+        }
+
         state.isSyncing = true;
         updateSyncBadgeUI();
-
         try {
-          const { doc, setDoc, deleteDoc } = state.fb.sdk.fsMod;
+          const { doc, writeBatch } = state.fb.sdk.fsMod;
           const db = state.fb.db;
+          const operations = [];
 
-          // 1. Propagate local deletions (tombstones) to Firestore first
-          for (const tomb of state.tombstones) {
-            const ref = doc(db, 'users', workspaceUid, 'sitelog', 'data', tomb.store, tomb.id);
-            await deleteDoc(ref);
-            await DB.delete('tombstones', tomb.key);
+          if (forceAll) {
+            DATA_STORES.forEach((storeName) => {
+              (state[storeName] || []).forEach((item) => {
+                operations.push({ type: 'set', store: storeName, id: item.id, data: item });
+              });
+            });
+            state.tombstones.forEach((tomb) => {
+              operations.push({ type: 'delete', store: tomb.store, id: tomb.id });
+            });
+          } else {
+            Object.values(queueSnapshot).forEach((entry) => {
+              if (entry.deleted) {
+                operations.push({ type: 'delete', store: entry.store, id: entry.id });
+              } else {
+                const item = (state[entry.store] || []).find((x) => x.id === entry.id);
+                if (item) operations.push({ type: 'set', store: entry.store, id: entry.id, data: item });
+                else operations.push({ type: 'delete', store: entry.store, id: entry.id });
+              }
+            });
           }
 
-          // 2. Push all collections
-          for (const storeName of DATA_STORES) {
-            for (const item of state[storeName]) {
-              const ref = doc(db, 'users', workspaceUid, 'sitelog', 'data', storeName, item.id);
-              await setDoc(ref, item, { merge: true });
+          if (prof.isOwner && (forceAll || settingsWasDirty)) {
+            operations.push({
+              type: 'setRaw',
+              ref: doc(db, 'users', workspaceUid, 'sitelog', 'settings'),
+              data: sanitizeSettings(state.settings, false)
+            });
+            operations.push({
+              type: 'setRaw',
+              ref: doc(db, 'users', workspaceUid, 'sitelog', 'accessControl'),
+              data: sanitizeAccessControl(state.settings.accessControl)
+            });
+          }
+
+          // Firestore batches are limited to 500 writes; use a safe chunk.
+          for (let i = 0; i < operations.length; i += 450) {
+            const batch = writeBatch(db);
+            operations.slice(i, i + 450).forEach((op) => {
+              const ref = op.ref || doc(db, 'users', workspaceUid, 'sitelog', 'data', op.store, op.id);
+              if (op.type === 'delete') batch.delete(ref);
+              else batch.set(ref, op.data);
+            });
+            await batch.commit();
+          }
+
+          // Remove only queue entries that were not changed again while
+          // the upload was in flight.
+          Object.entries(queueSnapshot).forEach(([key, entry]) => {
+            const current = state.dirtyRecords[key];
+            if (current && current.queuedAt === entry.queuedAt) delete state.dirtyRecords[key];
+          });
+          if (forceAll) {
+            // A full push also satisfies older queued entries.
+            Object.entries(state.dirtyRecords).forEach(([key, entry]) => {
+              if (!queueSnapshot[key]) return;
+              delete state.dirtyRecords[key];
+            });
+          }
+          if (prof.isOwner && settingsWasDirty) state.settingsDirty = false;
+
+          const syncedTombstoneKeys = new Set(
+            operations.filter((op) => op.type === 'delete').map((op) => `${op.store}::${op.id}`)
+          );
+          if (syncedTombstoneKeys.size) {
+            state.suppressDirtyTracking = true;
+            try {
+              for (const key of syncedTombstoneKeys) await DB.delete('tombstones', key);
+            } finally {
+              state.suppressDirtyTracking = false;
             }
-          }
-
-          // 3. Push settings (Owner only)
-          if (prof.isOwner) {
-            const setRef = doc(db, 'users', workspaceUid, 'sitelog', 'settings');
-            await setDoc(setRef, state.settings, { merge: true });
+            state.tombstones = state.tombstones.filter((t) => !syncedTombstoneKeys.has(t.key));
           }
 
           const now = new Date().toISOString();
           state.syncMeta.lastSyncedAt = now;
-          state.syncMeta.pendingOfflineCount = 0;
+          state.syncMeta.v12SyncInitialized = true;
+          state.syncMeta.workspaceUid = workspaceUid;
           await DB.saveSyncMeta('lastSyncedAt', now);
-          await DB.saveSyncMeta('pendingOfflineCount', 0);
-          await loadAllData();
-
+          await DB.saveSyncMeta('v12SyncInitialized', true);
+          await DB.saveSyncMeta('workspaceUid', workspaceUid);
+          await DB.saveSyncMeta('dirtyRecords', state.dirtyRecords);
+          await DB.saveSyncMeta('settingsDirty', state.settingsDirty);
+          await DB.saveSyncMeta('pendingOfflineCount', getPendingSyncCount());
           if (!silent) showToast('Cloud sync complete!');
+          return true;
         } catch (err) {
           console.error('Firestore push error:', err);
-          if (!silent) showToast(err.message || 'Cloud sync failed');
+          if (!silent) showToast(err.message || 'Cloud sync failed — changes remain queued');
+          return false;
         } finally {
           state.isSyncing = false;
           updateSyncBadgeUI();
         }
       }
 
-      async function saveLocalDailySnapshot() {
+      async function saveLocalDailySnapshot(force = false) {
         try {
           const today = todayStr();
+          if (!force && (state.localSnapshots || []).some((snap) => snap.date === today)) return;
           await DB.put('localSnapshots', {
             date: today,
             savedAt: new Date().toISOString(),
@@ -4050,21 +4680,22 @@
         if (settingsChanged) {
           const now = new Date().toISOString();
           state.settings.updatedAt = now;
-          await DB.saveSetting('updatedAt', now);
-        }
-        await loadAllData();
-        await saveLocalDailySnapshot();
-
-        if (state.fb.user) {
-          state.syncMeta.pendingOfflineCount = (Number(state.syncMeta.pendingOfflineCount) || 0) + 1;
-          await DB.saveSyncMeta('pendingOfflineCount', state.syncMeta.pendingOfflineCount);
-          updateSyncBadgeUI();
-          if (navigator.onLine) {
-            clearTimeout(syncDebounce);
-            syncDebounce = setTimeout(() => pushAllToFirestore({ silent: true }), 1200);
+          state.suppressDirtyTracking = true;
+          try {
+            await DB.saveSetting('updatedAt', now, { suppressDirty: true });
+          } finally {
+            state.suppressDirtyTracking = false;
           }
-        } else {
-          updateSyncBadgeUI();
+          markSettingsDirty();
+        }
+        // v12: DB.put/delete already updated in-memory state incrementally.
+        // No full IndexedDB reload and no full snapshot on every edit.
+        saveLocalDailySnapshot(false).catch(() => {});
+        persistDirtyQueue();
+        updateSyncBadgeUI();
+        if (state.fb.user && navigator.onLine && canEditApp()) {
+          clearTimeout(syncDebounce);
+          syncDebounce = setTimeout(() => pushAllToFirestore({ silent: true }), 900);
         }
       }
 
@@ -4100,19 +4731,19 @@
 
         const sMap = {};
         settingsRows.forEach((r) => { sMap[r.key] = r.value; });
-        if (Array.isArray(sMap.workers)) {
-          sMap.workers = sMap.workers.map((w) => typeof w === 'string'
-            ? { name: w, dailyWage: 0, designation: 'Tile Mason (TM)' }
-            : { name: w.name || 'Worker', dailyWage: Number(w.dailyWage) || 0, designation: w.designation || 'Tile Mason (TM)' }
-          );
-        }
-        for (const key of Object.keys(DEFAULT_SETTINGS)) {
-          if (sMap[key] === undefined) {
-            sMap[key] = JSON.parse(JSON.stringify(DEFAULT_SETTINGS[key]));
-            await DB.saveSetting(key, sMap[key]);
+        const pinsMigrated = await migratePlaintextPins(sMap);
+        state.settings = normalizeSettings(sMap);
+        state.suppressDirtyTracking = true;
+        try {
+          for (const key of Object.keys(DEFAULT_SETTINGS)) {
+            if (sMap[key] === undefined || (key === 'accessControl' && pinsMigrated)) {
+              await DB.saveSetting(key, state.settings[key], { suppressDirty: true });
+            }
           }
+        } finally {
+          state.suppressDirtyTracking = false;
         }
-        state.settings = sMap;
+        if (pinsMigrated) markSettingsDirty();
 
         const mMap = JSON.parse(JSON.stringify(DEFAULT_SYNC_META));
         syncRows.forEach((r) => { mMap[r.key] = r.value; });
@@ -4121,23 +4752,35 @@
           mMap.firebaseConfig = { ...DEFAULT_FIREBASE_CONFIG };
         }
         state.syncMeta = mMap;
+        state.dirtyRecords = (mMap.dirtyRecords && typeof mMap.dirtyRecords === 'object')
+          ? mMap.dirtyRecords : {};
+        state.settingsDirty = Boolean(mMap.settingsDirty || pinsMigrated);
+        invalidateDataCaches();
       }
 
       /* ======================================================================
          9. RENDER ALL 6 TABS
          ====================================================================== */
+      function renderTab(tabName) {
+        if (tabName === 'today') renderProgress();
+        else if (tabName === 'crew') renderCrew();
+        else if (tabName === 'work') {
+          if (state.activeWorkSub === 'units') renderUnits(); else renderProgress();
+        }
+        else if (tabName === 'stock') {
+          if (state.activeMatSub === 'tiles') renderTileControl();
+          else if (state.activeMatSub === 'store') renderSiteStore();
+          else renderOrders();
+        }
+        else if (tabName === 'insights') {
+          if (state.activeInsSub === 'money') renderFinance(); else renderReports();
+        }
+        else if (tabName === 'sync') renderSyncTab();
+      }
       function renderAll() {
         applyRolePermissionsUI();
         updateSyncBadgeUI();
-        renderProgress();
-        renderCrew();
-        renderFinance();
-        renderTileControl();
-        renderSiteStore();
-        renderOrders();
-        renderUnits();
-        renderReports();
-        renderSyncTab();
+        renderTab(state.activeTab || 'today');
       }
 
       /* --- TILE CONTROL HELPER & RENDERER --- */
@@ -4364,7 +5007,7 @@
         }).join('');
       }
 
-      /* --- v11 RENDERERS: TODAY + WORK (MINIMAL CARDS) + CREW ROLL-CALL --- */
+      /* --- v12 RENDERERS: TODAY + WORK (MINIMAL CARDS) + CREW ROLL-CALL --- */
       function buildMinimalWorkCardsHtml(filtered, prefix = 'w') {
         if (!filtered.length) {
           return `<div class="empty-state"><p>No work logged${state.filters.progAllDates ? '' : ' for ' + escapeHtml(state.filters.progDate)}</p><span>Tap ⚡ Quick Paste or + to log work.</span></div>`;
@@ -4392,7 +5035,8 @@
           groupMap.get(gid).items.push(p);
         });
 
-        return groups.map((g) => {
+        const visibleGroups = groups.slice(0, 200);
+        return visibleGroups.map((g) => {
           const gIncome = g.items.reduce((s, x) => s + ((x.isRework || x.isFinishing) ? 0 : (Number(x.earnedIncome) || 0)), 0);
           const gWage = g.items.reduce((s, x) => s + getProgressLabourCost(x, allocMap), 0);
           const gNet = gIncome - gWage;
@@ -4458,7 +5102,9 @@
               </div>
             </div>
           `;
-        }).join('');
+        }).join('') + (groups.length > visibleGroups.length
+          ? `<div class="list-limit-note">Showing latest ${visibleGroups.length} of ${groups.length} work groups. Choose a specific date to see older entries.</div>`
+          : '');
       }
 
       function renderProgress() {
@@ -4498,11 +5144,13 @@
         if (feedTitle) feedTitle.textContent = allD ? 'All Work Logs' : (dt === todayStr() ? "Today's Work Log" : `Work Log (${dt})`);
         if (feedCount) feedCount.textContent = `${filtered.length}`;
 
-        const todayList = document.getElementById('today-work-list');
-        if (todayList) todayList.innerHTML = buildMinimalWorkCardsHtml(filtered, 'td');
-
-        const workList = document.getElementById('prog-list');
-        if (workList) workList.innerHTML = buildMinimalWorkCardsHtml(filtered, 'wk');
+        if (state.activeTab === 'work') {
+          const workList = document.getElementById('prog-list');
+          if (workList) workList.innerHTML = buildMinimalWorkCardsHtml(filtered, 'wk');
+        } else {
+          const todayList = document.getElementById('today-work-list');
+          if (todayList) todayList.innerHTML = buildMinimalWorkCardsHtml(filtered, 'td');
+        }
       }
 
       /* --- TAB 2: CREW ROLL-CALL (1-Tap Attendance & Daily Wage) --- */
@@ -4512,7 +5160,7 @@
         ) || null;
       }
 
-      async function setCrewAttendance(dateStr, workerObj, status) {
+      async function setCrewAttendance(dateStr, workerObj, status, options = {}) {
         if (!canEditApp()) { showToast('View-only mode: editing disabled'); return; }
         const existing = getCrewRecord(dateStr, workerObj.name);
         const base10h = Number(workerObj.dailyWage) || 0;
@@ -4534,8 +5182,10 @@
           createdAt: existing ? (existing.createdAt || now) : now,
           updatedAt: now
         });
-        await onDataChanged();
-        renderAll();
+        if (!options.defer) {
+          await onDataChanged();
+          renderAll();
+        }
       }
 
       function renderCrew() {
@@ -4689,7 +5339,8 @@
           return;
         }
 
-        container.innerHTML = feed.map((item) => {
+        const visibleFeed = feed.slice(0, 200);
+        container.innerHTML = visibleFeed.map((item) => {
           const isInc = item.kind === 'prog_income' || item.kind === 'manual_income';
           const actions = (item.kind === 'prog_income' || item.kind === 'auto_wage')
             ? `<button type="button" class="btn-mini btn-edit" data-action="edit-progress-group" data-id="${escapeHtml(item.id)}">Edit Work</button>`
@@ -4713,7 +5364,9 @@
               </div>
             </div>
           `;
-        }).join('');
+        }).join('') + (feed.length > visibleFeed.length
+          ? `<div class="list-limit-note">Showing latest ${visibleFeed.length} of ${feed.length} finance entries. Use date/category filters for older entries.</div>`
+          : '');
       }
 
       /* --- TAB 3: ORDERS --- */
@@ -5068,9 +5721,14 @@
           { key: 'tileSizes', label: 'Tile Sizes (600×600, 1200×600...)', placeholder: 'Add tile size...' }
         ];
         // Render Access Control Owner PIN & Guest/Staff Users
-        const ac = state.settings.accessControl || { ownerPin: '', users: [] };
+        const ac = sanitizeAccessControl(state.settings.accessControl);
         const pinInp = document.getElementById('ac-owner-pin');
-        if (pinInp) pinInp.value = ac.ownerPin || '';
+        if (pinInp) {
+          pinInp.value = '';
+          pinInp.placeholder = hasLocalPin('owner')
+            ? 'PIN set on this device — enter new PIN to change'
+            : 'Set 4–6 digit PIN';
+        }
         const acList = document.getElementById('ac-users-list');
         if (acList) {
           if (!ac.users || !ac.users.length) {
@@ -5088,7 +5746,7 @@
                     </div>
                   </div>
                   <div style="font-size:0.76rem;color:var(--text-secondary);margin-bottom:8px;">
-                    Login ID: <strong>${escapeHtml(u.loginId || u.name)}</strong> • Access Code: <strong>${escapeHtml(u.pin || 'None')}</strong><br>
+                    Login ID: <strong>${escapeHtml(u.loginId || u.name)}</strong> • Same-device code: <strong>${hasLocalPin('user', u.id) ? 'Set (hashed)' : 'Not set'}</strong><br>
                     Visible Tabs: <strong>${escapeHtml(allowedTabs || 'None')}</strong>
                   </div>
                   <div class="card-actions">
@@ -5126,13 +5784,30 @@
       const modalBody = document.getElementById('modal-body');
 
       function openModal(title, html) {
+        state.lastFocusedElement = document.activeElement;
         modalTitle.textContent = title;
         modalBody.innerHTML = html;
+        // Associate labels with controls in dynamically generated forms.
+        modalBody.querySelectorAll('.form-group').forEach((group, idx) => {
+          const label = group.querySelector('label.form-label');
+          const control = group.querySelector('input, select, textarea');
+          if (label && control && !label.htmlFor) {
+            if (!control.id) control.id = `modal-field-${idx}-${Math.random().toString(36).slice(2, 7)}`;
+            label.htmlFor = control.id;
+          }
+        });
         formModal.classList.add('open');
+        setTimeout(() => {
+          const first = modalBody.querySelector('[autofocus], input:not([type="hidden"]), select, textarea, button');
+          if (first) first.focus();
+        }, 30);
       }
       function closeModal() {
         formModal.classList.remove('open');
         modalBody.innerHTML = '';
+        if (state.lastFocusedElement && document.contains(state.lastFocusedElement)) {
+          state.lastFocusedElement.focus();
+        }
       }
 
       function buildUnitSelectOptions(selectedId, selectedLabel) {
@@ -5492,6 +6167,7 @@
 
           const cards = Array.from(rowsContainer.querySelectorAll('.wt-row-card'));
           const keptIds = new Set();
+          const recordsToSave = [];
 
           const workerShares = (!isEdit && coWorkerName && coWorkerName !== workerName)
             ? [
@@ -5502,7 +6178,9 @@
 
           for (const ws of workerShares) {
             const wObj = getWorkerObj(ws.name);
-            const dailyWage = wObj ? Number(wObj.dailyWage) || 0 : 0;
+            const dailyWage = (isEdit && ws.name === base.worker && Number(base.dailyWageSnapshot) > 0)
+              ? Number(base.dailyWageSnapshot)
+              : (wObj ? Number(wObj.dailyWage) || 0 : 0);
             const frac = workerShares.length > 1 ? (ws.pct / 100) : 1;
 
             for (const card of cards) {
@@ -5515,7 +6193,7 @@
               const recId = (ws.name === workerName && card.dataset.existingId) ? card.dataset.existingId : uid('prog');
               keptIds.add(recId);
 
-              await DB.put('progress', {
+              recordsToSave.push({
                 id: recId,
                 entryGroupId: ws.grp,
                 date: fd.get('date'),
@@ -5539,18 +6217,19 @@
                 isFinishing: isFin,
                 mistakeByWorker,
                 remarks: (fd.get('remarks') || '').trim(),
+                dailyWageSnapshot: dailyWage,
                 createdAt: card.dataset.createdAt || now,
                 updatedAt: now
               });
             }
           }
 
+          await DB.putMany('progress', recordsToSave);
           if (isEdit) {
-            for (const oldItem of editGroupItems) {
-              if (!keptIds.has(oldItem.id)) {
-                await DB.delete('progress', oldItem.id);
-                await DB.recordTombstone('progress', oldItem.id);
-              }
+            const removedIds = editGroupItems.filter((oldItem) => !keptIds.has(oldItem.id)).map((x) => x.id);
+            if (removedIds.length) {
+              await DB.deleteMany('progress', removedIds);
+              for (const removedId of removedIds) await DB.recordTombstone('progress', removedId);
             }
           }
 
@@ -5662,9 +6341,10 @@
 
       /* --- F. ACCESS CONTROL: CREATE/EDIT GUEST OR STAFF USER & SWITCH PROFILE --- */
       function openGuestUserForm(editUser = null) {
+        if (!requireOwner('managing guest/staff access')) return;
         const isEdit = Boolean(editUser);
         const u = editUser || {
-          name: '', loginId: '', pin: '', canEdit: false, hideProfit: true,
+          name: '', loginId: '', canEdit: false, hideProfit: true,
           tabs: { progress: true, units: true, materials: true, finance: false, reports: true }
         };
         openModal(isEdit ? 'Edit Guest / Staff ID' : 'Create Guest / Staff ID', `
@@ -5674,7 +6354,7 @@
               <div class="form-group"><label class="form-label">Staff / Guest Email</label><input type="email" name="loginId" class="form-control" placeholder="staff@company.com" value="${escapeHtml(u.loginId)}" required></div>
             </div>
             <div class="form-row">
-              <div class="form-group"><label class="form-label">Access Code / PIN</label><input type="text" inputmode="numeric" name="pin" class="form-control" placeholder="e.g., 4321" value="${escapeHtml(u.pin)}" required></div>
+              <div class="form-group"><label class="form-label">Same-Device Code (optional)</label><input type="password" inputmode="numeric" name="pin" class="form-control" autocomplete="new-password" placeholder="${isEdit ? 'Leave blank to keep current code' : 'Optional local code' }"></div>
               <div class="form-group">
                 <label class="form-label">Permission Level</label>
                 <select name="canEdit" class="form-control">
@@ -5701,13 +6381,13 @@
         document.getElementById('guest-user-form').onsubmit = async (e) => {
           e.preventDefault();
           const fd = new FormData(e.target);
-          const ac = state.settings.accessControl || { ownerPin: '', users: [] };
+          const ac = sanitizeAccessControl(state.settings.accessControl);
           const hideProfit = fd.get('hideProfit') === 'on';
+          const enteredLocalPin = (fd.get('pin') || '').trim();
           const userObj = {
             id: isEdit ? editUser.id : uid('usr'),
             name: (fd.get('name') || '').trim(),
             loginId: (fd.get('loginId') || '').trim(),
-            pin: (fd.get('pin') || '').trim(),
             canEdit: fd.get('canEdit') === '1',
             hideProfit,
             tabs: {
@@ -5724,8 +6404,10 @@
           } else {
             ac.users.push(userObj);
           }
+          ac.updatedAt = new Date().toISOString();
           state.settings.accessControl = ac;
           await DB.saveSetting('accessControl', ac);
+          if (enteredLocalPin) await setLocalPin('user', userObj.id, enteredLocalPin);
           await syncStaffAccessDoc({ ...userObj, email: userObj.loginId }, false);
           await onDataChanged(true);
           closeModal();
@@ -5735,13 +6417,13 @@
       }
 
       function openSwitchRoleModal(forceOwnerOnly = false) {
-        const ac = state.settings.accessControl || { ownerPin: '', users: [] };
+        const ac = sanitizeAccessControl(state.settings.accessControl);
         openModal(forceOwnerOnly ? 'Switch Back to Owner Mode' : 'Switch User / Guest Login', `
           <form id="role-login-form">
             ${forceOwnerOnly ? `
               <div class="form-group">
                 <label class="form-label">Enter Owner Admin PIN</label>
-                <input type="password" inputmode="numeric" name="pin" class="form-control" placeholder="Owner PIN" required autofocus>
+                <input type="password" inputmode="numeric" name="pin" class="form-control" placeholder="${hasLocalPin('owner') ? 'Owner PIN' : 'No PIN set — tap Unlock'}" autofocus>
               </div>
               <button type="submit" class="btn btn-primary">Unlock Owner Mode</button>
             ` : `
@@ -5761,14 +6443,14 @@
           </form>
         `);
 
-        document.getElementById('role-login-form').onsubmit = (e) => {
+        document.getElementById('role-login-form').onsubmit = async (e) => {
           e.preventDefault();
           const fd = new FormData(e.target);
           const roleId = forceOwnerOnly ? 'OWNER' : fd.get('roleId');
           const enteredPin = (fd.get('pin') || '').trim();
 
           if (roleId === 'OWNER') {
-            if (ac.ownerPin && enteredPin !== ac.ownerPin) {
+            if (!(await verifyLocalPin('owner', '', enteredPin))) {
               showToast('Incorrect Owner PIN');
               return;
             }
@@ -5780,7 +6462,7 @@
           } else {
             const target = (ac.users || []).find((u) => u.id === roleId);
             if (!target) return;
-            if (target.pin && enteredPin !== target.pin) {
+            if (!(await verifyLocalPin('user', target.id, enteredPin))) {
               showToast('Incorrect Guest Access Code');
               return;
             }
@@ -5795,6 +6477,7 @@
 
       /* --- B. EXPENSE, INCOME, ORDER, UNIT, MANUAL STATS & RATES MODALS --- */
       function openExpenseForm(editItem = null) {
+        if (!requireFinance('expense editing')) return;
         const isEdit = Boolean(editItem);
         const ex = editItem || { date: todayStr(), category: state.settings.expenseCategories[0] || 'Site Materials', amount: '', paymentMethod: 'Cash', worker: '', locationId: '', description: '' };
         openModal(isEdit ? 'Edit Expense' : 'Log Site Expense', `
@@ -5832,6 +6515,7 @@
       }
 
       function openIncomeForm(editItem = null) {
+        if (!requireFinance('income editing')) return;
         const isEdit = Boolean(editItem);
         const inc = editItem || { date: todayStr(), amount: '', paymentMethod: 'Cash', locationId: '', description: '' };
         openModal(isEdit ? 'Edit Manual Income' : 'Add Manual Income', `
@@ -5864,6 +6548,7 @@
       }
 
       function openOrderForm(editItem = null) {
+        if (!requireEdit('order editing')) return;
         const isEdit = Boolean(editItem);
         const m = editItem || { itemName: '', quantity: '', unit: state.settings.units[0] || 'pcs', locationLabel: '', date: todayStr(), status: 'Pending' };
         openModal(isEdit ? 'Edit Order Item' : 'Add Order Item', `
@@ -5895,6 +6580,7 @@
       }
 
       function openUnitForm(editItem = null) {
+        if (!requireEdit('unit editing')) return;
         const isEdit = Boolean(editItem);
         const u = editItem || { building: '', flat: '', areaType: state.settings.areaTypes[0] || 'Master Bathroom', status: 'Not Started', notes: '' };
 
@@ -5991,6 +6677,7 @@
 
       /* --- C. TILE CONTROL MODALS (Add/Edit Company Supply & Morning/Afternoon Checks) --- */
       function openTileSupplyForm(editItem = null) {
+        if (!requireEdit('tile editing')) return;
         const isEdit = Boolean(editItem);
         const t = editItem || {
           date: todayStr(), locationId: '', locationLabel: '',
@@ -6159,6 +6846,7 @@
       }
 
       function openTileCheckModal(tileRec) {
+        if (!requireEdit('tile checks')) return;
         const st = getTileSummary(tileRec);
         const hr = new Date().getHours();
         const defaultSession = hr < 13 ? 'Morning Check' : 'Afternoon Check';
@@ -6232,6 +6920,7 @@
 
       /* --- D. SITE STORE ITEM MODAL --- */
       function openStoreItemForm(editItem = null) {
+        if (!requireEdit('store editing')) return;
         const isEdit = Boolean(editItem);
         const s = editItem || { date: todayStr(), itemName: '', quantity: '', unit: state.settings.units[0] || 'pcs', status: 'In Stock', notes: '' };
         openModal(isEdit ? 'Edit Site Store Item' : 'Add Site Store Item', `
@@ -6269,6 +6958,7 @@
       }
 
       function openManualUnitStatsModal(unit) {
+        if (!requireEdit('manual unit stats')) return;
         const auto = computeUnitStats({ ...unit, manualStats: null });
         const ms = unit.manualStats && unit.manualStats.enabled ? unit.manualStats : {
           enabled: false, workersCount: auto.workersCount, workerNames: auto.workerNames.join(', '),
@@ -6309,6 +6999,7 @@
       }
 
       function openRatesModal() {
+        if (!requireOwner('changing rates and wages')) return;
         const desigList = state.settings.designations || DEFAULT_SETTINGS.designations;
         const dRates = state.settings.designationRates || { ...DEFAULT_SETTINGS.designationRates };
 
@@ -7315,6 +8006,7 @@ Ordered for blade and drill
                     hoursWorked: Number(a.hours) || shiftHrs,
                     wageMultiplier: 1,
                     labourCost: dailyWage,
+                    dailyWageSnapshot: dailyWage,
                     isRework: isRw,
                     isFinishing: isFin,
                     mistakeByWorker: isRw ? (a.mistakeByWorker || '') : '',
@@ -7559,7 +8251,11 @@ Ordered for blade and drill
           }
         };
 
-        inp.addEventListener('input', runSearch);
+        let searchTimer = null;
+        inp.addEventListener('input', () => {
+          clearTimeout(searchTimer);
+          searchTimer = setTimeout(runSearch, 140);
+        });
       }
 
       /* ======================================================================
@@ -7571,24 +8267,28 @@ Ordered for blade and drill
         document.querySelectorAll('.tab-view').forEach((s) => s.classList.toggle('active', s.id === `tab-${tabName}`));
         document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
         document.getElementById('fab-add').classList.toggle('hidden', tabName === 'crew' || tabName === 'insights' || tabName === 'sync');
+        renderTab(tabName);
       }
 
       function switchWorkSub(subName) {
         state.activeWorkSub = subName;
         document.querySelectorAll('#work-subtabs button').forEach((b) => b.classList.toggle('active', b.dataset.wsub === subName));
         document.querySelectorAll('#tab-work .subtab-view').forEach((v) => v.classList.toggle('active', v.id === `wsub-${subName}`));
+        renderTab('work');
       }
 
       function switchMatSub(subName) {
         state.activeMatSub = subName;
         document.querySelectorAll('#mat-subtabs button').forEach((b) => b.classList.toggle('active', b.dataset.msub === subName));
         document.querySelectorAll('#tab-stock .subtab-view').forEach((v) => v.classList.toggle('active', v.id === `msub-${subName}`));
+        renderTab('stock');
       }
 
       function switchInsSub(subName) {
         state.activeInsSub = subName;
         document.querySelectorAll('#ins-subtabs button').forEach((b) => b.classList.toggle('active', b.dataset.isub === subName));
         document.querySelectorAll('#tab-insights .subtab-view').forEach((v) => v.classList.toggle('active', v.id === `isub-${subName}`));
+        renderTab('insights');
       }
 
       function openMenuSheet() {
@@ -7664,8 +8364,10 @@ Ordered for blade and drill
           if (!canEditApp()) return;
           const dt = state.filters.progDate || todayStr();
           for (const w of (state.settings.workers || [])) {
-            await setCrewAttendance(dt, w, 'full');
+            await setCrewAttendance(dt, w, 'full', { defer: true });
           }
+          await onDataChanged();
+          renderAll();
           showToast(`Marked all ${(state.settings.workers || []).length} workers Present (10h)`);
         });
 
@@ -7683,7 +8385,8 @@ Ordered for blade and drill
 
         // Tile Control Events
         document.getElementById('btn-add-tile-supply').addEventListener('click', () => openTileSupplyForm());
-        document.getElementById('tile-search').addEventListener('input', (e) => { state.filters.tileSearch = e.target.value; renderTileControl(); });
+        let tileSearchTimer = null;
+        document.getElementById('tile-search').addEventListener('input', (e) => { state.filters.tileSearch = e.target.value; clearTimeout(tileSearchTimer); tileSearchTimer = setTimeout(renderTileControl, 130); });
         document.querySelectorAll('#tile-filter-pills button').forEach((b) => b.addEventListener('click', () => {
           state.filters.tileFilter = b.dataset.tfilter; renderTileControl();
         }));
@@ -7691,6 +8394,7 @@ Ordered for blade and drill
         // Site Store Events
         document.getElementById('quick-store-form').addEventListener('submit', async (e) => {
           e.preventDefault();
+          if (!requireEdit('store editing')) return;
           const name = document.getElementById('qs-name').value.trim();
           if (!name) return;
           const now = new Date().toISOString();
@@ -7711,7 +8415,8 @@ Ordered for blade and drill
           await onDataChanged(); renderSiteStore(); showToast(`Added "${name}" to Site Store`);
         });
         document.getElementById('store-filter-date').addEventListener('change', (e) => { state.filters.storeDate = e.target.value; renderSiteStore(); });
-        document.getElementById('store-search').addEventListener('input', (e) => { state.filters.storeSearch = e.target.value; renderSiteStore(); });
+        let storeSearchTimer = null;
+        document.getElementById('store-search').addEventListener('input', (e) => { state.filters.storeSearch = e.target.value; clearTimeout(storeSearchTimer); storeSearchTimer = setTimeout(renderSiteStore, 130); });
         document.getElementById('store-clear-filters').addEventListener('click', () => {
           state.filters.storeDate = ''; state.filters.storeSearch = '';
           document.getElementById('store-search').value = '';
@@ -7719,6 +8424,15 @@ Ordered for blade and drill
         });
 
         document.getElementById('modal-close').addEventListener('click', closeModal);
+        document.addEventListener('keydown', (e) => {
+          if (e.key !== 'Escape') return;
+          const confirmModal = document.getElementById('confirm-modal');
+          if (confirmModal && confirmModal.classList.contains('open')) {
+            document.getElementById('confirm-cancel').click();
+          } else if (formModal.classList.contains('open')) {
+            closeModal();
+          }
+        });
         formModal.addEventListener('click', (e) => { if (e.target === formModal) closeModal(); });
 
         // Today Date Bar (synced with Crew & Work)
@@ -7752,6 +8466,7 @@ Ordered for blade and drill
 
         document.getElementById('quick-order-form').addEventListener('submit', async (e) => {
           e.preventDefault();
+          if (!requireEdit('order editing')) return;
           const name = qoName.value.trim();
           const qty = Number(document.getElementById('qo-qty').value) || 0;
           const unit = document.getElementById('qo-unit').value;
@@ -7770,7 +8485,8 @@ Ordered for blade and drill
         document.getElementById('orders-completed-toggle').addEventListener('click', () => { state.completedOrdersOpen = !state.completedOrdersOpen; renderOrders(); });
 
         // Units & Reports
-        document.getElementById('unit-search').addEventListener('input', (e) => { state.filters.unitSearch = e.target.value; renderUnits(); });
+        let unitSearchTimer = null;
+        document.getElementById('unit-search').addEventListener('input', (e) => { state.filters.unitSearch = e.target.value; clearTimeout(unitSearchTimer); unitSearchTimer = setTimeout(renderUnits, 130); });
         document.querySelectorAll('#unit-status-pills button').forEach((b) => b.addEventListener('click', () => { state.filters.unitStatus = b.dataset.ustatus; renderUnits(); }));
         document.querySelectorAll('#rep-timeframe-tabs button').forEach((b) => b.addEventListener('click', () => { state.filters.repTimeframe = b.dataset.tf; renderReports(); }));
         document.getElementById('rep-date-input').addEventListener('change', (e) => { state.filters.repDate = e.target.value || todayStr(); renderReports(); });
@@ -7812,18 +8528,33 @@ Ordered for blade and drill
         });
 
         async function performLogout() {
+          if (getPendingSyncCount() > 0) {
+            if (navigator.onLine && state.fb.user) {
+              showToast('Syncing pending changes before sign out...');
+              await pushAllToFirestore({ silent: true });
+            }
+            if (getPendingSyncCount() > 0) {
+              const discard = await showConfirm(
+                'Pending Changes Not Synced',
+                'Signing out clears this device for privacy. Unsynced changes will be lost. Sign out anyway?',
+                'Discard & Sign Out'
+              );
+              if (!discard) return;
+            }
+          }
+          detachFirestoreListeners();
           try {
             if (state.fb.auth && state.fb.sdk) {
               await state.fb.sdk.authMod.signOut(state.fb.auth);
             }
           } catch (_) {}
-          detachFirestoreListeners();
           state.fb.user = null;
           state.activeWorkspaceUid = null;
           state.remoteStaffProfile = null;
-          state.activeRoleUserId = 'OWNER';
-          localStorage.removeItem('sitelog_active_role_id');
           saveCachedSession(null);
+          await clearLocalWorkspaceData();
+          state.syncMeta.workspaceUid = null;
+          await DB.saveSyncMeta('workspaceUid', null);
           showAuthWall(true, '');
           updateSyncBadgeUI();
           showToast('Signed out');
@@ -7838,19 +8569,26 @@ Ordered for blade and drill
         document.getElementById('btn-excel-download').addEventListener('click', () => exportAsXlsx({ scope: 'full' }));
 
         document.getElementById('btn-json-download').addEventListener('click', () => {
+          if (!requireOwner('downloading a full backup')) return;
           downloadFile(`sitelog-pro-backup-${todayStr()}.json`, JSON.stringify(buildExportPayload(), null, 2), 'application/json');
           showToast('JSON backup downloaded');
         });
 
         // Access Control Events
         document.getElementById('btn-save-owner-pin').addEventListener('click', async () => {
+          if (!requireOwner('changing the owner PIN')) return;
           const pin = (document.getElementById('ac-owner-pin').value || '').trim();
-          const ac = state.settings.accessControl || { ownerPin: '', users: [] };
-          ac.ownerPin = pin;
-          state.settings.accessControl = ac;
-          await DB.saveSetting('accessControl', ac);
-          await onDataChanged(true);
-          showToast(pin ? 'Owner Admin PIN saved!' : 'Owner PIN cleared');
+          if (!/^\d{4,6}$/.test(pin)) { showToast('Enter a 4–6 digit PIN'); return; }
+          await setLocalPin('owner', '', pin);
+          document.getElementById('ac-owner-pin').value = '';
+          renderSyncTab();
+          showToast('Owner PIN saved on this device');
+        });
+        document.getElementById('btn-clear-owner-pin').addEventListener('click', async () => {
+          if (!requireOwner('clearing the owner PIN')) return;
+          await setLocalPin('owner', '', '');
+          renderSyncTab();
+          showToast('Owner PIN cleared on this device');
         });
         document.getElementById('btn-add-guest-user').addEventListener('click', () => openGuestUserForm());
         document.getElementById('btn-switch-user-modal').addEventListener('click', () => openSwitchRoleModal(false));
@@ -7860,7 +8598,7 @@ Ordered for blade and drill
           else openSwitchRoleModal(true);
         });
 
-        document.getElementById('btn-restore-any').addEventListener('click', () => document.getElementById('restore-file-input').click());
+        document.getElementById('btn-restore-any').addEventListener('click', () => { if (requireOwner('restoring a backup')) document.getElementById('restore-file-input').click(); });
         document.getElementById('restore-file-input').addEventListener('change', async (e) => {
           const file = e.target.files && e.target.files[0];
           e.target.value = '';
@@ -7888,6 +8626,7 @@ Ordered for blade and drill
 
         // Settings & Audit Fix #5: Clean Clear-Data with Double Confirmation
         document.getElementById('set-currency').addEventListener('change', async (e) => {
+          if (!requireOwner('changing settings')) { e.target.value = state.settings.currency || 'BHD'; return; }
           state.settings.currency = e.target.value;
           await DB.saveSetting('currency', state.settings.currency);
           await onDataChanged(true); renderAll(); showToast(`Currency: ${state.settings.currency}`);
@@ -7895,32 +8634,21 @@ Ordered for blade and drill
         document.getElementById('btn-settings-rates').addEventListener('click', openRatesModal);
 
         document.getElementById('btn-clear-all-data').addEventListener('click', async () => {
-          const first = await showConfirm('Clear All Local Data?', 'This permanently deletes all records, settings, and snapshots on this device.', 'Continue');
+          if (!requireOwner('clearing workspace data')) return;
+          const first = await showConfirm('Clear Workspace Data?', 'This permanently deletes records on this device and queues the same deletion in cloud sync. Download a backup first if needed.', 'Continue');
           if (!first) return;
-          const second = await showConfirm('Final Confirmation', 'Are you 100% sure? Download an Excel or JSON backup first if needed.', 'Delete Everything');
+          const second = await showConfirm('Final Confirmation', 'Are you 100% sure? This cannot be undone after sync completes.', 'Delete Everything');
           if (!second) return;
-
-          await Promise.all(ALL_STORES.map((s) => DB.clear(s)));
-          state.locations = [];
-          state.progress = [];
-          state.expenses = [];
-          state.incomes = [];
-          state.materials = [];
-          state.tileLogs = [];
-          state.storeItems = [];
-          state.attendance = [];
-          state.tombstones = [];
-          state.localSnapshots = [];
-          state.settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
-          state.syncMeta = JSON.parse(JSON.stringify(DEFAULT_SYNC_META));
-          await loadAllData();
-          renderAll();
-          showToast('All local data cleanly wiped');
+          try {
+            await clearWorkspaceEverywhere();
+          } catch (err) {
+            showToast(err.message || 'Could not clear workspace data');
+          }
         });
 
         window.addEventListener('online', () => {
           updateSyncBadgeUI();
-          if (state.fb.user) pushAllToFirestore({ silent: false });
+          if (state.fb.user) pushAllToFirestore({ silent: true });
           else initFirebaseIfConfigured();
         });
         window.addEventListener('offline', () => { updateSyncBadgeUI(); showToast('Offline mode active'); });
@@ -7930,11 +8658,15 @@ Ordered for blade and drill
           const btn = e.target.closest('[data-action]');
           if (!btn) return;
           const action = btn.dataset.action, id = btn.dataset.id;
-          const readOnlyAllowed = ['toggle-unit-stats', 'toggle-prog-note', 'toggle-work-card', 'activate-guest', 'edit-guest', 'del-guest'];
+          const readOnlyAllowed = ['toggle-unit-stats', 'toggle-prog-note', 'toggle-work-card'];
           if (!canEditApp() && !readOnlyAllowed.includes(action)) {
             showToast('View-only mode: editing disabled');
             return;
           }
+          const ownerOnlyActions = ['activate-guest','edit-guest','del-guest','restore-local-snap','chip-add','chip-del'];
+          if (ownerOnlyActions.includes(action) && !requireOwner('this settings action')) return;
+          const financeActions = ['edit-expense','del-expense','edit-income','del-income'];
+          if (financeActions.includes(action) && !requireFinance('finance editing')) return;
 
           if (action === 'toggle-work-card') {
             const det = document.getElementById(`wdet-${id}`);
@@ -8042,8 +8774,7 @@ Ordered for blade and drill
               await onDataChanged(); renderSiteStore(); showToast('Deleted');
             }
           } else if (action === 'activate-guest') {
-            const ac = state.settings.accessControl || { ownerPin: '', users: [] };
-            if (!ac.ownerPin) {
+            if (!hasLocalPin('owner')) {
               showToast('Tip: Set an Owner Admin PIN first so guests cannot unlock Owner Mode');
             }
             state.activeRoleUserId = id;
@@ -8056,9 +8787,11 @@ Ordered for blade and drill
             if (u) openGuestUserForm(u);
           } else if (action === 'del-guest') {
             if (await showConfirm('Delete Guest Profile?', 'Remove this Guest / Staff ID?', 'Delete')) {
-              const ac = state.settings.accessControl || { ownerPin: '', users: [] };
+              const ac = sanitizeAccessControl(state.settings.accessControl);
               const removed = (ac.users || []).find((x) => x.id === id);
               ac.users = (ac.users || []).filter((x) => x.id !== id);
+              ac.updatedAt = new Date().toISOString();
+              if (removed) await setLocalPin('user', removed.id, '');
               state.settings.accessControl = ac;
               await DB.saveSetting('accessControl', ac);
               if (removed) await syncStaffAccessDoc({ ...removed, email: removed.loginId }, true);
@@ -8089,14 +8822,22 @@ Ordered for blade and drill
           await DB.open();
           await loadAllData();
           bindEvents();
-          renderAll();
-          // Silently initialize Firebase if configured (zero popups on startup)
+          updateSyncBadgeUI();
+          // Data is rendered only after Firebase auth or a verified cached
+          // offline session unlocks the app.
           initFirebaseIfConfigured();
+          if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
+            navigator.serviceWorker.register('sw.js').catch(() => {});
+          }
         } catch (err) {
-          console.error('ENASS SiteLog Pro v5 init error:', err);
-          showToast('Storage error — open in Chrome or Safari');
+          console.error('ENASS SiteLog Pro v12 init error:', err);
+          showAuthWall(true, err.message || 'Storage error — open in Chrome or Safari');
         }
       }
+      window.addEventListener('unhandledrejection', (event) => {
+        console.error('Unhandled error:', event.reason);
+        showToast('Something went wrong — your last change may not have saved');
+      });
 
       window.addEventListener('DOMContentLoaded', init);
     })();
