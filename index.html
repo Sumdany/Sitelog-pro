@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="ENASS SiteLog Pro v12 — offline-first construction site work, crew, materials and finance log.">
+  <meta name="description" content="ENASS SiteLog Pro v13 — offline-first construction site work, crew, materials and finance log.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; frame-src 'self' blob: https://*.firebaseapp.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
   <link rel="manifest" href="manifest.webmanifest">
@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#0b1120">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>ENASS — SiteLog Pro v12</title>
+  <title>ENASS — SiteLog Pro v13</title>
   <style>
     /* ==========================================================================
        1. DESIGN TOKENS & RESET (Exact ENASS v4 Navy/Blue/Silver Theme)
@@ -1560,7 +1560,7 @@
           </svg>
         </div>
         <div class="auth-wall-title">ENASS</div>
-        <div class="auth-wall-sub">SiteLog Pro v12 • Authorized Sign In</div>
+        <div class="auth-wall-sub">SiteLog Pro v13 • Authorized Sign In</div>
       </div>
 
       <div id="auth-wall-loading" style="text-align:center;padding:18px 0;font-weight:700;color:var(--text-secondary);font-size:0.88rem;">
@@ -1627,7 +1627,7 @@
       </div>
       <div class="brand-text">
         <div class="brand-title">ENASS</div>
-        <div class="brand-subtitle">SiteLog Pro v12</div>
+        <div class="brand-subtitle">SiteLog Pro v13</div>
       </div>
     </div>
 
@@ -1692,6 +1692,9 @@
         <button type="button" class="btn btn-quick-paste" id="btn-open-quick-paste">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
           <span>Smart Quick Paste (1-Tap Update)</span>
+        </button>
+        <button type="button" class="btn btn-outline" id="btn-open-muse-import" style="margin-top:8px;">
+          <span>Muse Daily Import</span>
         </button>
       </div>
 
@@ -2131,6 +2134,13 @@
         <div class="btn-row" style="margin-top:8px;">
           <button type="button" class="btn btn-dark" style="min-height:38px;font-size:0.8rem;" id="btn-excel-download">Quick Full .xlsx</button>
           <button type="button" class="btn btn-outline" style="min-height:38px;font-size:0.8rem;" id="btn-json-download">Quick JSON</button>
+        </div>
+
+        <div class="btn-row" style="margin-top:8px;">
+          <button type="button" class="btn btn-primary" style="min-height:38px;font-size:0.8rem;" id="btn-open-muse-import-sync">Muse Daily Import</button>
+        </div>
+        <div style="font-size:0.76rem;color:var(--text-muted);margin-top:8px;text-align:center;">
+          Merge a daily update prepared by Muse without replacing existing data. Preview and duplicate protection are built in.
         </div>
 
         <div class="section-title" style="margin-top:14px;">Automatic Local Daily Snapshots (Last 5 Days)</div>
@@ -3440,7 +3450,7 @@
       function buildExportPayload() {
         return {
           app: 'ENASS SiteLog Pro',
-          appVersion: '12.0',
+          appVersion: '13.0',
           schemaVersion: DB_VERSION,
           exportedAt: new Date().toISOString(),
           data: {
@@ -7274,6 +7284,779 @@
         return { qty: 1, unit: 'pcs', itemName: s };
       }
 
+      /* ======================================================================
+         v13: MUSE DAILY IMPORT
+         Safe merge import for daily updates prepared by Muse. Unlike Restore,
+         this never replaces the workspace. Records use deterministic IDs so
+         importing the same file again does not create duplicates. A preview
+         is always shown before anything is saved.
+         ====================================================================== */
+      function museImportHash(text) {
+        let hash = 0x811c9dc5;
+        const s = String(text || '');
+        for (let i = 0; i < s.length; i++) {
+          hash ^= s.charCodeAt(i);
+          hash = Math.imul(hash, 0x01000193);
+        }
+        return (hash >>> 0).toString(16).padStart(8, '0');
+      }
+
+      function museImportId(importId, store, externalId) {
+        return `muse_${store}_${museImportHash(`${importId}::${store}::${externalId}`)}`;
+      }
+
+      function museCleanText(value, maxLen = 240) {
+        return String(value === null || value === undefined ? '' : value).trim().slice(0, maxLen);
+      }
+
+      function museCleanNumber(value, fallback = 0) {
+        const n = Number(value);
+        return Number.isFinite(n) ? n : fallback;
+      }
+
+      function museValidDate(value) {
+        const s = museCleanText(value, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+        const [year, month, day] = s.split('-').map(Number);
+        const d = new Date(Date.UTC(year, month - 1, day));
+        return d.getUTCFullYear() === year && d.getUTCMonth() === month - 1 && d.getUTCDate() === day;
+      }
+
+      function museLocationKey(loc) {
+        return [loc.building, loc.flat, loc.areaType]
+          .map((x) => museCleanText(x).toLowerCase().replace(/\s+/g, ' '))
+          .join('::');
+      }
+
+      function buildMuseImportPlan(rawPayload) {
+        const payload = rawPayload && rawPayload.museImport ? rawPayload.museImport : rawPayload;
+        if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+          throw new Error('Invalid Muse import: JSON object expected.');
+        }
+        if (payload.type !== 'ENASS_SITELOG_MUSE_IMPORT') {
+          throw new Error('This is not a Muse Daily Import file. Use Restore Backup for full backups.');
+        }
+        if (Number(payload.schemaVersion) !== 1) {
+          throw new Error(`Unsupported Muse import schema version: ${payload.schemaVersion || 'missing'}`);
+        }
+        const importId = museCleanText(payload.importId, 120);
+        if (!importId) throw new Error('Muse import is missing importId.');
+        const importDate = museCleanText(payload.date, 10) || todayStr();
+        if (!museValidDate(importDate)) throw new Error('Muse import has an invalid date.');
+
+        const arrays = ['workers', 'workRates', 'locations', 'progress', 'attendance', 'expenses', 'incomes', 'orders', 'storeItems', 'tileLogs'];
+        arrays.forEach((key) => {
+          if (payload[key] !== undefined && !Array.isArray(payload[key])) {
+            throw new Error(`Muse import field "${key}" must be an array.`);
+          }
+        });
+
+        const now = new Date().toISOString();
+        const plan = {
+          payload,
+          importId,
+          date: importDate,
+          title: museCleanText(payload.title, 160) || `Muse Daily Import — ${importDate}`,
+          sourceNote: museCleanText(payload.sourceNote, 500),
+          actions: [],
+          warnings: Array.isArray(payload.warnings) ? payload.warnings.map((x) => museCleanText(x, 300)).filter(Boolean) : [],
+          excluded: Array.isArray(payload.excluded) ? payload.excluded.map((x) => museCleanText(x, 300)).filter(Boolean) : [],
+          totals: { earned: 0, expenses: 0, incomes: 0, wages: 0, progressQty: 0 }
+        };
+
+        const addAction = (action) => {
+          action.key = `mia_${plan.actions.length}`;
+          action.selected = action.selected !== false && action.status !== 'error';
+          plan.actions.push(action);
+          return action;
+        };
+        const existingById = (store, id) => (state[store] || []).find((x) => x.id === id) || null;
+        const statusForRecord = (store, record, possibleDuplicate) => {
+          if (existingById(store, record.id)) return 'already';
+          if (possibleDuplicate) return 'possible-duplicate';
+          return 'new';
+        };
+        const selectedForStatus = (status) => status === 'new' || status === 'warn';
+
+        // --- Workers: create missing workers; update wage/designation only when supplied.
+        const workerMap = new Map((state.settings.workers || []).map((w) => [w.name.toLowerCase(), { ...w }]));
+        const ensureWorker = (rawWorker, explicit = false) => {
+          const name = museCleanText(typeof rawWorker === 'string' ? rawWorker : rawWorker && rawWorker.name, 80);
+          if (!name) return null;
+          const key = name.toLowerCase();
+          const existing = workerMap.get(key);
+          const suppliedWage = rawWorker && typeof rawWorker === 'object' && rawWorker.dailyWage !== undefined
+            ? museCleanNumber(rawWorker.dailyWage, 0) : undefined;
+          const suppliedDesignation = rawWorker && typeof rawWorker === 'object'
+            ? museCleanText(rawWorker.designation, 80) : '';
+          if (!existing) {
+            const worker = {
+              name,
+              dailyWage: suppliedWage === undefined ? 0 : Math.max(0, suppliedWage),
+              designation: suppliedDesignation || 'Tile Mason (TM)'
+            };
+            workerMap.set(key, worker);
+            addAction({
+              kind: 'worker', store: 'settings', status: worker.dailyWage > 0 ? 'new' : 'warn',
+              label: `Add worker: ${name}`,
+              detail: worker.dailyWage > 0
+                ? `${worker.designation} • daily wage ${formatMoney(worker.dailyWage)}`
+                : `${worker.designation} • wage not supplied, will be saved as ${formatMoney(0)} until you set it`,
+              settingsPatch: { workers: [worker] }
+            });
+            return worker;
+          }
+          if (explicit && (suppliedWage !== undefined || suppliedDesignation)) {
+            const updated = {
+              ...existing,
+              dailyWage: suppliedWage === undefined ? existing.dailyWage : Math.max(0, suppliedWage),
+              designation: suppliedDesignation || existing.designation
+            };
+            if (updated.dailyWage !== existing.dailyWage || updated.designation !== existing.designation) {
+              workerMap.set(key, updated);
+              addAction({
+                kind: 'worker', store: 'settings', status: 'warn',
+                label: `Update worker: ${existing.name}`,
+                detail: `${updated.designation} • daily wage ${formatMoney(updated.dailyWage)}`,
+                settingsPatch: { workers: [updated] }
+              });
+              return updated;
+            }
+          }
+          return existing;
+        };
+        (payload.workers || []).forEach((w) => ensureWorker(w, true));
+
+        // --- Work rates: create/update only when the import supplies a rate.
+        const rateMap = new Map((state.settings.workRates || []).map((r) => [r.name.toLowerCase(), { ...r }]));
+        const ensureWorkRate = (rawRate) => {
+          const name = museCleanText(typeof rawRate === 'string' ? rawRate : rawRate && rawRate.name, 80);
+          if (!name) return null;
+          const key = name.toLowerCase();
+          const existing = rateMap.get(key);
+          const suppliedRate = rawRate && typeof rawRate === 'object' && rawRate.rate !== undefined
+            ? museCleanNumber(rawRate.rate, 0) : undefined;
+          const suppliedUnit = rawRate && typeof rawRate === 'object' ? museCleanText(rawRate.unit, 30) : '';
+          if (!existing) {
+            if (suppliedRate === undefined) return null;
+            const rate = {
+              id: museCleanText(rawRate.id, 80) || `wr_muse_${museImportHash(name.toLowerCase())}`,
+              name,
+              rate: Math.max(0, suppliedRate),
+              unit: suppliedUnit || 'sq.m'
+            };
+            rateMap.set(key, rate);
+            addAction({
+              kind: 'workRate', store: 'settings', status: 'new',
+              label: `Add work price: ${name}`,
+              detail: `${formatMoney(rate.rate)} / ${rate.unit}`,
+              settingsPatch: { workRates: [rate] }
+            });
+            return rate;
+          }
+          if (suppliedRate !== undefined || suppliedUnit) {
+            const updated = {
+              ...existing,
+              rate: suppliedRate === undefined ? existing.rate : Math.max(0, suppliedRate),
+              unit: suppliedUnit || existing.unit
+            };
+            if (updated.rate !== existing.rate || updated.unit !== existing.unit) {
+              rateMap.set(key, updated);
+              addAction({
+                kind: 'workRate', store: 'settings', status: 'warn',
+                label: `Update work price: ${existing.name}`,
+                detail: `${formatMoney(updated.rate)} / ${updated.unit}`,
+                settingsPatch: { workRates: [updated] }
+              });
+              return updated;
+            }
+          }
+          return existing;
+        };
+        (payload.workRates || []).forEach((r) => ensureWorkRate(r));
+
+        // --- Locations.
+        const locationMap = new Map();
+        (state.locations || []).forEach((loc) => locationMap.set(museLocationKey(loc), loc));
+        const ensureLocation = (rawLoc, explicit = false) => {
+          if (!rawLoc || typeof rawLoc !== 'object') return { id: null, label: 'General Site' };
+          const building = museCleanText(rawLoc.building, 40);
+          const flat = museCleanText(rawLoc.flat, 40);
+          const areaType = museCleanText(rawLoc.areaType, 80);
+          const labelOnly = museCleanText(rawLoc.label || rawLoc.locationLabel, 160);
+          if (!building && !flat && !areaType) {
+            return { id: null, label: labelOnly || 'General Site' };
+          }
+          const candidate = { building, flat, areaType };
+          const key = museLocationKey(candidate);
+          const existing = locationMap.get(key) || findMatchingLocation(building, flat, areaType);
+          const status = museCleanText(rawLoc.status, 40);
+          const notes = museCleanText(rawLoc.notes, 300);
+          if (existing) {
+            locationMap.set(key, existing);
+            if (explicit && status && status !== existing.status) {
+              const updated = { ...existing, status, notes: notes || existing.notes || '', updatedAt: now };
+              addAction({
+                kind: 'location', store: 'locations', status: 'warn',
+                label: `Update unit status: ${getLocationLabel(existing)}`,
+                detail: `${existing.status || 'No status'} → ${status}`,
+                recordsByStore: { locations: [updated] }
+              });
+              locationMap.set(key, updated);
+              return { id: updated.id, label: getLocationLabel(updated) };
+            }
+            return { id: existing.id, label: getLocationLabel(existing) };
+          }
+          const record = {
+            id: `loc_muse_${museImportHash(key)}`,
+            building,
+            flat,
+            areaType: areaType || 'Bathroom',
+            status: status || 'In Progress',
+            notes,
+            manualStats: null,
+            createdAt: now,
+            updatedAt: now
+          };
+          locationMap.set(key, record);
+          addAction({
+            kind: 'location', store: 'locations', status: 'new',
+            label: `Add unit: ${getLocationLabel(record)}`,
+            detail: `Status: ${record.status}`,
+            recordsByStore: { locations: [record] }
+          });
+          return { id: record.id, label: getLocationLabel(record) };
+        };
+        (payload.locations || []).forEach((loc) => ensureLocation(loc, true));
+
+        const resolveLocation = (item) => {
+          if (item.location && typeof item.location === 'object') return ensureLocation(item.location, false);
+          const label = museCleanText(item.locationLabel, 160);
+          return { id: null, label: label || 'General Site' };
+        };
+
+        // --- Progress.
+        (payload.progress || []).forEach((item, idx) => {
+          const externalId = museCleanText(item.externalId, 120) || `progress-${idx + 1}-${museImportHash(JSON.stringify(item))}`;
+          const date = museCleanText(item.date, 10) || importDate;
+          const mode = museCleanText(item.mode, 30).toLowerCase();
+          const isRework = mode === 'rework' || item.isRework === true;
+          const isFinishing = !isRework && (mode === 'finishing' || item.isFinishing === true);
+          const quantity = museCleanNumber(item.quantity, 0);
+          const hours = item.hours === undefined || item.hours === null ? 0 : museCleanNumber(item.hours, 0);
+          const wageMultiplier = item.wageMultiplier === undefined
+            ? (hours > 0 ? Number((hours / 10).toFixed(3)) : 1)
+            : museCleanNumber(item.wageMultiplier, 1);
+          const rawWorkers = Array.isArray(item.workers) && item.workers.length
+            ? item.workers
+            : (item.worker ? [{ name: item.worker, splitPct: 100 }] : []);
+          const workers = rawWorkers.map((w) => ({
+            raw: w,
+            name: museCleanText(typeof w === 'string' ? w : w && w.name, 80),
+            splitPct: w && typeof w === 'object' && w.splitPct !== undefined ? museCleanNumber(w.splitPct, 0) : null
+          })).filter((w) => w.name);
+          const errors = [];
+          if (!museValidDate(date)) errors.push('invalid date');
+          if (!workers.length) errors.push('worker missing');
+          if (quantity < 0 || (!isRework && !isFinishing && quantity <= 0)) errors.push('quantity must be above 0');
+          if (hours < 0 || hours > 24) errors.push('hours must be 0–24');
+          if (wageMultiplier < 0 || wageMultiplier > 3) errors.push('wage multiplier must be 0–3');
+          let splitTotal = workers.reduce((sum, w) => sum + (w.splitPct === null ? 0 : w.splitPct), 0);
+          if (workers.some((w) => w.splitPct === null)) {
+            const equal = workers.length ? 100 / workers.length : 100;
+            workers.forEach((w) => { if (w.splitPct === null) w.splitPct = equal; });
+            splitTotal = workers.reduce((sum, w) => sum + w.splitPct, 0);
+          }
+          if (workers.length && Math.abs(splitTotal - 100) > 0.01) errors.push(`worker split totals ${formatNum(splitTotal)}%, not 100%`);
+
+          const rate = ensureWorkRate(item.workType || item.workRate || item.task);
+          if (!rate) errors.push(`work type "${museCleanText(item.workType || item.task, 80) || 'missing'}" is not in Work Prices and no rate was supplied`);
+          const loc = resolveLocation(item);
+          const unit = museCleanText(item.unit, 30) || (rate ? rate.unit : 'sq.m');
+          const remarks = museCleanText(item.remarks || item.notes, 500);
+          const mistakeByWorker = museCleanText(item.mistakeByWorker || item.mistakeBy, 80);
+          const records = [];
+          let earnedTotal = 0;
+          workers.forEach((w) => {
+            const workerObj = ensureWorker(w.raw, false) || { name: w.name, dailyWage: 0, designation: 'Tile Mason (TM)' };
+            const partner = workers.filter((x) => x.name !== w.name).map((x) => x.name).join(' & ');
+            const qtyShare = Number((quantity * w.splitPct / 100).toFixed(3));
+            const earned = (isRework || isFinishing || !rate) ? 0
+              : Number((qtyShare * Number(rate.rate || 0)).toFixed(currencyDecimals()));
+            earnedTotal += earned;
+            const record = {
+              id: museImportId(importId, 'progress', `${externalId}::${w.name.toLowerCase()}`),
+              entryGroupId: `muse_grp_${museImportHash(`${importId}::${externalId}::${w.name.toLowerCase()}`)}`,
+              date,
+              worker: workerObj.name,
+              coWorker: partner,
+              splitPct: workers.length > 1 ? w.splitPct : null,
+              sourceNote: `Muse Daily Import ${importId}`,
+              locationId: loc.id,
+              locationLabel: loc.label,
+              workTypeId: rate ? rate.id : null,
+              workTypeName: rate ? rate.name : museCleanText(item.workType || item.task, 80) || 'Work',
+              task: rate ? rate.name : museCleanText(item.workType || item.task, 80) || 'Work',
+              quantity: qtyShare,
+              unit,
+              unitRate: rate ? Number(rate.rate || 0) : 0,
+              earnedIncome: earned,
+              hoursWorked: hours,
+              wageMultiplier,
+              labourCost: Number(((Number(workerObj.dailyWage) || 0) * wageMultiplier).toFixed(currencyDecimals())),
+              isRework,
+              isFinishing,
+              mistakeByWorker: isRework ? mistakeByWorker : '',
+              remarks,
+              dailyWageSnapshot: Number(workerObj.dailyWage) || 0,
+              museImportId: importId,
+              museExternalId: externalId,
+              createdAt: now,
+              updatedAt: now
+            };
+            const old = existingById('progress', record.id);
+            if (old) record.createdAt = old.createdAt || now;
+            records.push(record);
+          });
+          const possibleDuplicate = records.some((record) => (state.progress || []).some((p) =>
+            p.id !== record.id && p.date === record.date && p.worker === record.worker &&
+            (p.locationLabel || '') === record.locationLabel && p.workTypeName === record.workTypeName &&
+            Math.abs((Number(p.quantity) || 0) - record.quantity) < 0.001 && Boolean(p.isRework) === Boolean(record.isRework)
+          ));
+          const allAlready = records.length && records.every((r) => existingById('progress', r.id));
+          const status = errors.length ? 'error' : (allAlready ? 'already' : (possibleDuplicate ? 'possible-duplicate' : (hours === 0 ? 'warn' : 'new')));
+          if (!errors.length) {
+            plan.totals.earned += earnedTotal;
+            plan.totals.progressQty += quantity;
+          }
+          addAction({
+            kind: 'progress', store: 'progress', status, selected: selectedForStatus(status),
+            label: `${isRework ? 'Rework' : (isFinishing ? 'Finishing' : 'Progress')}: ${loc.label}`,
+            detail: errors.length ? errors.join('; ') :
+              `${workers.map((w) => w.name).join(' & ')} • ${formatNum(quantity)} ${unit} ${rate ? rate.name : ''} • ${date}` +
+              `${hours ? ` • ${formatNum(hours)}h` : ' • hours not supplied'}` +
+              `${earnedTotal ? ` • earned ${formatMoney(earnedTotal)}` : ''}${remarks ? ` • ${remarks}` : ''}`,
+            recordsByStore: { progress: records }
+          });
+          if (item.markCompleted === true && loc.id) {
+            const locRecord = locationMap.get(museLocationKey({
+              building: item.location && item.location.building,
+              flat: item.location && item.location.flat,
+              areaType: item.location && item.location.areaType
+            }));
+            if (locRecord && locRecord.status !== 'Completed') {
+              const updated = { ...locRecord, status: 'Completed', updatedAt: now };
+              addAction({
+                kind: 'location', store: 'locations', status: 'warn',
+                label: `Mark completed: ${loc.label}`,
+                detail: 'Unit status will become Completed',
+                recordsByStore: { locations: [updated] }
+              });
+            }
+          }
+        });
+
+        // --- Attendance.
+        (payload.attendance || []).forEach((item, idx) => {
+          const date = museCleanText(item.date, 10) || importDate;
+          const workerObj = ensureWorker(item.worker, false);
+          const hours = museCleanNumber(item.hours, 0);
+          const statusRaw = museCleanText(item.status, 30).toLowerCase();
+          const status = ['full', 'half', 'ot', 'absent'].includes(statusRaw)
+            ? statusRaw
+            : (hours <= 0 ? 'absent' : (hours >= 11 ? 'ot' : (hours >= 8 ? 'full' : 'half')));
+          const wage = item.wage === undefined
+            ? Number((((workerObj && Number(workerObj.dailyWage)) || 0) * hours / 10).toFixed(currencyDecimals()))
+            : museCleanNumber(item.wage, 0);
+          const errors = [];
+          if (!museValidDate(date)) errors.push('invalid date');
+          if (!workerObj) errors.push('worker missing');
+          if (hours < 0 || hours > 24) errors.push('hours must be 0–24');
+          if (wage < 0) errors.push('wage cannot be negative');
+          const id = workerObj
+            ? `att_${date}_${workerObj.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_')}`
+            : museImportId(importId, 'attendance', `attendance-${idx + 1}`);
+          const old = existingById('attendance', id);
+          const record = {
+            id, date,
+            worker: workerObj ? workerObj.name : '',
+            designation: museCleanText(item.designation, 80) || (workerObj && workerObj.designation) || 'Tile Mason (TM)',
+            status, hours, wage,
+            museImportId: importId,
+            museExternalId: museCleanText(item.externalId, 120) || `attendance-${idx + 1}`,
+            createdAt: old ? (old.createdAt || now) : now,
+            updatedAt: now
+          };
+          const alreadySame = old && old.status === status && Number(old.hours) === hours && Number(old.wage) === wage;
+          const statusLabel = errors.length ? 'error' : (alreadySame ? 'already' : (old ? 'warn' : 'new'));
+          if (!errors.length) plan.totals.wages += wage;
+          addAction({
+            kind: 'attendance', store: 'attendance', status: statusLabel, selected: selectedForStatus(statusLabel),
+            label: `Attendance: ${record.worker || 'Unknown worker'}`,
+            detail: errors.length ? errors.join('; ') : `${date} • ${status} • ${formatNum(hours)}h • wage ${formatMoney(wage)}${old && !alreadySame ? ' • will update existing attendance' : ''}`,
+            recordsByStore: { attendance: [record] }
+          });
+        });
+
+        // --- Expenses and incomes.
+        const financeAction = (item, idx, store, kind) => {
+          const externalId = museCleanText(item.externalId, 120) || `${kind}-${idx + 1}-${museImportHash(JSON.stringify(item))}`;
+          const date = museCleanText(item.date, 10) || importDate;
+          const amount = museCleanNumber(item.amount, 0);
+          const description = museCleanText(item.description, 300);
+          const loc = resolveLocation(item);
+          const errors = [];
+          if (!museValidDate(date)) errors.push('invalid date');
+          if (amount <= 0) errors.push('amount must be above 0');
+          if (!description) errors.push('description missing');
+          const id = museImportId(importId, store, externalId);
+          const old = existingById(store, id);
+          const record = {
+            id, date, amount,
+            paymentMethod: museCleanText(item.paymentMethod, 40) || 'Cash',
+            locationId: loc.id,
+            locationLabel: loc.label === 'General Site' ? '' : loc.label,
+            description,
+            museImportId: importId,
+            museExternalId: externalId,
+            createdAt: old ? (old.createdAt || now) : now,
+            updatedAt: now
+          };
+          if (store === 'expenses') {
+            record.category = museCleanText(item.category, 80) || 'Miscellaneous';
+            record.worker = museCleanText(item.worker, 80);
+            if (item.isManpowerWage === true) record.isManpowerWage = true;
+          }
+          const possibleDuplicate = (state[store] || []).some((x) =>
+            x.id !== id && x.date === date && Math.abs((Number(x.amount) || 0) - amount) < 0.001 &&
+            (x.description || '').toLowerCase() === description.toLowerCase()
+          );
+          const status = errors.length ? 'error' : statusForRecord(store, record, possibleDuplicate);
+          if (!errors.length) {
+            if (store === 'expenses') plan.totals.expenses += amount;
+            else plan.totals.incomes += amount;
+          }
+          addAction({
+            kind, store, status, selected: selectedForStatus(status),
+            label: `${kind === 'expense' ? 'Expense' : 'Income'}: ${description || 'Missing description'}`,
+            detail: errors.length ? errors.join('; ') : `${date} • ${formatMoney(amount)}${record.category ? ` • ${record.category}` : ''}`,
+            recordsByStore: { [store]: [record] }
+          });
+        };
+        (payload.expenses || []).forEach((item, idx) => financeAction(item, idx, 'expenses', 'expense'));
+        (payload.incomes || []).forEach((item, idx) => financeAction(item, idx, 'incomes', 'income'));
+
+        // --- Orders.
+        (payload.orders || []).forEach((item, idx) => {
+          const externalId = museCleanText(item.externalId, 120) || `order-${idx + 1}-${museImportHash(JSON.stringify(item))}`;
+          const date = museCleanText(item.date, 10) || importDate;
+          const itemName = museCleanText(item.itemName || item.name, 160);
+          const quantity = museCleanNumber(item.quantity, 0);
+          const errors = [];
+          if (!museValidDate(date)) errors.push('invalid date');
+          if (!itemName) errors.push('item name missing');
+          if (quantity < 0) errors.push('quantity cannot be negative');
+          const id = museImportId(importId, 'materials', externalId);
+          const old = existingById('materials', id);
+          const statusValue = museCleanText(item.status, 40) || 'Pending';
+          const record = {
+            id, itemName, quantity,
+            unit: museCleanText(item.unit, 30) || 'pcs',
+            locationLabel: museCleanText(item.locationLabel || item.targetArea, 200),
+            notes: museCleanText(item.notes, 300),
+            date, status: statusValue,
+            receivedAt: statusValue === 'Received' || statusValue === 'Purchased'
+              ? (museCleanText(item.receivedAt, 40) || now) : null,
+            museImportId: importId, museExternalId: externalId,
+            createdAt: old ? (old.createdAt || now) : now, updatedAt: now
+          };
+          const possibleDuplicate = (state.materials || []).some((x) =>
+            x.id !== id && x.date === date && (x.itemName || '').toLowerCase() === itemName.toLowerCase() &&
+            Math.abs((Number(x.quantity) || 0) - quantity) < 0.001
+          );
+          const status = errors.length ? 'error' : statusForRecord('materials', record, possibleDuplicate);
+          addAction({
+            kind: 'order', store: 'materials', status, selected: selectedForStatus(status),
+            label: `Order: ${itemName || 'Missing item'}`,
+            detail: errors.length ? errors.join('; ') : `${date} • ${formatNum(quantity)} ${record.unit} • ${statusValue}${record.locationLabel ? ` • ${record.locationLabel}` : ''}`,
+            recordsByStore: { materials: [record] }
+          });
+        });
+
+        // --- Site store.
+        (payload.storeItems || []).forEach((item, idx) => {
+          const externalId = museCleanText(item.externalId, 120) || `store-${idx + 1}-${museImportHash(JSON.stringify(item))}`;
+          const date = museCleanText(item.date, 10) || importDate;
+          const itemName = museCleanText(item.itemName || item.name, 160);
+          const quantity = museCleanNumber(item.quantity, 0);
+          const errors = [];
+          if (!museValidDate(date)) errors.push('invalid date');
+          if (!itemName) errors.push('item name missing');
+          if (quantity < 0) errors.push('quantity cannot be negative');
+          const id = museImportId(importId, 'storeItems', externalId);
+          const old = existingById('storeItems', id);
+          const record = {
+            id, date, itemName, quantity,
+            unit: museCleanText(item.unit, 30) || 'pcs',
+            status: museCleanText(item.status, 40) || 'In Stock',
+            notes: museCleanText(item.notes, 300),
+            museImportId: importId, museExternalId: externalId,
+            createdAt: old ? (old.createdAt || now) : now, updatedAt: now
+          };
+          const possibleDuplicate = (state.storeItems || []).some((x) =>
+            x.id !== id && x.date === date && (x.itemName || '').toLowerCase() === itemName.toLowerCase() &&
+            Math.abs((Number(x.quantity) || 0) - quantity) < 0.001
+          );
+          const status = errors.length ? 'error' : statusForRecord('storeItems', record, possibleDuplicate);
+          addAction({
+            kind: 'store', store: 'storeItems', status, selected: selectedForStatus(status),
+            label: `Site store: ${itemName || 'Missing item'}`,
+            detail: errors.length ? errors.join('; ') : `${date} • ${formatNum(quantity)} ${record.unit} • ${record.status}`,
+            recordsByStore: { storeItems: [record] }
+          });
+        });
+
+        // --- Tile supply and checks.
+        (payload.tileLogs || []).forEach((item, idx) => {
+          const externalId = museCleanText(item.externalId, 120) || `tile-${idx + 1}-${museImportHash(JSON.stringify(item))}`;
+          const date = museCleanText(item.date, 10) || importDate;
+          const loc = resolveLocation(item);
+          const tileSize = museCleanText(item.tileSize, 40);
+          const providedQty = museCleanNumber(item.providedQty, 0);
+          const errors = [];
+          if (!museValidDate(date)) errors.push('invalid date');
+          if (!tileSize) errors.push('tile size missing');
+          if (providedQty < 0) errors.push('provided quantity cannot be negative');
+          const id = museImportId(importId, 'tileLogs', externalId);
+          const old = existingById('tileLogs', id) || (state.tileLogs || []).find((x) =>
+            x.locationLabel === loc.label && x.tileSize === tileSize && x.date === date
+          );
+          const checks = old && Array.isArray(old.checks) ? [...old.checks] : [];
+          (Array.isArray(item.checks) ? item.checks : []).forEach((check, checkIdx) => {
+            const checkExternalId = museCleanText(check.externalId, 120) || `${externalId}-check-${checkIdx + 1}`;
+            const checkId = museImportId(importId, 'tileCheck', checkExternalId);
+            if (!checks.some((c) => c.id === checkId)) {
+              checks.push({
+                id: checkId,
+                date: museCleanText(check.date, 10) || date,
+                session: museCleanText(check.session, 60) || 'Afternoon Check',
+                balanceQty: Math.max(0, museCleanNumber(check.balanceQty, 0)),
+                damagedQty: Math.max(0, museCleanNumber(check.damagedQty, 0)),
+                note: museCleanText(check.note, 300),
+                createdAt: now
+              });
+            }
+          });
+          const record = {
+            id: old ? old.id : id,
+            date,
+            locationId: loc.id,
+            locationLabel: loc.label,
+            tileSize,
+            providedQty,
+            availability: museCleanText(item.availability, 60) || (old && old.availability) || 'Pending Check',
+            actualFoundQty: item.actualFoundQty === undefined ? (old ? old.actualFoundQty : null) : museCleanNumber(item.actualFoundQty, 0),
+            status: museCleanText(item.status, 60) || (old && old.status) || 'Active',
+            checks,
+            notes: museCleanText(item.notes, 300) || (old && old.notes) || '',
+            museImportId: importId, museExternalId: externalId,
+            createdAt: old ? (old.createdAt || now) : now, updatedAt: now
+          };
+          const already = old && old.museImportId === importId && old.museExternalId === externalId &&
+            checks.length === ((old.checks || []).length);
+          const status = errors.length ? 'error' : (already ? 'already' : (old ? 'warn' : 'new'));
+          addAction({
+            kind: 'tile', store: 'tileLogs', status, selected: selectedForStatus(status),
+            label: `Tile supply: ${loc.label}`,
+            detail: errors.length ? errors.join('; ') : `${date} • ${tileSize} • provided ${formatNum(providedQty)} • ${record.availability} • ${checks.length} check(s)`,
+            recordsByStore: { tileLogs: [record] }
+          });
+        });
+
+        if (!plan.actions.length) {
+          plan.warnings.push('This import contains no records to save.');
+        }
+        return plan;
+      }
+
+      async function applyMuseImportPlan(plan, selectedKeys) {
+        const selected = plan.actions.filter((a) => selectedKeys.has(a.key) && a.status !== 'error');
+        if (!selected.length) throw new Error('Select at least one record to import.');
+        let settingsChanged = false;
+        const counts = {};
+
+        // Settings first so new workers/rates exist before progress is rendered.
+        for (const action of selected) {
+          if (!action.settingsPatch) continue;
+          if (action.settingsPatch.workers) {
+            const workers = [...(state.settings.workers || [])];
+            action.settingsPatch.workers.forEach((worker) => {
+              const idx = workers.findIndex((w) => w.name.toLowerCase() === worker.name.toLowerCase());
+              if (idx >= 0) workers[idx] = { ...workers[idx], ...worker };
+              else workers.push(worker);
+            });
+            state.settings.workers = workers;
+            await DB.saveSetting('workers', workers);
+            settingsChanged = true;
+          }
+          if (action.settingsPatch.workRates) {
+            const rates = [...(state.settings.workRates || [])];
+            action.settingsPatch.workRates.forEach((rate) => {
+              const idx = rates.findIndex((r) => r.id === rate.id || r.name.toLowerCase() === rate.name.toLowerCase());
+              if (idx >= 0) rates[idx] = { ...rates[idx], ...rate };
+              else rates.push(rate);
+            });
+            state.settings.workRates = rates;
+            await DB.saveSetting('workRates', rates);
+            settingsChanged = true;
+          }
+        }
+
+        const recordsByStore = {};
+        selected.forEach((action) => {
+          Object.entries(action.recordsByStore || {}).forEach(([store, records]) => {
+            if (!recordsByStore[store]) recordsByStore[store] = new Map();
+            records.forEach((record) => recordsByStore[store].set(record.id, record));
+          });
+        });
+        for (const store of DATA_STORES) {
+          const records = recordsByStore[store] ? [...recordsByStore[store].values()] : [];
+          if (!records.length) continue;
+          await DB.putMany(store, records);
+          counts[store] = records.length;
+        }
+
+        try {
+          const history = JSON.parse(localStorage.getItem('sitelog_muse_import_history_v13') || '[]');
+          history.unshift({
+            importId: plan.importId,
+            date: plan.date,
+            title: plan.title,
+            appliedAt: new Date().toISOString(),
+            selectedActions: selected.length,
+            counts
+          });
+          localStorage.setItem('sitelog_muse_import_history_v13', JSON.stringify(history.slice(0, 30)));
+        } catch (_) {}
+
+        await onDataChanged(settingsChanged);
+        state.filters.progDate = plan.date;
+        state.filters.progAllDates = false;
+        renderAll();
+        return { selected: selected.length, counts };
+      }
+
+      function openMuseImportModal() {
+        if (!requireOwner('Muse Daily Import')) return;
+        let lastImportText = '';
+        try {
+          const history = JSON.parse(localStorage.getItem('sitelog_muse_import_history_v13') || '[]');
+          if (history[0]) lastImportText = `Last import: ${history[0].title} (${formatDateTimeFull(history[0].appliedAt)})`;
+        } catch (_) {}
+
+        const renderStep1 = (errorText = '') => {
+          openModal('Muse Daily Import', `
+            <div style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:10px;line-height:1.5;">
+              Import a daily update prepared by Muse. This <strong>merges</strong> records into your existing data — it does not replace your workspace.
+              You will review every record before saving. Importing the same file again will not create duplicates.
+            </div>
+            ${lastImportText ? `<div class="qp-question">${escapeHtml(lastImportText)}</div>` : ''}
+            ${errorText ? `<div class="qp-card qp-error"><div class="qp-question" style="margin:0;">${escapeHtml(errorText)}</div></div>` : ''}
+            <div class="form-group">
+              <label class="form-label">Choose Muse import file (.json)</label>
+              <input type="file" id="muse-import-file" class="form-control" accept=".json,application/json">
+            </div>
+            <div class="section-title" style="margin-top:12px;">Or paste Muse import JSON</div>
+            <div class="form-group">
+              <label class="form-label">Import JSON</label>
+              <textarea id="muse-import-text" class="form-control" style="min-height:150px;font-size:0.8rem;line-height:1.45;" placeholder="Paste the Muse Daily Import JSON here"></textarea>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-muse-import-analyze">Review Import</button>
+          `);
+          const analyze = (text) => {
+            try {
+              const parsed = JSON.parse(String(text || '').trim());
+              const plan = buildMuseImportPlan(parsed);
+              renderStep2(plan);
+            } catch (err) {
+              renderStep1(err.message || 'Could not read this Muse import file.');
+            }
+          };
+          document.getElementById('muse-import-file').onchange = async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            try { analyze(await file.text()); }
+            catch (err) { renderStep1(err.message || 'Could not read the selected file.'); }
+          };
+          document.getElementById('btn-muse-import-analyze').onclick = () => {
+            analyze(document.getElementById('muse-import-text').value);
+          };
+        };
+
+        const renderStep2 = (plan) => {
+          const statusMeta = {
+            new: ['New', 'qp-ready'],
+            warn: ['Check', 'qp-warn'],
+            already: ['Already imported', 'qp-skipped'],
+            'possible-duplicate': ['Possible duplicate', 'qp-warn'],
+            error: ['Cannot import', 'qp-error']
+          };
+          const cards = plan.actions.map((action) => {
+            const meta = statusMeta[action.status] || statusMeta.new;
+            return `
+              <div class="qp-card ${meta[1]}">
+                <div class="qp-card-head">
+                  <label style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:0.86rem;cursor:pointer;">
+                    <input type="checkbox" data-muse-import-key="${escapeHtml(action.key)}" ${action.selected ? 'checked' : ''} ${action.status === 'error' ? 'disabled' : ''} style="width:20px;height:20px;">
+                    <span>${escapeHtml(action.label)}</span>
+                  </label>
+                  <span class="badge ${action.status === 'error' ? 'badge-red' : (action.status === 'new' ? 'badge-green' : 'badge-amber')}">${meta[0]}</span>
+                </div>
+                <div style="font-size:0.8rem;color:var(--text-secondary);line-height:1.45;">${escapeHtml(action.detail)}</div>
+              </div>`;
+          }).join('');
+          const warnings = [...plan.warnings, ...plan.excluded.map((x) => `Not entered: ${x}`)];
+          openModal('Review Muse Import', `
+            <div class="qp-summary-bar">
+              ${escapeHtml(plan.title)}<br>
+              <span style="font-weight:600;color:#cbd5e1;">${plan.actions.length} action(s) • Earned ${formatMoney(plan.totals.earned)} • Expenses ${formatMoney(plan.totals.expenses)} • Wages ${formatMoney(plan.totals.wages)}</span>
+            </div>
+            ${plan.sourceNote ? `<div class="qp-question">${escapeHtml(plan.sourceNote)}</div>` : ''}
+            ${warnings.map((w) => `<div class="qp-question">${escapeHtml(w)}</div>`).join('')}
+            <div style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:10px;">
+              Untick anything you do not want to save. “Already imported” and possible duplicates are unticked by default.
+            </div>
+            ${cards || '<div class="empty-state">No records in this import.</div>'}
+            <div class="btn-row">
+              <button type="button" class="btn btn-outline" id="btn-muse-import-back">Back</button>
+              <button type="button" class="btn btn-success" id="btn-muse-import-apply">Import Selected</button>
+            </div>
+          `);
+          document.getElementById('btn-muse-import-back').onclick = () => renderStep1();
+          document.getElementById('btn-muse-import-apply').onclick = async () => {
+            const selectedKeys = new Set(
+              [...document.querySelectorAll('[data-muse-import-key]:checked')].map((el) => el.dataset.museImportKey)
+            );
+            if (!selectedKeys.size) { showToast('Select at least one record'); return; }
+            const btn = document.getElementById('btn-muse-import-apply');
+            btn.disabled = true;
+            btn.textContent = 'Importing...';
+            try {
+              const result = await applyMuseImportPlan(plan, selectedKeys);
+              closeModal();
+              showToast(`Muse import saved: ${result.selected} action(s) for ${plan.date}`);
+            } catch (err) {
+              btn.disabled = false;
+              btn.textContent = 'Import Selected';
+              showToast(err.message || 'Muse import failed');
+            }
+          };
+        };
+
+        renderStep1();
+      }
+
+
       function parseQuickPasteNote(rawText, defaultDate, defaultShiftHours = 10) {
         const rawLines = String(rawText || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
         const actions = [];
@@ -8310,6 +9093,13 @@ Ordered for blade and drill
             </button>
           ` : ''}
 
+          ${prof.isOwner ? `
+            <button type="button" class="menu-sheet-btn" id="ms-muse-import">
+              <div>Muse Daily Import<span class="menu-sheet-sub">Preview and merge today's update from Muse</span></div>
+              <span>›</span>
+            </button>
+          ` : ''}
+
           <button type="button" class="menu-sheet-btn" id="ms-export">
             <div>Export &amp; Share (.xlsx / PDF)<span class="menu-sheet-sub">Mobile Excel, PDF reports, full or specific dates</span></div>
             <span>›</span>
@@ -8330,6 +9120,8 @@ Ordered for blade and drill
 
         const rBtn = document.getElementById('ms-rates');
         if (rBtn) rBtn.onclick = () => { closeModal(); openRatesModal(); };
+        const miBtn = document.getElementById('ms-muse-import');
+        if (miBtn) miBtn.onclick = () => { closeModal(); openMuseImportModal(); };
         const eBtn = document.getElementById('ms-export');
         if (eBtn) eBtn.onclick = () => { closeModal(); openExportCenterModal(); };
         const sBtn = document.getElementById('ms-settings');
@@ -8343,6 +9135,9 @@ Ordered for blade and drill
         document.getElementById('btn-open-menu').addEventListener('click', openMenuSheet);
         document.getElementById('btn-sync-back').addEventListener('click', () => switchTab(state.lastMainTab || 'today'));
         document.getElementById('btn-open-quick-paste').addEventListener('click', openQuickPasteModal);
+        document.getElementById('btn-open-muse-import').addEventListener('click', openMuseImportModal);
+        const museImportSyncBtn = document.getElementById('btn-open-muse-import-sync');
+        if (museImportSyncBtn) museImportSyncBtn.addEventListener('click', openMuseImportModal);
         document.getElementById('btn-open-global-search').addEventListener('click', openGlobalSearchModal);
 
         document.querySelectorAll('#work-subtabs button').forEach((b) => b.addEventListener('click', () => switchWorkSub(b.dataset.wsub)));
@@ -8830,7 +9625,7 @@ Ordered for blade and drill
             navigator.serviceWorker.register('sw.js').catch(() => {});
           }
         } catch (err) {
-          console.error('ENASS SiteLog Pro v12 init error:', err);
+          console.error('ENASS SiteLog Pro v13 init error:', err);
           showAuthWall(true, err.message || 'Storage error — open in Chrome or Safari');
         }
       }
