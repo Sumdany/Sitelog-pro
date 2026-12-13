@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="ENASS SiteLog Pro v14 — offline-first construction site work, crew, materials and finance log.">
+  <meta name="description" content="ENASS SiteLog Pro v15 — offline-first construction site work, crew, materials and finance log.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; frame-src 'self' blob: https://*.firebaseapp.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://script.google.com https://script.googleusercontent.com; frame-src 'self' blob: https://*.firebaseapp.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b1120">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>ENASS — SiteLog Pro v14</title>
+  <title>ENASS — SiteLog Pro v15</title>
   <style>
     /* ==========================================================================
        1. DESIGN TOKENS & RESET (Exact ENASS v4 Navy/Blue/Silver Theme)
@@ -1540,6 +1540,57 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
     }
+
+    /* ===== v15 responsive Owner Command + bathroom progress + materials location ===== */
+    .side-nav{display:none}
+    .bathroom-row{display:flex;gap:10px;align-items:stretch;background:var(--bg-card);border:1px solid var(--border-light);border-radius:12px;padding:9px 11px;margin-bottom:8px;box-shadow:var(--shadow)}
+    .item-card .bathroom-row{border:none;box-shadow:none;padding:0;margin:0 0 8px;background:transparent}
+    .vprog{width:7px;min-height:44px;border-radius:99px;background:var(--bg-muted);position:relative;overflow:hidden;flex:0 0 7px}
+    .vprog-fill{position:absolute;left:0;right:0;bottom:0;border-radius:99px;background:linear-gradient(180deg,#38bdf8,#1d8cf8)}
+    .vprog-fill.done{background:linear-gradient(180deg,#34d399,#059669)}
+    .vprog-fill.warn{background:linear-gradient(180deg,#fbbf24,#d97706)}
+    .bathroom-main{flex:1;min-width:0}
+    .bathroom-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+    .bathroom-name{font-weight:800;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .bathroom-pct{font-weight:900;color:var(--brand-blue-dark);font-size:.95rem}
+    .bathroom-meta{font-size:.74rem;color:var(--text-secondary);margin-top:2px;line-height:1.45}
+    .bathroom-averages{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+    .bathroom-avg{background:var(--brand-blue-soft);color:#1e3a8a;border-radius:99px;padding:5px 10px;font-size:.72rem;font-weight:800}
+    .loc-badge-hand{background:#dbeafe!important;color:#1d4ed8!important}
+    .loc-badge-store{background:#d1fae5!important;color:#047857!important}
+    .gs-status{font-size:.78rem;font-weight:700;color:var(--text-secondary);margin-top:8px;white-space:pre-wrap}
+    @media (min-width:640px) and (max-width:1023px){
+      .app-main{max-width:980px;padding:16px 18px calc(var(--nav-height) + 86px)}
+      #crew-list,#unit-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+      .summary-grid-3{grid-template-columns:repeat(3,1fr)}
+    }
+    @media (min-width:1024px){
+      body{padding-left:232px}
+      body.auth-locked{padding-left:0}
+      body.auth-locked .side-nav{display:none}
+      .side-nav{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:232px;background:linear-gradient(180deg,#0b1120,#111c33);color:#e2e8f0;z-index:120;padding:18px 14px;gap:6px;box-shadow:4px 0 18px rgba(15,23,42,.25)}
+      .side-brand{font-weight:900;letter-spacing:1.2px;font-size:1.05rem;padding:4px 8px 2px}
+      .side-sub{font-size:.72rem;color:#93c5fd;font-weight:700;padding:0 8px 14px}
+      .side-nav-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;color:#cbd5e1;font-weight:750;font-size:.9rem;padding:11px 12px;border-radius:11px}
+      .side-nav-btn:hover{background:rgba(29,140,248,.16);color:#fff}
+      .side-nav-btn.active{background:linear-gradient(135deg,#1d8cf8,#0056b3);color:#fff}
+      .side-foot{margin-top:auto;font-size:.7rem;color:#94a3b8;padding:8px;line-height:1.5}
+      .bottom-nav{display:none}
+      .app-main{max-width:1440px;margin:0 auto;padding:20px 26px 48px}
+      .fab{bottom:26px;right:26px}
+      .toast{bottom:28px}
+      #today-work-list,#prog-list,#crew-list,#unit-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+      #today-bathroom-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+      .today-hero-grid{grid-template-columns:repeat(3,1fr)}
+      .summary-grid-3{grid-template-columns:repeat(3,1fr)}
+      .finance-grid{grid-template-columns:repeat(3,1fr)}
+      .card{padding:18px}
+      .modal-sheet{max-width:760px}
+    }
+    @media (min-width:1400px){
+      #crew-list,#unit-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+      #today-bathroom-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+    }
   </style>
 <script>try{Object.keys(localStorage).filter(k=>k.includes('import_history')).forEach(k=>localStorage.removeItem(k));}catch(e){}</script>
 </head>
@@ -1561,7 +1612,7 @@
           </svg>
         </div>
         <div class="auth-wall-title">ENASS</div>
-        <div class="auth-wall-sub">SiteLog Pro v14 • Authorized Sign In</div>
+        <div class="auth-wall-sub">SiteLog Pro v15 • Authorized Sign In</div>
       </div>
 
       <div id="auth-wall-loading" style="text-align:center;padding:18px 0;font-weight:700;color:var(--text-secondary);font-size:0.88rem;">
@@ -1628,7 +1679,7 @@
       </div>
       <div class="brand-text">
         <div class="brand-title">ENASS</div>
-        <div class="brand-subtitle">SiteLog Pro v14</div>
+        <div class="brand-subtitle">SiteLog Pro v15</div>
       </div>
     </div>
 
@@ -1653,6 +1704,18 @@
   <!-- ========================================================================
        MAIN CONTENT (6 TABS)
        ======================================================================== -->
+  <aside class="side-nav" aria-label="Desktop Navigation">
+    <div class="side-brand">ENASS</div><div class="side-sub">SiteLog Pro v15 • Owner Command</div>
+    <button type="button" class="side-nav-btn active" data-tab="today">🏠 Today</button>
+    <button type="button" class="side-nav-btn" data-tab="crew">👷 Crew</button>
+    <button type="button" class="side-nav-btn" data-tab="work" data-sub="log">🧱 Work</button>
+    <button type="button" class="side-nav-btn" data-tab="work" data-sub="units">🚿 Bathrooms</button>
+    <button type="button" class="side-nav-btn" data-tab="stock" data-sub="store">📦 Stock / Materials</button>
+    <button type="button" class="side-nav-btn" data-tab="insights">📊 Insights / Money</button>
+    <button type="button" class="side-nav-btn" data-tab="sync">⚙️ Sync / Settings</button>
+    <div class="side-foot">Desktop dashboard<br>Same data as mobile</div>
+  </aside>
+
   <main class="app-main">
 
     <!-- ====================================================================
@@ -1696,6 +1759,8 @@
         </button>
       </div>
 
+      <div class="section-title"><span>Bathroom Progress</span><button type="button" class="toggle-pill" id="btn-today-bathrooms-all">View all</button></div>
+      <div id="today-bathroom-list"></div>
       <div class="section-title">
         <span id="today-feed-title">Today's Work Log</span>
         <span id="today-feed-count" style="font-weight:800;">0</span>
@@ -1797,6 +1862,7 @@
           <button type="button" class="filter-pill" data-ustatus="Completed">Completed</button>
         </div>
 
+        <div id="unit-type-averages" class="bathroom-averages"></div>
         <div id="unit-list"></div>
       </div>
     </section>
@@ -1855,6 +1921,8 @@
             <div class="summary-label">In Stock</div>
             <div class="summary-value text-green" id="store-kpi-instock">0</div>
           </div>
+          <div class="summary-box"><div class="summary-label">In Hand</div><div class="summary-value text-blue" id="store-kpi-inhand">0</div></div>
+          <div class="summary-box"><div class="summary-label">In Store</div><div class="summary-value text-green" id="store-kpi-instore">0</div></div>
           <div class="summary-box">
             <div class="summary-label">Low / Out</div>
             <div class="summary-value text-red" id="store-kpi-low">0</div>
@@ -1879,6 +1947,10 @@
                 <option value="Low Stock">Low Stock</option>
               </select>
             </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+              <select id="qs-location" class="form-control" style="min-height:40px;" aria-label="Material location"><option value="In Store">In Store</option><option value="In Hand">In Hand (with me)</option></select>
+              <input type="date" id="qs-given-date" class="form-control" style="min-height:40px;" title="Given date">
+            </div>
             <div style="display:flex;gap:6px;">
               <input type="text" id="qs-note" class="form-control" style="min-height:38px;flex:1;font-size:0.84rem;" placeholder="Shelf / Note (optional)">
               <button type="submit" class="btn btn-primary" style="width:auto;min-height:38px;padding:0 16px;">+ Add</button>
@@ -1886,6 +1958,11 @@
           </form>
         </div>
 
+        <div class="pill-row" id="store-location-pills">
+          <button type="button" class="filter-pill active" data-sloc="ALL">All</button>
+          <button type="button" class="filter-pill" data-sloc="In Hand">In Hand</button>
+          <button type="button" class="filter-pill" data-sloc="In Store">In Store</button>
+        </div>
         <div class="filter-row">
           <input type="date" id="store-filter-date" title="Filter by Date">
           <input type="search" id="store-search" placeholder="Search store items...">
@@ -2136,6 +2213,23 @@
 
         <div class="section-title" style="margin-top:14px;">Automatic Local Daily Snapshots (Last 5 Days)</div>
         <div id="local-snapshots-list"></div>
+      </div>
+
+      <div class="card" id="gs-card" style="border:1.5px solid #6ee7b7;">
+        <div class="card-title"><span>Google Sheet Backup Send</span><span class="badge badge-green">Owner Only</span></div>
+        <div class="card-desc">Send SiteLog records to your ENASS Site Backup Google Sheet through your Apps Script Web App. URL + token are stored only on this device (never in backup/Firestore). Duplicate-safe by Record ID; offline sends queue and retry.</div>
+        <div class="form-group"><label class="form-label">Apps Script Web App URL</label><input type="url" id="gs-url" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></div>
+        <div class="form-group"><label class="form-label">Private Token</label><input type="password" id="gs-token" class="form-control" placeholder="Same token as Script Property SITELOG_TOKEN" autocomplete="new-password"></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Send Date</label><input type="date" id="gs-date" class="form-control"></div>
+          <div class="form-group"><label class="form-label">&nbsp;</label><button type="button" class="btn btn-outline" id="btn-gs-save">Save Settings</button></div>
+        </div>
+        <div class="btn-row" style="margin-top:0;">
+          <button type="button" class="btn btn-success" id="btn-gs-send-date">Send Date to Google Sheet</button>
+          <button type="button" class="btn btn-primary" id="btn-gs-send-all">Send All Records</button>
+        </div>
+        <div class="btn-row" style="margin-top:8px;"><button type="button" class="btn btn-outline" id="btn-gs-retry">Retry Queued Sends</button></div>
+        <div class="gs-status" id="gs-status"></div>
       </div>
 
       <!-- B2. OWNER ACCESS CONTROL & GUEST / STAFF IDs -->
@@ -2605,6 +2699,7 @@
           tileSearch: '',
           storeDate: '',
           storeSearch: '',
+          storeLocation: 'ALL',
           repTimeframe: 'day',
           repDate: todayStr(),
           repFromDate: shiftDate(todayStr(), -6),
@@ -3116,6 +3211,7 @@
           return false;
         };
 
+        document.querySelectorAll('.side-nav-btn').forEach((btn)=>{ const t=btn.dataset.tab; btn.style.display=(t==='sync'?prof.isOwner:isTabAllowedForRole(t))?'flex':'none'; });
         const navBtns = Array.from(document.querySelectorAll('.bottom-nav .nav-btn'));
         let visibleCount = 0;
         let firstAllowedTab = 'today';
@@ -3438,10 +3534,115 @@
       /* ======================================================================
          6. AUDIT FIX #4 & #6: HARDENED EXCEL (.XLS) & SAFE RESTORE VALIDATION
          ====================================================================== */
+
+      /* ===== v15 bathroom progress / materials location / Google Sheet ===== */
+      function storeLocationOf(s){ return (s && s.location === 'In Hand') ? 'In Hand' : 'In Store'; }
+      function storeGivenDate(s){ return (s && (s.givenDate || s.movedAt || s.date) || '').slice(0,10); }
+      function daysHeld(s){ const d=storeGivenDate(s); if(!d) return null; const n=daysBetween(d,todayStr()); return (n===null||n<0)?null:n; }
+      function getUnitLoggedSqm(unit){ return getProgressForUnit(unit).filter(p=>!p.isRework&&!p.isFinishing&&String(p.unit||'').toLowerCase().includes('sq')).reduce((a,p)=>a+(Number(p.quantity)||0),0); }
+      function getUnitProgressPct(unit){
+        const target=Number(unit&&unit.targetQty)||0;
+        if(target>0) return {pct:Math.max(0,Math.min(100,Math.round(getUnitLoggedSqm(unit)/target*100))),basis:`${formatNum(getUnitLoggedSqm(unit))} / ${formatNum(target)} sq.m target`};
+        if(unit&&unit.manualProgressPct!==null&&unit.manualProgressPct!==undefined&&unit.manualProgressPct!=='') return {pct:Math.max(0,Math.min(100,Math.round(Number(unit.manualProgressPct)||0))),basis:'Manual %'};
+        if(unit&&unit.status==='Completed') return {pct:100,basis:'Completed'};
+        if(!unit||unit.status==='Not Started') return {pct:0,basis:'Not started'};
+        return {pct:null,basis:'Set target qty or manual % in Edit'};
+      }
+      function bathroomTypeKey(u){ const a=String((u&&u.areaType)||'').toLowerCase();
+        if(a.includes('master'))return 'Master Bathroom'; if(a.includes('guest'))return 'Guest Bathroom';
+        if(a.includes('maid'))return 'Maids Bathroom'; if(a.includes('powder'))return 'Powder Room';
+        if(a.includes('bathroom 1')||a==='bathroom')return 'Bathroom 1'; return (u&&u.areaType)||'Other'; }
+      function bathroomTypeAverages(){
+        const groups={};
+        state.locations.filter(u=>u.status==='Completed').forEach(u=>{ const k=bathroomTypeKey(u); const st=computeUnitStats(u);
+          groups[k]=groups[k]||{type:k,count:0,hours:0,days:0}; groups[k].count++; groups[k].hours+=Number(st.totalHours)||0; groups[k].days+=Number(st.daysTaken)||0; });
+        return Object.values(groups).map(g=>({...g,avgHours:g.count?g.hours/g.count:0,avgDays:g.count?g.days/g.count:0})).sort((a,b)=>b.count-a.count);
+      }
+      function buildBathroomRowHtml(u){
+        const st=computeUnitStats(u); const pr=getUnitProgressPct(u);
+        const prog=getProgressForUnit(u); const rework=prog.filter(p=>p.isRework).length; const finishing=prog.filter(p=>p.isFinishing).length;
+        const pctTxt=pr.pct===null?'—%':pr.pct+'%'; const fill=pr.pct===null?0:pr.pct;
+        const cls=u.status==='Completed'?'done':(rework?'warn':'');
+        const team=st.workerNames.length?st.workerNames.join(', '):'No team logged yet';
+        const statusBits=[u.status,rework?`Rework ${rework}`:'',finishing?`Finishing ${finishing}`:'',pr.basis].filter(Boolean).join(' • ');
+        return `<div class="bathroom-row"><div class="vprog" role="progressbar" aria-valuenow="${fill}" aria-valuemin="0" aria-valuemax="100" aria-label="${escapeHtml(getLocationLabel(u))} progress"><div class="vprog-fill ${cls}" style="height:${fill}%"></div></div>
+          <div class="bathroom-main"><div class="bathroom-top"><span class="bathroom-name">${escapeHtml(getLocationLabel(u))}</span><span class="bathroom-pct">${pctTxt}</span></div>
+          <div class="bathroom-meta">${escapeHtml(team)} • ${formatNum(st.totalHours)} hrs • ${st.daysTaken} ${st.daysTaken===1?'day':'days'} • ${escapeHtml(st.totalAreaStr)}<br>${escapeHtml(statusBits)}</div></div></div>`;
+      }
+      function renderBathroomAverages(el){
+        if(!el)return; const av=bathroomTypeAverages();
+        el.innerHTML=av.length?av.map(a=>`<span class="bathroom-avg">${escapeHtml(a.type)} avg ${formatNum(Number(a.avgHours.toFixed(1)))} hrs • ${formatNum(Number(a.avgDays.toFixed(1)))} days (${a.count})</span>`).join('')
+          :'<span class="bathroom-avg">Complete a bathroom to see average hours/days by type</span>';
+      }
+      function renderTodayBathrooms(){
+        const el=document.getElementById('today-bathroom-list'); if(!el)return;
+        const rank=u=>u.status==='In Progress'?0:(u.status==='Not Started'?1:2);
+        const list=[...state.locations].sort((a,b)=>rank(a)-rank(b)||String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))).slice(0,6);
+        el.innerHTML=list.length?list.map(buildBathroomRowHtml).join(''):'<div class="empty-state"><p>No bathrooms yet</p><span>Add units in Work → Bathrooms.</span></div>';
+      }
+      const GS_CONFIG_KEY='sitelog_gs_config_v15'; const GS_QUEUE_KEY='sitelog_gs_queue_v15';
+      function getGoogleSheetConfig(){ try{return JSON.parse(localStorage.getItem(GS_CONFIG_KEY)||'{}');}catch(e){return{};} }
+      function saveGoogleSheetConfig(cfg){ localStorage.setItem(GS_CONFIG_KEY,JSON.stringify({url:String(cfg.url||'').trim(),token:String(cfg.token||'').trim()})); }
+      function getGoogleSheetQueue(){ try{const q=JSON.parse(localStorage.getItem(GS_QUEUE_KEY)||'[]');return Array.isArray(q)?q:[];}catch(e){return[];} }
+      function setGoogleSheetQueue(q){ localStorage.setItem(GS_QUEUE_KEY,JSON.stringify(q.slice(-20))); }
+      function gsStatus(msg){ const el=document.getElementById('gs-status'); if(el)el.textContent=msg; }
+      function buildGoogleSheetPayload(scope='date',date=todayStr()){
+        const inScope=d=>scope==='all'||d===date;
+        const prog=state.progress.filter(p=>inScope(p.date)); const att=(state.attendance||[]).filter(a=>inScope(a.date));
+        const exp=state.expenses.filter(e=>inScope(e.date)); const inc=state.incomes.filter(e=>inScope(e.date));
+        const dates=scope==='all'?[...new Set([...prog,...att,...exp,...inc].map(x=>x.date).filter(Boolean))].sort():[date];
+        const daily=dates.map(d=>{ const dp=state.progress.filter(p=>p.date===d); const earned=dp.filter(p=>!p.isRework&&!p.isFinishing).reduce((a,p)=>a+(Number(p.earnedIncome)||0),0);
+          const wages=(state.attendance||[]).filter(a=>a.date===d).reduce((a,x)=>a+(Number(x.wage)||0),0);
+          const expenses=state.expenses.filter(e=>e.date===d).reduce((a,x)=>a+(Number(x.amount)||0),0);
+          const income=state.incomes.filter(e=>e.date===d).reduce((a,x)=>a+(Number(x.amount)||0),0);
+          const sqm=dp.filter(p=>!p.isRework&&!p.isFinishing&&String(p.unit||'').toLowerCase().includes('sq')).reduce((a,p)=>a+(Number(p.quantity)||0),0);
+          return {'Record ID':'daily:'+d,Date:d,'Work Qty (sq.m)':Number(sqm.toFixed(3)),Earned:Number(earned.toFixed(3)),'Manual Income':Number(income.toFixed(3)),Expenses:Number(expenses.toFixed(3)),Wages:Number(wages.toFixed(3)),Net:Number((earned+income-expenses-wages).toFixed(3)),'Crew Present':(state.attendance||[]).filter(a=>a.date===d&&a.status!=='absent').length,'Updated At':new Date().toISOString()}; });
+        const sheets={
+          'Daily Summary':daily,
+          'Work Progress':prog.map(p=>({'Record ID':'progress:'+p.id,Date:p.date||'',Worker:p.worker||'',Location:p.locationLabel||'','Work Type':p.workTypeName||p.task||'',Qty:Number(p.quantity)||0,Unit:p.unit||'',Hours:Number(p.hoursWorked)||0,Mode:p.isRework?'Rework':(p.isFinishing?'Finishing':'Normal'),Earned:(p.isRework||p.isFinishing)?0:(Number(p.earnedIncome)||0),Remarks:p.remarks||''})),
+          'Attendance & Wages':att.map(a=>({'Record ID':'attendance:'+a.id,Date:a.date||'',Worker:a.worker||'',Designation:a.designation||'',Status:a.status||'',Hours:Number(a.hours)||0,Wage:Number(a.wage)||0})),
+          'Expenses & Income':[...exp.map(e=>({'Record ID':'expense:'+e.id,Date:e.date||'',Type:'Expense',Category:e.category||'',Amount:Number(e.amount)||0,Description:e.description||e.note||'',Payment:e.paymentMethod||''})),
+            ...inc.map(e=>({'Record ID':'income:'+e.id,Date:e.date||'',Type:'Income',Category:e.category||'',Amount:Number(e.amount)||0,Description:e.description||e.note||'',Payment:e.paymentMethod||''}))],
+          'Orders & Store':[...state.materials.filter(m=>scope==='all'||inScope(m.date)).map(m=>({'Record ID':'order:'+m.id,Date:m.date||'',Type:'Order',Item:m.itemName||'',Qty:Number(m.quantity)||0,Unit:m.unit||'',Status:m.status||'',Location:m.locationLabel||'',Notes:m.notes||''})),
+            ...state.storeItems.filter(m=>scope==='all'||inScope(m.date)||inScope(storeGivenDate(m))).map(m=>({'Record ID':'store:'+m.id,Date:m.date||'',Type:'Store',Item:m.itemName||'',Qty:Number(m.quantity)||0,Unit:m.unit||'',Status:m.status||'',Location:storeLocationOf(m),'Given Date':storeGivenDate(m),'Days Held':daysHeld(m)??'',Notes:m.notes||''}))],
+          'Rework Pending Excluded':prog.filter(p=>p.isRework||p.isFinishing).map(p=>({'Record ID':'rework:'+p.id,Date:p.date||'',Worker:p.worker||'',Location:p.locationLabel||'',Type:p.isRework?'Rework':'Finishing',Qty:Number(p.quantity)||0,Unit:p.unit||'',Remarks:p.remarks||''})),
+          'Raw Daily Notes':daily.map(d=>({'Record ID':'note:'+d.Date,Date:d.Date,Note:`SiteLog send ${scope} — earned ${d.Earned}, wages ${d.Wages}, expenses ${d.Expenses}, net ${d.Net}`})),
+          'Locations':state.locations.map(u=>{const st=computeUnitStats(u);const pr=getUnitProgressPct(u);return {'Record ID':'location:'+u.id,Location:getLocationLabel(u),Building:u.building||'',Flat:u.flat||'',Area:u.areaType||'',Status:u.status||'','Progress %':pr.pct??'','Target Qty':Number(u.targetQty)||'',Team:st.workerNames.join(', '),Hours:Number(st.totalHours.toFixed(2)),Days:st.daysTaken};}),
+          'Tile Logs':state.tileLogs.filter(t=>scope==='all'||inScope(t.date)).map(t=>({'Record ID':'tile:'+t.id,Date:t.date||'',Location:t.locationLabel||'',Size:t.tileSize||'','Provided Qty':Number(t.providedQty)||0,Status:t.status||'',Notes:t.notes||''}))
+        };
+        return {app:'ENASS SiteLog Pro',appVersion:'15.0',scope,date:scope==='all'?'':date,sentAt:new Date().toISOString(),sheets};
+      }
+      async function postGoogleSheetPayload(payload){
+        const cfg=getGoogleSheetConfig();
+        if(!cfg.url||!cfg.token) throw new Error('Save Apps Script URL and token first');
+        const res=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...payload,token:cfg.token})});
+        const txt=await res.text(); let data={}; try{data=JSON.parse(txt);}catch(e){}
+        if(!res.ok||data.ok===false) throw new Error(data.error||('Google Sheet send failed ('+res.status+')'));
+        return data;
+      }
+      async function sendToGoogleSheet(scope='date',date=todayStr()){
+        if(!getActiveRoleProfile().isOwner){showToast('Owner only');return {ok:false,error:'Owner only'};}
+        const payload=buildGoogleSheetPayload(scope,date);
+        if(!navigator.onLine){ const q=getGoogleSheetQueue(); q.push(payload); setGoogleSheetQueue(q); gsStatus(`Offline — queued. Queue: ${q.length}. It will retry when online.`); showToast('Offline: Google Sheet send queued'); return {ok:false,queued:true}; }
+        try{ gsStatus('Sending to Google Sheet…'); const data=await postGoogleSheetPayload(payload);
+          gsStatus(`Sent ✓ ${scope==='all'?'All records':date} at ${new Date().toLocaleTimeString()}${data.updated!==undefined?` • Updated ${data.updated}, added ${data.added}`:''}`);
+          showToast('Sent to Google Sheet ✓'); return {ok:true,data};
+        }catch(err){ const q=getGoogleSheetQueue(); q.push(payload); setGoogleSheetQueue(q);
+          gsStatus(`Send failed: ${err.message}\nQueued for retry. Queue: ${q.length}`); showToast('Google Sheet send queued for retry'); return {ok:false,queued:true,error:err.message}; }
+      }
+      async function retryGoogleSheetQueue(){
+        const q=getGoogleSheetQueue(); if(!q.length){gsStatus('No queued Google Sheet sends.');return {ok:true,remaining:0};}
+        if(!navigator.onLine){gsStatus(`Still offline. Queue: ${q.length}`);return {ok:false,remaining:q.length};}
+        const remain=[]; let sent=0;
+        for(const payload of q){ try{await postGoogleSheetPayload(payload);sent++;}catch(e){remain.push(payload);} }
+        setGoogleSheetQueue(remain); gsStatus(`Retry done: sent ${sent}, remaining ${remain.length}`); return {ok:remain.length===0,sent,remaining:remain.length};
+      }
+      window.__ENASS_V15_TEST__={state,parseQuickPasteNote:typeof parseQuickPasteNote!=='undefined'?parseQuickPasteNote:null,buildGoogleSheetPayload,getGoogleSheetQueue,setGoogleSheetQueue,sendToGoogleSheet,retryGoogleSheetQueue,getUnitProgressPct,storeLocationOf,buildBathroomRowHtml};
+
       function buildExportPayload() {
         return {
           app: 'ENASS SiteLog Pro',
-          appVersion: '14.0',
+          appVersion: '15.0',
           schemaVersion: DB_VERSION,
           exportedAt: new Date().toISOString(),
           data: {
@@ -3851,8 +4052,8 @@
         if (modules.store) {
           const sFiltered = state.storeItems.filter((s) => matchDate(s.date));
           const rows = [
-            ['Date', 'Item Name', 'Quantity', 'Unit', 'Status', 'Notes'],
-            ...sFiltered.map((s) => [s.date || '', s.itemName || '', Number(s.quantity) || 0, s.unit || '', s.status || 'In Stock', s.notes || ''])
+            ['Date', 'Item Name', 'Quantity', 'Unit', 'Status', 'Location', 'Given Date', 'Days Held', 'Notes'],
+            ...sFiltered.map((s) => [s.date || '', s.itemName || '', Number(s.quantity) || 0, s.unit || '', s.status || 'In Stock', storeLocationOf(s), storeGivenDate(s), daysHeld(s) ?? '', s.notes || ''])
           ];
           sheets.push({ name: 'Site_Store_Inventory', rows });
         }
@@ -4946,11 +5147,16 @@
         document.getElementById('store-kpi-total').textContent = state.storeItems.length;
         document.getElementById('store-kpi-instock').textContent = state.storeItems.filter((s) => s.status === 'In Stock' || s.status === 'Stock In').length;
         document.getElementById('store-kpi-low').textContent = state.storeItems.filter((s) => s.status === 'Low Stock' || Number(s.quantity) <= 0).length;
+        const kh=document.getElementById('store-kpi-inhand'); if(kh)kh.textContent=state.storeItems.filter(s=>storeLocationOf(s)==='In Hand').length;
+        const ks=document.getElementById('store-kpi-instore'); if(ks)ks.textContent=state.storeItems.filter(s=>storeLocationOf(s)==='In Store').length;
+        document.querySelectorAll('#store-location-pills button').forEach(b=>b.classList.toggle('active',b.dataset.sloc===(state.filters.storeLocation||'ALL')));
+        const qgd=document.getElementById('qs-given-date'); if(qgd&&!qgd.value)qgd.value=todayStr();
 
         const q = (state.filters.storeSearch || '').trim().toLowerCase();
         const filtered = state.storeItems.filter((s) => {
           if (state.filters.storeDate && s.date !== state.filters.storeDate) return false;
-          if (q && !`${s.itemName || ''} ${s.notes || ''} ${s.status || ''}`.toLowerCase().includes(q)) return false;
+          if (state.filters.storeLocation && state.filters.storeLocation!=='ALL' && storeLocationOf(s)!==state.filters.storeLocation) return false;
+          if (q && !`${s.itemName || ''} ${s.notes || ''} ${s.status || ''} ${storeLocationOf(s)}`.toLowerCase().includes(q)) return false;
           return true;
         });
 
@@ -4962,7 +5168,7 @@
 
         // Group date-wise (newest date first)
         const byDate = {};
-        filtered.forEach((s) => {
+        filtered.slice(0,200).forEach((s) => {
           const d = s.date || 'No Date';
           if (!byDate[d]) byDate[d] = [];
           byDate[d].push(s);
@@ -4985,6 +5191,7 @@
                   <div class="item-header">
                     <div>
                       <div class="item-title">${escapeHtml(s.itemName)}</div>
+                      <div class="item-meta"><span class="badge ${storeLocationOf(s)==='In Hand'?'loc-badge-hand':'loc-badge-store'}">${storeLocationOf(s)}</span><span class="badge badge-slate">Given ${escapeHtml(storeGivenDate(s)||'—')}${daysHeld(s)!==null?` • ${daysHeld(s)} ${daysHeld(s)===1?'day':'days'} held`:''}</span></div>
                       ${s.notes ? `<div class="item-sub">${escapeHtml(s.notes)}</div>` : ''}
                       ${getStoreSustainingBadge(s)}
                     </div>
@@ -4997,6 +5204,7 @@
                       <button type="button" data-action="store-qty-inc" data-id="${escapeHtml(s.id)}" aria-label="Increase">+</button>
                     </div>
                     <div class="card-actions">
+                      <button type="button" class="btn-mini btn-edit" data-action="store-move" data-id="${escapeHtml(s.id)}">${storeLocationOf(s)==='In Hand'?'Move to Store':'Move to Hand'}</button>
                       <button type="button" class="btn-mini btn-edit" data-action="edit-store" data-id="${escapeHtml(s.id)}">Edit</button>
                       <button type="button" class="btn-mini btn-delete" data-action="del-store" data-id="${escapeHtml(s.id)}">Delete</button>
                     </div>
@@ -5140,6 +5348,7 @@
           netEl.className = `today-stat-val ${mPeriod.netProfit >= 0 ? 'val-green' : 'val-red'}`;
         }
 
+        if(state.activeTab==='today') renderTodayBathrooms();
         const feedTitle = document.getElementById('today-feed-title');
         const feedCount = document.getElementById('today-feed-count');
         if (feedTitle) feedTitle.textContent = allD ? 'All Work Logs' : (dt === todayStr() ? "Today's Work Log" : `Work Log (${dt})`);
@@ -5478,19 +5687,21 @@
           return true;
         });
 
+        renderBathroomAverages(document.getElementById('unit-type-averages'));
         const container = document.getElementById('unit-list');
         if (!filtered.length) {
           container.innerHTML = `<div class="empty-state"><p>No site units found</p><span>Tap + to add Floors, Flats, Rooms, and Bathrooms.</span></div>`;
           return;
         }
 
-        container.innerHTML = filtered.map((u) => {
+        container.innerHTML = filtered.slice(0,200).map((u) => {
           const stClass = u.status === 'Completed' ? 'badge-green' : (u.status === 'In Progress' ? 'badge-amber' : 'badge-slate');
           const showBreakdown = u.status === 'Completed' || Boolean(state.expandedUnits[u.id]);
           const stats = showBreakdown ? computeUnitStats(u) : null;
 
           return `
             <div class="item-card">
+              ${buildBathroomRowHtml(u)}
               <div class="item-header">
                 <div>
                   <div class="item-title">${escapeHtml(getLocationLabel(u))}</div>
@@ -5698,6 +5909,11 @@
 
       /* --- TAB 6: SYNC & SETTINGS --- */
       function renderSyncTab() {
+        const gsCard=document.getElementById('gs-card'); const isOwner=getActiveRoleProfile().isOwner;
+        if(gsCard)gsCard.style.display=isOwner?'':'none';
+        if(isOwner){ const cfg=getGoogleSheetConfig(); const u=document.getElementById('gs-url'); const t=document.getElementById('gs-token'); const d=document.getElementById('gs-date');
+          if(u&&document.activeElement!==u)u.value=cfg.url||''; if(t&&document.activeElement!==t)t.value=cfg.token||''; if(d&&!d.value)d.value=state.filters.progDate||todayStr();
+          const q=getGoogleSheetQueue(); if(q.length)gsStatus(`Queued Google Sheet sends: ${q.length}. Tap Retry when online.`); }
         document.getElementById('set-currency').value = state.settings.currency || 'BHD';
 
         const snapEl = document.getElementById('local-snapshots-list');
@@ -6619,6 +6835,10 @@
               <div class="chip-list" id="uf-area-chips" style="margin:0;">${buildAreaChips()}</div>
             </div>
 
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Target Qty (sq.m, optional)</label><input type="number" step="any" min="0" name="targetQty" class="form-control" value="${escapeHtml(u.targetQty ?? '')}" placeholder="e.g. 28"></div>
+              <div class="form-group"><label class="form-label">Manual Progress % (optional)</label><input type="number" step="1" min="0" max="100" name="manualProgressPct" class="form-control" value="${escapeHtml(u.manualProgressPct ?? '')}" placeholder="0-100"></div>
+            </div>
             <div class="form-group"><label class="form-label">Notes</label><textarea name="notes" class="form-control">${escapeHtml(u.notes || '')}</textarea></div>
             <button type="submit" class="btn btn-primary">${isEdit ? 'Update Unit' : 'Save Unit'}</button>
           </form>
@@ -6669,7 +6889,7 @@
           await DB.put('locations', {
             id: isEdit ? editItem.id : uid('loc'), building: (fd.get('building') || '').trim(),
             flat: (fd.get('flat') || '').trim(), areaType: fd.get('areaType'), status: fd.get('status'),
-            notes: (fd.get('notes') || '').trim(), manualStats: isEdit ? (editItem.manualStats || null) : null,
+            notes: (fd.get('notes') || '').trim(), targetQty: fd.get('targetQty')===''?null:(Number(fd.get('targetQty'))||null), manualProgressPct: fd.get('manualProgressPct')===''?null:Math.max(0,Math.min(100,Number(fd.get('manualProgressPct'))||0)), manualStats: isEdit ? (editItem.manualStats || null) : null,
             createdAt: isEdit ? (editItem.createdAt || now) : now, updatedAt: now
           });
           closeModal(); await onDataChanged(); renderAll(); showToast('Unit saved');
@@ -6923,7 +7143,7 @@
       function openStoreItemForm(editItem = null) {
         if (!requireEdit('store editing')) return;
         const isEdit = Boolean(editItem);
-        const s = editItem || { date: todayStr(), itemName: '', quantity: '', unit: state.settings.units[0] || 'pcs', status: 'In Stock', notes: '' };
+        const s = editItem || { date: todayStr(), itemName: '', quantity: '', unit: state.settings.units[0] || 'pcs', status: 'In Stock', notes: '', location: 'In Store', givenDate: todayStr() };
         openModal(isEdit ? 'Edit Site Store Item' : 'Add Site Store Item', `
           <form id="store-item-form">
             <div class="form-row">
@@ -6934,6 +7154,10 @@
             <div class="form-row">
               <div class="form-group"><label class="form-label">Quantity</label><input type="number" step="any" min="0" name="quantity" class="form-control" value="${escapeHtml(s.quantity)}" required></div>
               <div class="form-group"><label class="form-label">Unit</label><select name="unit" class="form-control">${state.settings.units.map((u) => `<option value="${escapeHtml(u)}" ${u === s.unit ? 'selected' : ''}>${escapeHtml(u)}</option>`).join('')}</select></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Location</label><select name="location" class="form-control">${['In Store','In Hand'].map(loc=>`<option value="${loc}" ${storeLocationOf(s)===loc?'selected':''}>${loc}${loc==='In Hand'?' (with me)':''}</option>`).join('')}</select></div>
+              <div class="form-group"><label class="form-label">Given Date</label><input type="date" name="givenDate" class="form-control" value="${escapeHtml(storeGivenDate(s)||todayStr())}"></div>
             </div>
             <div class="form-group"><label class="form-label">Notes / Shelf Location</label><input type="text" name="notes" class="form-control" value="${escapeHtml(s.notes || '')}"></div>
             <button type="submit" class="btn btn-primary">${isEdit ? 'Update Store Item' : 'Save Store Item'}</button>
@@ -6950,6 +7174,9 @@
             quantity: Number(fd.get('quantity')) || 0,
             unit: fd.get('unit'),
             status: fd.get('status'),
+            location: fd.get('location')==='In Hand'?'In Hand':'In Store',
+            givenDate: fd.get('givenDate') || fd.get('date'),
+            movedAt: (isEdit && storeLocationOf(editItem)!==fd.get('location')) ? (fd.get('givenDate')||todayStr()) : (editItem?.movedAt || fd.get('givenDate') || fd.get('date')),
             notes: (fd.get('notes') || '').trim(),
             createdAt: isEdit ? (editItem.createdAt || now) : now,
             updatedAt: now
@@ -7390,7 +7617,15 @@
               const errors = [];
               if (!fields.item) errors.push('Item is required');
               if (!(qty > 0)) errors.push('Qty must be greater than 0');
-              actions.push({ id: uid('qpa'), rawLine, type: kind.toLowerCase(), status: errors.length ? 'error' : 'ready', question: errors.join(' '), date: fDate, itemName: fields.item || '', qty: qty || 0, unit: fields.unit || 'pcs', storeStatus: fields.status || 'In Stock', note: fields.note || fields.location || '' });
+              let storeLocation='In Store'; const givenDate=fields.given || fields['given date'] || fDate;
+              if(kind==='STORE'){
+                const locRaw=String(fields.location||'').trim().toLowerCase();
+                if(locRaw==='in hand'||locRaw==='hand'||locRaw==='with me') storeLocation='In Hand';
+                else if(locRaw==='in store'||locRaw==='store'||locRaw==='') storeLocation='In Store';
+                else errors.push(`Location "${fields.location}" is not valid — use In Hand or In Store`);
+                if(!/^\d{4}-\d{2}-\d{2}$/.test(givenDate)) errors.push('Given date must be YYYY-MM-DD');
+              }
+              actions.push({ id: uid('qpa'), rawLine, type: kind.toLowerCase(), status: errors.length ? 'error' : 'ready', question: errors.join(' '), date: fDate, itemName: fields.item || '', qty: qty || 0, unit: fields.unit || 'pcs', storeStatus: fields.status || 'In Stock', storeLocation, givenDate, note: kind==='STORE' ? (fields.note||'') : (fields.note || fields.location || '') });
               return;
             }
             if (kind === 'TILE') {
@@ -7504,7 +7739,7 @@
               itemName: itemName ? itemName.charAt(0).toUpperCase() + itemName.slice(1) : '',
               qty,
               unit,
-              storeStatus: isOut ? 'Issued' : 'In Stock',
+              storeStatus: isOut ? 'Issued' : 'In Stock', storeLocation: 'In Store', givenDate: lineDate,
               note: 'Added via Quick Paste'
             });
             return;
@@ -7894,6 +8129,10 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
                     </select>
                   </div>
                 </div>
+                <div class="qp-grid-2">
+                  <div><label class="qp-mini-lbl">Location</label><select class="qp-mini-inp" data-qp-f="${idx}:storeLocation">${['In Store','In Hand'].map(loc=>`<option value="${loc}" ${(a.storeLocation||'In Store')===loc?'selected':''}>${loc}</option>`).join('')}</select></div>
+                  <div><label class="qp-mini-lbl">Given Date</label><input type="date" class="qp-mini-inp" value="${escapeHtml(a.givenDate||a.date)}" data-qp-f="${idx}:givenDate"></div>
+                </div>
               `;
             } else if (a.type === 'tile') {
               bodyHtml = `
@@ -8216,6 +8455,9 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
                   quantity: Number(a.qty) || 1,
                   unit: a.unit || 'pcs',
                   status: a.storeStatus || 'Stock In',
+                  location: a.storeLocation==='In Hand'?'In Hand':'In Store',
+                  givenDate: a.givenDate || a.date,
+                  movedAt: a.givenDate || a.date,
                   notes: a.note || '',
                   createdAt: now,
                   updatedAt: now
@@ -8422,7 +8664,7 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
         if (tabName !== 'sync') state.lastMainTab = tabName;
         state.activeTab = tabName;
         document.querySelectorAll('.tab-view').forEach((s) => s.classList.toggle('active', s.id === `tab-${tabName}`));
-        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+        document.querySelectorAll('.nav-btn,.side-nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName && (!b.dataset.sub || (tabName==='work'?b.dataset.sub===state.activeWorkSub:(tabName==='stock'?b.dataset.sub===state.activeMatSub:true)))));
         document.getElementById('fab-add').classList.toggle('hidden', tabName === 'crew' || tabName === 'insights' || tabName === 'sync');
         renderTab(tabName);
       }
@@ -8496,7 +8738,14 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
       }
 
       function bindEvents() {
-        document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+        document.querySelectorAll('.nav-btn,.side-nav-btn').forEach((b) => b.addEventListener('click', () => { switchTab(b.dataset.tab); if(b.dataset.sub){ if(b.dataset.tab==='work')switchWorkSub(b.dataset.sub); else if(b.dataset.tab==='stock')switchMatSub(b.dataset.sub); } }));
+        document.getElementById('btn-today-bathrooms-all')?.addEventListener('click',()=>{switchTab('work');switchWorkSub('units');});
+        document.querySelectorAll('#store-location-pills button').forEach(b=>b.addEventListener('click',()=>{state.filters.storeLocation=b.dataset.sloc;renderSiteStore();}));
+        document.getElementById('btn-gs-save')?.addEventListener('click',()=>{ if(!getActiveRoleProfile().isOwner)return; saveGoogleSheetConfig({url:document.getElementById('gs-url').value,token:document.getElementById('gs-token').value}); gsStatus('Google Sheet settings saved on this device only.'); showToast('Google Sheet settings saved'); });
+        document.getElementById('btn-gs-send-date')?.addEventListener('click',()=>{ saveGoogleSheetConfig({url:document.getElementById('gs-url').value,token:document.getElementById('gs-token').value}); sendToGoogleSheet('date',document.getElementById('gs-date').value||todayStr()); });
+        document.getElementById('btn-gs-send-all')?.addEventListener('click',()=>{ saveGoogleSheetConfig({url:document.getElementById('gs-url').value,token:document.getElementById('gs-token').value}); sendToGoogleSheet('all'); });
+        document.getElementById('btn-gs-retry')?.addEventListener('click',()=>retryGoogleSheetQueue());
+        window.addEventListener('online',()=>{ if(getGoogleSheetQueue().length) retryGoogleSheetQueue(); });
         document.getElementById('btn-open-menu').addEventListener('click', openMenuSheet);
         document.getElementById('btn-sync-back').addEventListener('click', () => switchTab(state.lastMainTab || 'today'));
         document.getElementById('btn-open-quick-paste').addEventListener('click', openQuickPasteModal);
@@ -8562,6 +8811,9 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
             quantity: Number(document.getElementById('qs-qty').value) || 0,
             unit: document.getElementById('qs-unit').value,
             status: document.getElementById('qs-status').value,
+            location: document.getElementById('qs-location')?.value==='In Hand'?'In Hand':'In Store',
+            givenDate: document.getElementById('qs-given-date')?.value || document.getElementById('qs-date').value || todayStr(),
+            movedAt: document.getElementById('qs-given-date')?.value || todayStr(),
             notes: document.getElementById('qs-note').value.trim(),
             createdAt: now,
             updatedAt: now
@@ -8923,6 +9175,11 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
             if (s.quantity === 0) s.status = 'Low Stock';
             s.updatedAt = new Date().toISOString();
             await DB.put('storeItems', s); await onDataChanged(); renderSiteStore();
+          } else if (action === 'store-move') {
+            const s = state.storeItems.find((x) => x.id === id); if (!s) return;
+            s.location = storeLocationOf(s)==='In Hand' ? 'In Store' : 'In Hand';
+            s.movedAt = todayStr(); s.givenDate = todayStr(); s.updatedAt = new Date().toISOString();
+            await DB.put('storeItems', s); await onDataChanged(); renderSiteStore(); showToast(`Moved to ${s.location}`);
           } else if (action === 'edit-store') {
             const s = state.storeItems.find((x) => x.id === id); if (s) openStoreItemForm(s);
           } else if (action === 'del-store') {
@@ -8987,7 +9244,7 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
             navigator.serviceWorker.register('sw.js').catch(() => {});
           }
         } catch (err) {
-          console.error('ENASS SiteLog Pro v14 init error:', err);
+          console.error('ENASS SiteLog Pro v15 init error:', err);
           showAuthWall(true, err.message || 'Storage error — open in Chrome or Safari');
         }
       }
