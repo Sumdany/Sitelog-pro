@@ -1,6 +1,6 @@
 # Google Sheet Send — Setup (one time, about 5 minutes)
 
-SiteLog v15 can send records directly to your **ENASS Site Backup** Google Sheet.
+SiteLog v16 can send records directly to your **ENASS Site Backup** Google Sheet.
 Internet is required when sending. If offline, the send is queued on the device and retries when back online.
 Sending the same date/records again **updates** rows by Record ID — it does not duplicate them.
 
@@ -16,7 +16,7 @@ Sending the same date/records again **updates** rows by Record ID — it does no
    - Execute as: **Me**
    - Who has access: **Anyone** (the token protects it; without the token requests are rejected)
 6. Authorize when Google asks, then copy the **Web app URL** ending in `/exec`.
-7. In SiteLog: **Sync / Settings → Google Sheet Backup Send**
+7. In SiteLog: **Menu (☰) → Google Sheet Backup & Connection (or Sync tab → green Google Sheet Connection button)**
    - Paste the Web App URL
    - Paste the same token
    - Tap **Save Settings**
