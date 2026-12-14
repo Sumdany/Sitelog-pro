@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#0b1120">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>ENASS — SiteLog Pro v15.1</title>
+  <title>ENASS — SiteLog Pro v16</title>
   <style>
     /* ==========================================================================
        1. DESIGN TOKENS & RESET (Exact ENASS v4 Navy/Blue/Silver Theme)
@@ -1592,7 +1592,10 @@
       #today-bathroom-list{grid-template-columns:repeat(3,minmax(0,1fr))}
     }
 
-    /* ===== v15.1: Dynamic Color Horizontal Progress Bar + Floor-Wise Collapsible Tree ===== */
+    /* ===== v16: Dynamic Color Horizontal Progress Bar + Floor-Wise Collapsible Tree ===== */
+    .loc-badge-used{background:#ede9fe!important;color:#6d28d9!important}
+    .store-kpi-grid{grid-template-columns:repeat(3,1fr)}
+    @media (min-width:1024px){.store-kpi-grid{grid-template-columns:repeat(6,1fr)}}
     .hprog-wrap {
       display: flex; align-items: center; gap: 9px; margin-top: 6px;
     }
@@ -1694,7 +1697,7 @@
           </svg>
         </div>
         <div class="auth-wall-title">ENASS</div>
-        <div class="auth-wall-sub">SiteLog Pro v15.1 • Authorized Sign In</div>
+        <div class="auth-wall-sub">SiteLog Pro v16 • Authorized Sign In</div>
       </div>
 
       <div id="auth-wall-loading" style="text-align:center;padding:18px 0;font-weight:700;color:var(--text-secondary);font-size:0.88rem;">
@@ -1761,7 +1764,7 @@
       </div>
       <div class="brand-text">
         <div class="brand-title">ENASS</div>
-        <div class="brand-subtitle">SiteLog Pro v15.1</div>
+        <div class="brand-subtitle">SiteLog Pro v16</div>
       </div>
     </div>
 
@@ -1787,7 +1790,7 @@
        MAIN CONTENT (6 TABS)
        ======================================================================== -->
   <aside class="side-nav" aria-label="Desktop Navigation">
-    <div class="side-brand">ENASS</div><div class="side-sub">SiteLog Pro v15.1 • Owner Command</div>
+    <div class="side-brand">ENASS</div><div class="side-sub">SiteLog Pro v16 • Owner Command</div>
     <button type="button" class="side-nav-btn active" data-tab="today">🏠 Today</button>
     <button type="button" class="side-nav-btn" data-tab="crew">👷 Crew</button>
     <button type="button" class="side-nav-btn" data-tab="work" data-sub="log">🧱 Work</button>
@@ -1947,6 +1950,7 @@
             <button type="button" class="filter-pill" data-ustatus="Completed">Completed</button>
           </div>
           <div style="display:flex;gap:5px;">
+            <button type="button" class="btn-mini btn-edit" id="btn-add-level" style="background:var(--brand-blue-soft);color:var(--brand-blue-dark);border-color:#93c5fd;">+ Add Level</button>
             <button type="button" class="btn-mini btn-edit" id="btn-units-expand-all">Expand All</button>
             <button type="button" class="btn-mini btn-edit" id="btn-units-collapse-all">Minimize All</button>
           </div>
@@ -2002,7 +2006,7 @@
 
       <!-- SUB-TAB 4B: HAVE (SITE STORE — DATE-WISE) -->
       <div id="msub-store" class="subtab-view">
-        <div class="summary-grid-3">
+        <div class="summary-grid-3 store-kpi-grid">
           <div class="summary-box">
             <div class="summary-label">Items</div>
             <div class="summary-value" id="store-kpi-total">0</div>
@@ -2013,6 +2017,7 @@
           </div>
           <div class="summary-box"><div class="summary-label">In Hand</div><div class="summary-value text-blue" id="store-kpi-inhand">0</div></div>
           <div class="summary-box"><div class="summary-label">In Store</div><div class="summary-value text-green" id="store-kpi-instore">0</div></div>
+          <div class="summary-box"><div class="summary-label">Used</div><div class="summary-value" style="color:#6d28d9" id="store-kpi-used">0</div></div>
           <div class="summary-box">
             <div class="summary-label">Low / Out</div>
             <div class="summary-value text-red" id="store-kpi-low">0</div>
@@ -2035,10 +2040,11 @@
                 <option value="Stock In">Stock In</option>
                 <option value="Issued">Issued / Out</option>
                 <option value="Low Stock">Low Stock</option>
+                <option value="Used">Used / Finished</option>
               </select>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
-              <select id="qs-location" class="form-control" style="min-height:40px;" aria-label="Material location"><option value="In Store">In Store</option><option value="In Hand">In Hand (with me)</option></select>
+              <select id="qs-location" class="form-control" style="min-height:40px;" aria-label="Material location"><option value="In Store">In Store</option><option value="In Hand">In Hand (with me)</option><option value="Used">Used / Finished</option></select>
               <input type="date" id="qs-given-date" class="form-control" style="min-height:40px;" title="Given date">
             </div>
             <div style="display:flex;gap:6px;">
@@ -2052,6 +2058,7 @@
           <button type="button" class="filter-pill active" data-sloc="ALL">All</button>
           <button type="button" class="filter-pill" data-sloc="In Hand">In Hand</button>
           <button type="button" class="filter-pill" data-sloc="In Store">In Store</button>
+          <button type="button" class="filter-pill" data-sloc="Used">Used</button>
         </div>
         <div class="filter-row">
           <input type="date" id="store-filter-date" title="Filter by Date">
@@ -2266,6 +2273,10 @@
             <span>Last Cloud Sync</span>
             <strong id="cloud-last-sync">Never</strong>
           </div>
+          <div class="cloud-meta-box">
+            <span>Pending Uploads</span>
+            <strong id="cloud-pending-count">0</strong>
+          </div>
         </div>
       </div>
 
@@ -2274,6 +2285,7 @@
           <div class="btn-row" style="margin-top:0;">
             <button type="button" class="btn btn-primary" id="btn-fb-sync-now">Sync Now</button>
             <button type="button" class="btn btn-outline" id="btn-fb-logout">Log Out</button>
+            <button type="button" class="btn btn-success" id="btn-jump-gsheet">🔗 Google Sheet Connection</button>
           </div>
           <div style="font-size:0.76rem;color:var(--text-muted);margin-top:8px;text-align:center;">
             Only changed records sync automatically. Pending changes stay safely queued on this device while offline.
@@ -2306,8 +2318,8 @@
       </div>
 
       <div class="card" id="gs-card" style="border:1.5px solid #6ee7b7;">
-        <div class="card-title"><span>Google Sheet Backup Send</span><span class="badge badge-green">Owner Only</span></div>
-        <div class="card-desc">Send SiteLog records to your ENASS Site Backup Google Sheet through your Apps Script Web App. URL + token are stored only on this device (never in backup/Firestore). Duplicate-safe by Record ID; offline sends queue and retry.</div>
+        <div class="card-title"><span>🔗 Google Sheet Connection &amp; Backup Send</span><span class="badge badge-green">Owner Only</span></div>
+        <div class="card-desc">Send SiteLog records to your ENASS Site Backup Google Sheet through your Apps Script Web App. URL + token are stored only on this device (never in backup/Firestore). Duplicate-safe by Record ID; offline sends queue and retry.</div><div style="background:#ecfdf5;border:1px solid #6ee7b7;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:0.8rem;line-height:1.65;color:#065f46;"><strong>How to connect (one time):</strong><br>1) Open your ENASS Site Backup Google Sheet → Extensions → Apps Script.<br>2) Paste the <strong>google_apps_script.gs</strong> code from the v16 package and set Script Property <strong>SITELOG_TOKEN</strong> to your own secret token.<br>3) Deploy → New deployment → Web app → Execute as <strong>Me</strong>, access <strong>Anyone</strong> → copy the Web App URL.<br>4) Paste URL + same token below → <strong>Save Settings</strong> → <strong>Send Date to Google Sheet</strong>.<br>Full steps are in <strong>GOOGLE_SHEET_SETUP.md</strong> in the v16 package. URL + token stay only on this device, so repeat Save Settings once on each phone.</div>
         <div class="form-group"><label class="form-label">Apps Script Web App URL</label><input type="url" id="gs-url" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></div>
         <div class="form-group"><label class="form-label">Private Token</label><input type="password" id="gs-token" class="form-control" placeholder="Same token as Script Property SITELOG_TOKEN" autocomplete="new-password"></div>
         <div class="form-row">
@@ -3628,10 +3640,13 @@
          6. AUDIT FIX #4 & #6: HARDENED EXCEL (.XLS) & SAFE RESTORE VALIDATION
          ====================================================================== */
 
-      /* ===== v15.1 bathroom progress / materials location / Google Sheet (FIXED) ===== */
-      function storeLocationOf(s){ return (s && s.location === 'In Hand') ? 'In Hand' : 'In Store'; }
+      /* ===== v16 bathroom progress / materials location / Google Sheet (FIXED) ===== */
+      function isStoreUsed(s){ return !!s && (s.location==='Used' || s.status==='Used'); }
+      function storeLocationOf(s){ if(isStoreUsed(s)) return 'Used'; return (s && s.location === 'In Hand') ? 'In Hand' : 'In Store'; }
       function storeGivenDate(s){ return (s && (s.givenDate || s.movedAt || s.date) || '').slice(0,10); }
-      function daysHeld(s){ const d=storeGivenDate(s); if(!d) return null; const n=daysBetween(d,todayStr()); return (n===null||n<0)?null:n; }
+      function storeUsedDate(s){ return isStoreUsed(s) ? String((s&&s.usedDate)||'').slice(0,10) : ''; }
+      function storeLastedDays(s){ if(!isStoreUsed(s)) return null; const g=storeGivenDate(s),u=storeUsedDate(s); if(!g||!u) return null; const n=daysBetween(g,u); return (n===null||n<0)?null:n; }
+      function daysHeld(s){ if(isStoreUsed(s)) return null; const d=storeGivenDate(s); if(!d) return null; const n=daysBetween(d,todayStr()); return (n===null||n<0)?null:n; }
       function getUnitLoggedSqm(unit){ return getProgressForUnit(unit).filter(p=>!p.isRework&&!p.isFinishing&&String(p.unit||'').toLowerCase().includes('sq')).reduce((a,p)=>a+(Number(p.quantity)||0),0); }
 
       function getProgressColorClass(pct) {
@@ -3741,13 +3756,13 @@
           'Expenses & Income':[...exp.map(e=>({'Record ID':'expense:'+e.id,Date:e.date||'',Type:'Expense',Category:e.category||'',Amount:Number(e.amount)||0,Description:e.description||e.note||'',Payment:e.paymentMethod||''})),
             ...inc.map(e=>({'Record ID':'income:'+e.id,Date:e.date||'',Type:'Income',Category:e.category||'',Amount:Number(e.amount)||0,Description:e.description||e.note||'',Payment:e.paymentMethod||''}))],
           'Orders & Store':[...state.materials.filter(m=>scope==='all'||inScope(m.date)).map(m=>({'Record ID':'order:'+m.id,Date:m.date||'',Type:'Order',Item:m.itemName||'',Qty:Number(m.quantity)||0,Unit:m.unit||'',Status:m.status||'',Location:m.locationLabel||'',Notes:m.notes||''})),
-            ...state.storeItems.filter(m=>scope==='all'||inScope(m.date)||inScope(storeGivenDate(m))).map(m=>({'Record ID':'store:'+m.id,Date:m.date||'',Type:'Store',Item:m.itemName||'',Qty:Number(m.quantity)||0,Unit:m.unit||'',Status:m.status||'',Location:storeLocationOf(m),'Given Date':storeGivenDate(m),'Days Held':daysHeld(m)??'',Notes:m.notes||''}))],
+            ...state.storeItems.filter(m=>scope==='all'||inScope(m.date)||inScope(storeGivenDate(m))||inScope(storeUsedDate(m))).map(m=>({'Record ID':'store:'+m.id,Date:m.date||'',Type:'Store',Item:m.itemName||'',Qty:Number(m.quantity)||0,Unit:m.unit||'',Status:isStoreUsed(m)?'Used':(m.status||''),Location:storeLocationOf(m),'Given Date':storeGivenDate(m),'Used Date':storeUsedDate(m),'Days Held':daysHeld(m)??'','Lasted Days':storeLastedDays(m)??'',Notes:m.notes||''}))],
           'Rework Pending Excluded':prog.filter(p=>p.isRework||p.isFinishing).map(p=>({'Record ID':'rework:'+p.id,Date:p.date||'',Worker:p.worker||'',Location:p.locationLabel||'',Type:p.isRework?'Rework':'Finishing',Qty:Number(p.quantity)||0,Unit:p.unit||'',Remarks:p.remarks||''})),
           'Raw Daily Notes':daily.map(d=>({'Record ID':'note:'+d.Date,Date:d.Date,Note:`SiteLog send ${scope} — earned ${d.Earned}, wages ${d.Wages}, expenses ${d.Expenses}, net ${d.Net}`})),
           'Locations':state.locations.map(u=>{const st=computeUnitStats(u);const pr=getUnitProgressPct(u);return {'Record ID':'location:'+u.id,Location:getLocationLabel(u),Building:u.building||'',Flat:u.flat||'',Area:u.areaType||'',Status:u.status||'','Progress %':pr.pct??'','Target Qty':Number(u.targetQty)||'',Team:st.workerNames.join(', '),Hours:Number(st.totalHours.toFixed(2)),Days:st.daysTaken};}),
           'Tile Logs':state.tileLogs.filter(t=>scope==='all'||inScope(t.date)).map(t=>({'Record ID':'tile:'+t.id,Date:t.date||'',Location:t.locationLabel||'',Size:t.tileSize||'','Provided Qty':Number(t.providedQty)||0,Status:t.status||'',Notes:t.notes||''}))
         };
-        return {app:'ENASS SiteLog Pro',appVersion:'15.1',scope,date:scope==='all'?'':date,sentAt:new Date().toISOString(),sheets};
+        return {app:'ENASS SiteLog Pro',appVersion:'16.0',scope,date:scope==='all'?'':date,sentAt:new Date().toISOString(),sheets};
       }
       async function postGoogleSheetPayload(payload){
         const cfg=getGoogleSheetConfig();
@@ -4188,8 +4203,8 @@
         if (modules.store) {
           const sFiltered = state.storeItems.filter((s) => matchDate(s.date));
           const rows = [
-            ['Date', 'Item Name', 'Quantity', 'Unit', 'Status', 'Location', 'Given Date', 'Days Held', 'Notes'],
-            ...sFiltered.map((s) => [s.date || '', s.itemName || '', Number(s.quantity) || 0, s.unit || '', s.status || 'In Stock', storeLocationOf(s), storeGivenDate(s), daysHeld(s) ?? '', s.notes || ''])
+            ['Date', 'Item Name', 'Quantity', 'Unit', 'Status', 'Location', 'Given Date', 'Used Date', 'Days Held', 'Lasted Days', 'Notes'],
+            ...sFiltered.map((s) => [s.date || '', s.itemName || '', Number(s.quantity) || 0, s.unit || '', isStoreUsed(s)?'Used':(s.status || 'In Stock'), storeLocationOf(s), storeGivenDate(s), storeUsedDate(s), daysHeld(s) ?? '', storeLastedDays(s) ?? '', s.notes || ''])
           ];
           sheets.push({ name: 'Site_Store_Inventory', rows });
         }
@@ -4568,6 +4583,7 @@
         const heroBadge = document.getElementById('cloud-hero-badge');
         const emailEl = document.getElementById('cloud-account-email');
         const lastSyncEl = document.getElementById('cloud-last-sync');
+        const pendingEl = document.getElementById('cloud-pending-count'); if (pendingEl) pendingEl.textContent = String(getPendingSyncCount());
 
         const user = state.fb.user;
         const cached = getCachedSession();
@@ -5249,7 +5265,7 @@
       }
 
       function getStoreSustainingBadge(item) {
-        if (!item || !item.itemName || !item.date) return '';
+        if (!item || !item.itemName || !item.date || isStoreUsed(item)) return '';
         const norm = item.itemName.trim().toLowerCase();
         const nextEntry = state.storeItems
           .filter((s) => s.id !== item.id && (s.itemName || '').trim().toLowerCase() === norm && (s.date || '') > item.date)
@@ -5286,8 +5302,9 @@
         document.getElementById('store-clear-filters').classList.toggle('active', !state.filters.storeDate && !state.filters.storeSearch);
 
         document.getElementById('store-kpi-total').textContent = state.storeItems.length;
-        document.getElementById('store-kpi-instock').textContent = state.storeItems.filter((s) => s.status === 'In Stock' || s.status === 'Stock In').length;
-        document.getElementById('store-kpi-low').textContent = state.storeItems.filter((s) => s.status === 'Low Stock' || Number(s.quantity) <= 0).length;
+        document.getElementById('store-kpi-instock').textContent = state.storeItems.filter((s) => !isStoreUsed(s) && (s.status === 'In Stock' || s.status === 'Stock In')).length;
+        document.getElementById('store-kpi-low').textContent = state.storeItems.filter((s) => !isStoreUsed(s) && (s.status === 'Low Stock' || Number(s.quantity) <= 0)).length;
+        const ku=document.getElementById('store-kpi-used'); if(ku)ku.textContent=state.storeItems.filter(isStoreUsed).length;
         const kh=document.getElementById('store-kpi-inhand'); if(kh)kh.textContent=state.storeItems.filter(s=>storeLocationOf(s)==='In Hand').length;
         const ks=document.getElementById('store-kpi-instore'); if(ks)ks.textContent=state.storeItems.filter(s=>storeLocationOf(s)==='In Store').length;
         document.querySelectorAll('#store-location-pills button').forEach(b=>b.classList.toggle('active',b.dataset.sloc===(state.filters.storeLocation||'ALL')));
@@ -5297,7 +5314,7 @@
         const filtered = state.storeItems.filter((s) => {
           if (state.filters.storeDate && s.date !== state.filters.storeDate) return false;
           if (state.filters.storeLocation && state.filters.storeLocation!=='ALL' && storeLocationOf(s)!==state.filters.storeLocation) return false;
-          if (q && !`${s.itemName || ''} ${s.notes || ''} ${s.status || ''} ${storeLocationOf(s)}`.toLowerCase().includes(q)) return false;
+          if (q && !`${s.itemName || ''} ${s.notes || ''} ${s.status || ''} ${storeLocationOf(s)} ${storeUsedDate(s)}`.toLowerCase().includes(q)) return false;
           return true;
         });
 
@@ -5324,19 +5341,20 @@
               <span>${items.length} ${items.length === 1 ? 'item' : 'items'}</span>
             </div>
             ${items.map((s) => {
-              const stBadge = s.status === 'Low Stock' || Number(s.quantity) <= 0
+              const used = isStoreUsed(s);
+              const stBadge = used ? 'loc-badge-used' : (s.status === 'Low Stock' || Number(s.quantity) <= 0
                 ? 'badge-red'
-                : (s.status === 'Issued' ? 'badge-amber' : (s.status === 'Stock In' ? 'badge-blue' : 'badge-green'));
+                : (s.status === 'Issued' ? 'badge-amber' : (s.status === 'Stock In' ? 'badge-blue' : 'badge-green')));
               return `
                 <div class="item-card">
                   <div class="item-header">
                     <div>
                       <div class="item-title">${escapeHtml(s.itemName)}</div>
-                      <div class="item-meta"><span class="badge ${storeLocationOf(s)==='In Hand'?'loc-badge-hand':'loc-badge-store'}">${storeLocationOf(s)}</span><span class="badge badge-slate">Given ${escapeHtml(storeGivenDate(s)||'—')}${daysHeld(s)!==null?` • ${daysHeld(s)} ${daysHeld(s)===1?'day':'days'} held`:''}</span></div>
+                      <div class="item-meta"><span class="badge ${used?'loc-badge-used':(storeLocationOf(s)==='In Hand'?'loc-badge-hand':'loc-badge-store')}">${storeLocationOf(s)}</span><span class="badge badge-slate">Given ${escapeHtml(storeGivenDate(s)||'—')}${used?`${storeUsedDate(s)?` • Used ${escapeHtml(storeUsedDate(s))}`:''}${storeLastedDays(s)!==null?` • Lasted ${storeLastedDays(s)} ${storeLastedDays(s)===1?'day':'days'}`:''}`:(daysHeld(s)!==null?` • ${daysHeld(s)} ${daysHeld(s)===1?'day':'days'} held`:'')}</span></div>
                       ${s.notes ? `<div class="item-sub">${escapeHtml(s.notes)}</div>` : ''}
                       ${getStoreSustainingBadge(s)}
                     </div>
-                    <span class="badge ${stBadge}">${escapeHtml(s.status || 'In Stock')}</span>
+                    <span class="badge ${stBadge}">${escapeHtml(used ? 'Used' : (s.status || 'In Stock'))}</span>
                   </div>
                   <div class="item-footer">
                     <div class="qty-stepper">
@@ -5345,7 +5363,7 @@
                       <button type="button" data-action="store-qty-inc" data-id="${escapeHtml(s.id)}" aria-label="Increase">+</button>
                     </div>
                     <div class="card-actions">
-                      <button type="button" class="btn-mini btn-edit" data-action="store-move" data-id="${escapeHtml(s.id)}">${storeLocationOf(s)==='In Hand'?'Move to Store':'Move to Hand'}</button>
+                      ${used ? `<button type="button" class="btn-mini btn-edit" data-action="store-restore" data-loc="In Hand" data-id="${escapeHtml(s.id)}">Restore to Hand</button><button type="button" class="btn-mini btn-edit" data-action="store-restore" data-loc="In Store" data-id="${escapeHtml(s.id)}">Restore to Store</button>` : `<button type="button" class="btn-mini btn-edit" data-action="store-move" data-id="${escapeHtml(s.id)}">${storeLocationOf(s)==='In Hand'?'Move to Store':'Move to Hand'}</button><button type="button" class="btn-mini" style="background:#ede9fe;color:#6d28d9" data-action="store-used" data-id="${escapeHtml(s.id)}">Mark Used</button>`}
                       <button type="button" class="btn-mini btn-edit" data-action="edit-store" data-id="${escapeHtml(s.id)}">Edit</button>
                       <button type="button" class="btn-mini btn-delete" data-action="del-store" data-id="${escapeHtml(s.id)}">Delete</button>
                     </div>
@@ -5811,7 +5829,7 @@
         }
       }
 
-      /* --- TAB 4: UNITS (v15.1 FLOOR-WISE TABS & COLLAPSIBLE LEVEL -> FLAT -> BATHROOM TREE) --- */
+      /* --- TAB 4: UNITS (v16 FLOOR-WISE TABS & COLLAPSIBLE LEVEL -> FLAT -> BATHROOM TREE) --- */
       function normalizeFloorName(raw) {
         const s = String(raw || '').trim();
         if (!s) return 'Unassigned Floor';
@@ -7050,7 +7068,7 @@
         openModal(isEdit ? 'Edit Site Unit' : 'Add Site Unit / Area', `
           <form id="unit-form">
             <div class="form-row">
-              <div class="form-group"><label class="form-label">Floor / Building</label><input type="text" name="building" class="form-control" placeholder="e.g., L4" value="${escapeHtml(u.building)}" required></div>
+              <div class="form-group"><label class="form-label">Floor / Building</label><input type="text" name="building" class="form-control" placeholder="e.g., L7 or L8" value="${escapeHtml(u.building)}" required></div>
               <div class="form-group"><label class="form-label">Flat</label><input type="text" name="flat" class="form-control" placeholder="e.g., Flat A" value="${escapeHtml(u.flat)}" required></div>
             </div>
             <div class="form-row">
@@ -7386,7 +7404,7 @@
           <form id="store-item-form">
             <div class="form-row">
               <div class="form-group"><label class="form-label">Date</label><input type="date" name="date" class="form-control" value="${escapeHtml(s.date || todayStr())}" required></div>
-              <div class="form-group"><label class="form-label">Status</label><select name="status" class="form-control">${['In Stock', 'Stock In', 'Issued', 'Low Stock'].map((st) => `<option value="${st}" ${s.status === st ? 'selected' : ''}>${st}</option>`).join('')}</select></div>
+              <div class="form-group"><label class="form-label">Status</label><select name="status" class="form-control">${['In Stock', 'Stock In', 'Issued', 'Low Stock', 'Used'].map((st) => `<option value="${st}" ${(isStoreUsed(s)?'Used':s.status) === st ? 'selected' : ''}>${st}</option>`).join('')}</select></div>
             </div>
             <div class="form-group"><label class="form-label">Item Name</label><input type="text" name="itemName" list="store-item-history" class="form-control" value="${escapeHtml(s.itemName)}" required></div>
             <div class="form-row">
@@ -7394,9 +7412,10 @@
               <div class="form-group"><label class="form-label">Unit</label><select name="unit" class="form-control">${state.settings.units.map((u) => `<option value="${escapeHtml(u)}" ${u === s.unit ? 'selected' : ''}>${escapeHtml(u)}</option>`).join('')}</select></div>
             </div>
             <div class="form-row">
-              <div class="form-group"><label class="form-label">Location</label><select name="location" class="form-control">${['In Store','In Hand'].map(loc=>`<option value="${loc}" ${storeLocationOf(s)===loc?'selected':''}>${loc}${loc==='In Hand'?' (with me)':''}</option>`).join('')}</select></div>
+              <div class="form-group"><label class="form-label">Location</label><select name="location" class="form-control">${['In Store','In Hand','Used'].map(loc=>`<option value="${loc}" ${storeLocationOf(s)===loc?'selected':''}>${loc}${loc==='In Hand'?' (with me)':''}</option>`).join('')}</select></div>
               <div class="form-group"><label class="form-label">Given Date</label><input type="date" name="givenDate" class="form-control" value="${escapeHtml(storeGivenDate(s)||todayStr())}"></div>
             </div>
+            <div class="form-group"><label class="form-label">Used Date (only if Used)</label><input type="date" name="usedDate" class="form-control" value="${escapeHtml(storeUsedDate(s)||'')}"></div>
             <div class="form-group"><label class="form-label">Notes / Shelf Location</label><input type="text" name="notes" class="form-control" value="${escapeHtml(s.notes || '')}"></div>
             <button type="submit" class="btn btn-primary">${isEdit ? 'Update Store Item' : 'Save Store Item'}</button>
           </form>
@@ -7411,8 +7430,9 @@
             itemName: (fd.get('itemName') || '').trim(),
             quantity: Number(fd.get('quantity')) || 0,
             unit: fd.get('unit'),
-            status: fd.get('status'),
-            location: fd.get('location')==='In Hand'?'In Hand':'In Store',
+            status: (fd.get('location')==='Used'||fd.get('status')==='Used')?'Used':fd.get('status'),
+            location: (fd.get('location')==='Used'||fd.get('status')==='Used')?'Used':(fd.get('location')==='In Hand'?'In Hand':'In Store'),
+            usedDate: (fd.get('location')==='Used'||fd.get('status')==='Used') ? (fd.get('usedDate')||todayStr()) : '',
             givenDate: fd.get('givenDate') || fd.get('date'),
             movedAt: (isEdit && storeLocationOf(editItem)!==fd.get('location')) ? (fd.get('givenDate')||todayStr()) : (editItem?.movedAt || fd.get('givenDate') || fd.get('date')),
             notes: (fd.get('notes') || '').trim(),
@@ -7856,14 +7876,21 @@
               if (!fields.item) errors.push('Item is required');
               if (!(qty > 0)) errors.push('Qty must be greater than 0');
               let storeLocation='In Store'; const givenDate=fields.given || fields['given date'] || fDate;
+              let usedDate=fields.used || fields['used date'] || '';
+              let storeStatus=fields.status || 'In Stock';
               if(kind==='STORE'){
                 const locRaw=String(fields.location||'').trim().toLowerCase();
                 if(locRaw==='in hand'||locRaw==='hand'||locRaw==='with me') storeLocation='In Hand';
                 else if(locRaw==='in store'||locRaw==='store'||locRaw==='') storeLocation='In Store';
-                else errors.push(`Location "${fields.location}" is not valid — use In Hand or In Store`);
+                else if(locRaw==='used'||locRaw==='finished') storeLocation='Used';
+                else errors.push(`Location "${fields.location}" is not valid — use In Hand, In Store or Used`);
+                if(String(storeStatus).trim().toLowerCase()==='used'){ storeLocation='Used'; storeStatus='Used'; }
+                if(storeLocation==='Used'){ storeStatus='Used'; if(!usedDate) usedDate=fDate; }
                 if(!/^\d{4}-\d{2}-\d{2}$/.test(givenDate)) errors.push('Given date must be YYYY-MM-DD');
+                if(usedDate && !/^\d{4}-\d{2}-\d{2}$/.test(usedDate)) errors.push('Used date must be YYYY-MM-DD');
+                if(usedDate && givenDate && usedDate<givenDate) errors.push('Used date cannot be before Given date');
               }
-              actions.push({ id: uid('qpa'), rawLine, type: kind.toLowerCase(), status: errors.length ? 'error' : 'ready', question: errors.join(' '), date: fDate, itemName: fields.item || '', qty: qty || 0, unit: fields.unit || 'pcs', storeStatus: fields.status || 'In Stock', storeLocation, givenDate, note: kind==='STORE' ? (fields.note||'') : (fields.note || fields.location || '') });
+              actions.push({ id: uid('qpa'), rawLine, type: kind.toLowerCase(), status: errors.length ? 'error' : 'ready', question: errors.join(' '), date: fDate, itemName: fields.item || '', qty: qty || 0, unit: fields.unit || 'pcs', storeStatus, storeLocation, givenDate, usedDate, note: kind==='STORE' ? (fields.note||'') : (fields.note || fields.location || '') });
               return;
             }
             if (kind === 'TILE') {
@@ -7977,7 +8004,7 @@
               itemName: itemName ? itemName.charAt(0).toUpperCase() + itemName.slice(1) : '',
               qty,
               unit,
-              storeStatus: isOut ? 'Issued' : 'In Stock', storeLocation: 'In Store', givenDate: lineDate,
+              storeStatus: /\bused\b/i.test(low) ? 'Used' : (isOut ? 'Issued' : 'In Stock'), storeLocation: /\bused\b/i.test(low) ? 'Used' : 'In Store', givenDate: lineDate, usedDate: /\bused\b/i.test(low) ? lineDate : '',
               note: 'Added via Quick Paste'
             });
             return;
@@ -8363,13 +8390,14 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
                   <div><label class="qp-mini-lbl">Unit</label><select class="qp-mini-inp" data-qp-f="${idx}:unit">${unitOpts(a.unit)}</select></div>
                   <div><label class="qp-mini-lbl">Status</label>
                     <select class="qp-mini-inp" data-qp-f="${idx}:storeStatus">
-                      ${['In Stock', 'Stock In', 'Issued', 'Low Stock'].map((s) => `<option value="${s}" ${a.storeStatus === s ? 'selected' : ''}>${s}</option>`).join('')}
+                      ${['In Stock', 'Stock In', 'Issued', 'Low Stock', 'Used'].map((s) => `<option value="${s}" ${a.storeStatus === s ? 'selected' : ''}>${s}</option>`).join('')}
                     </select>
                   </div>
                 </div>
                 <div class="qp-grid-2">
-                  <div><label class="qp-mini-lbl">Location</label><select class="qp-mini-inp" data-qp-f="${idx}:storeLocation">${['In Store','In Hand'].map(loc=>`<option value="${loc}" ${(a.storeLocation||'In Store')===loc?'selected':''}>${loc}</option>`).join('')}</select></div>
+                  <div><label class="qp-mini-lbl">Location</label><select class="qp-mini-inp" data-qp-f="${idx}:storeLocation">${['In Store','In Hand','Used'].map(loc=>`<option value="${loc}" ${(a.storeLocation||'In Store')===loc?'selected':''}>${loc}</option>`).join('')}</select></div>
                   <div><label class="qp-mini-lbl">Given Date</label><input type="date" class="qp-mini-inp" value="${escapeHtml(a.givenDate||a.date)}" data-qp-f="${idx}:givenDate"></div>
+                  <div><label class="qp-mini-lbl">Used Date</label><input type="date" class="qp-mini-inp" value="${escapeHtml(a.usedDate||'')}" data-qp-f="${idx}:usedDate"></div>
                 </div>
               `;
             } else if (a.type === 'tile') {
@@ -8692,8 +8720,9 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
                   itemName: (a.itemName || '').trim(),
                   quantity: Number(a.qty) || 1,
                   unit: a.unit || 'pcs',
-                  status: a.storeStatus || 'Stock In',
-                  location: a.storeLocation==='In Hand'?'In Hand':'In Store',
+                  status: (a.storeLocation==='Used'||a.storeStatus==='Used')?'Used':(a.storeStatus || 'Stock In'),
+                  location: (a.storeLocation==='Used'||a.storeStatus==='Used')?'Used':(a.storeLocation==='In Hand'?'In Hand':'In Store'),
+                  usedDate: (a.storeLocation==='Used'||a.storeStatus==='Used') ? (a.usedDate || a.date) : '',
                   givenDate: a.givenDate || a.date,
                   movedAt: a.givenDate || a.date,
                   notes: a.note || '',
@@ -8992,6 +9021,7 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
         document.querySelectorAll('.nav-btn,.side-nav-btn').forEach((b) => b.addEventListener('click', () => { switchTab(b.dataset.tab); if(b.dataset.sub){ if(b.dataset.tab==='work')switchWorkSub(b.dataset.sub); else if(b.dataset.tab==='stock')switchMatSub(b.dataset.sub); } }));
         document.getElementById('btn-today-bathrooms-all')?.addEventListener('click',()=>{switchTab('work');switchWorkSub('units');});
         document.querySelectorAll('#store-location-pills button').forEach(b=>b.addEventListener('click',()=>{state.filters.storeLocation=b.dataset.sloc;renderSiteStore();}));
+        document.getElementById('btn-jump-gsheet')?.addEventListener('click',()=>{const c=document.getElementById('gs-card'); if(c)c.scrollIntoView({behavior:'smooth',block:'start'});});
         document.getElementById('btn-gs-save')?.addEventListener('click',()=>{ if(!getActiveRoleProfile().isOwner)return; saveGoogleSheetConfig({url:document.getElementById('gs-url').value,token:document.getElementById('gs-token').value}); gsStatus('Google Sheet settings saved on this device only.'); showToast('Google Sheet settings saved'); });
         document.getElementById('btn-gs-send-date')?.addEventListener('click',()=>{ saveGoogleSheetConfig({url:document.getElementById('gs-url').value,token:document.getElementById('gs-token').value}); sendToGoogleSheet('date',document.getElementById('gs-date').value||todayStr()); });
         document.getElementById('btn-gs-send-all')?.addEventListener('click',()=>{ saveGoogleSheetConfig({url:document.getElementById('gs-url').value,token:document.getElementById('gs-token').value}); sendToGoogleSheet('all'); });
@@ -9061,8 +9091,9 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
             itemName: name,
             quantity: Number(document.getElementById('qs-qty').value) || 0,
             unit: document.getElementById('qs-unit').value,
-            status: document.getElementById('qs-status').value,
-            location: document.getElementById('qs-location')?.value==='In Hand'?'In Hand':'In Store',
+            status: (document.getElementById('qs-location')?.value==='Used'||document.getElementById('qs-status').value==='Used')?'Used':document.getElementById('qs-status').value,
+            location: (document.getElementById('qs-location')?.value==='Used'||document.getElementById('qs-status').value==='Used')?'Used':(document.getElementById('qs-location')?.value==='In Hand'?'In Hand':'In Store'),
+            usedDate: (document.getElementById('qs-location')?.value==='Used'||document.getElementById('qs-status').value==='Used') ? todayStr() : '',
             givenDate: document.getElementById('qs-given-date')?.value || document.getElementById('qs-date').value || todayStr(),
             movedAt: document.getElementById('qs-given-date')?.value || todayStr(),
             notes: document.getElementById('qs-note').value.trim(),
@@ -9157,6 +9188,19 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
             renderUnits();
           });
         }
+        const addLevelBtn = document.getElementById('btn-add-level');
+        if (addLevelBtn) addLevelBtn.addEventListener('click', () => {
+          const existing = Array.from(new Set(state.locations.map((u) => normalizeFloorName(u.building))));
+          const nums = existing.map((f) => { const m = f.match(/(\d+)/); return m ? Number(m[1]) : 0; });
+          const next = (nums.length ? Math.max(...nums) : 6) + 1;
+          const ans = window.prompt('New level number (e.g. 8 for Level 8):', String(next));
+          if (ans === null) return;
+          const num = parseInt(String(ans).replace(/[^0-9]/g, ''), 10);
+          if (!num) { showToast('Enter a level number, e.g. 8'); return; }
+          state.filters.unitFloor = 'ALL';
+          openUnitForm(null, 'L' + num);
+          showToast(`Add first flat/bathroom for Level ${num}`);
+        });
         const expAllBtn = document.getElementById('btn-units-expand-all');
         if (expAllBtn) expAllBtn.addEventListener('click', () => { state.collapsedFloors = {}; state.collapsedFlats = {}; renderUnits(); });
         const colAllBtn = document.getElementById('btn-units-collapse-all');
@@ -9476,6 +9520,15 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
             s.location = storeLocationOf(s)==='In Hand' ? 'In Store' : 'In Hand';
             s.movedAt = todayStr(); s.givenDate = todayStr(); s.updatedAt = new Date().toISOString();
             await DB.put('storeItems', s); await onDataChanged(); renderSiteStore(); showToast(`Moved to ${s.location}`);
+          } else if (action === 'store-used') {
+            const s = state.storeItems.find((x) => x.id === id); if (!s) return;
+            s.location = 'Used'; s.status = 'Used'; s.usedDate = todayStr(); s.updatedAt = new Date().toISOString();
+            await DB.put('storeItems', s); await onDataChanged(); renderSiteStore(); showToast('Marked Used');
+          } else if (action === 'store-restore') {
+            const s = state.storeItems.find((x) => x.id === id); if (!s) return;
+            const loc = btn.dataset.loc === 'In Hand' ? 'In Hand' : 'In Store';
+            s.location = loc; s.status = 'In Stock'; s.usedDate = ''; s.updatedAt = new Date().toISOString();
+            await DB.put('storeItems', s); await onDataChanged(); renderSiteStore(); showToast(`Restored to ${loc}`);
           } else if (action === 'edit-store') {
             const s = state.storeItems.find((x) => x.id === id); if (s) openStoreItemForm(s);
           } else if (action === 'del-store') {
