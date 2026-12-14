@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#0b1120">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>ENASS — SiteLog Pro v15</title>
+  <title>ENASS — SiteLog Pro v15.1</title>
   <style>
     /* ==========================================================================
        1. DESIGN TOKENS & RESET (Exact ENASS v4 Navy/Blue/Silver Theme)
@@ -1558,9 +1558,6 @@
     .bathroom-avg{background:var(--brand-blue-soft);color:#1e3a8a;border-radius:99px;padding:5px 10px;font-size:.72rem;font-weight:800}
     .loc-badge-hand{background:#dbeafe!important;color:#1d4ed8!important}
     .loc-badge-store{background:#d1fae5!important;color:#047857!important}
-    .loc-badge-used{background:#ede9fe!important;color:#6d28d9!important}
-    .store-kpi-grid{grid-template-columns:repeat(3,1fr)}
-    @media (min-width:1024px){.store-kpi-grid{grid-template-columns:repeat(6,1fr)}}
     .gs-status{font-size:.78rem;font-weight:700;color:var(--text-secondary);margin-top:8px;white-space:pre-wrap}
     @media (min-width:640px) and (max-width:1023px){
       .app-main{max-width:980px;padding:16px 18px calc(var(--nav-height) + 86px)}
@@ -1594,6 +1591,88 @@
       #crew-list,#unit-list{grid-template-columns:repeat(3,minmax(0,1fr))}
       #today-bathroom-list{grid-template-columns:repeat(3,minmax(0,1fr))}
     }
+
+    /* ===== v15.1: Dynamic Color Horizontal Progress Bar + Floor-Wise Collapsible Tree ===== */
+    .hprog-wrap {
+      display: flex; align-items: center; gap: 9px; margin-top: 6px;
+    }
+    .hprog-track {
+      flex: 1; height: 10px; border-radius: 999px; background: var(--bg-muted);
+      overflow: hidden; position: relative;
+    }
+    .hprog-fill {
+      height: 100%; border-radius: 999px; transition: width 0.25s ease, background 0.25s ease;
+    }
+    .hprog-fill.p-zero { background: #94a3b8; }
+    .hprog-fill.p-low { background: linear-gradient(90deg, #ef4444, #f97316); }
+    .hprog-fill.p-mid { background: linear-gradient(90deg, #f59e0b, #eab308); }
+    .hprog-fill.p-high { background: linear-gradient(90deg, #1d8cf8, #06b6d4); }
+    .hprog-fill.p-done { background: linear-gradient(90deg, #10b981, #059669); }
+
+    .hprog-pct {
+      font-size: 0.84rem; font-weight: 900; min-width: 40px; text-align: right;
+    }
+    .hprog-pct.p-zero { color: var(--text-muted); }
+    .hprog-pct.p-low { color: #dc2626; }
+    .hprog-pct.p-mid { color: #d97706; }
+    .hprog-pct.p-high { color: #0284c7; }
+    .hprog-pct.p-done { color: #059669; }
+
+    .quick-pct-row {
+      display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 7px;
+    }
+    .quick-pct-btn {
+      padding: 3px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 800;
+      background: var(--bg-app); color: var(--text-secondary); border: 1px solid var(--border);
+    }
+    .quick-pct-btn.active {
+      background: var(--bg-header); color: #ffffff; border-color: var(--bg-header);
+    }
+    body.role-view-only .quick-pct-row { display: none !important; }
+
+    /* Floor -> Flat -> Bathroom Collapsible Hierarchy */
+    #unit-list.floor-tree-mode {
+      display: block !important;
+    }
+    .floor-group {
+      background: var(--bg-card); border: 1.5px solid var(--border);
+      border-radius: 15px; margin-bottom: 12px; overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .floor-header {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 12px 14px; background: linear-gradient(135deg, #0b1120 0%, #172554 100%);
+      color: #ffffff; text-align: left;
+    }
+    .floor-header-left { min-width: 0; flex: 1; }
+    .floor-title { font-size: 0.96rem; font-weight: 900; letter-spacing: 0.4px; }
+    .floor-sub { font-size: 0.73rem; color: #93c5fd; font-weight: 700; margin-top: 2px; }
+    .floor-body { padding: 10px; background: var(--bg-subtle); }
+    .floor-body.collapsed { display: none; }
+
+    .flat-group {
+      background: #ffffff; border: 1px solid var(--border-light);
+      border-radius: 12px; margin-bottom: 9px; overflow: hidden;
+    }
+    .flat-group:last-child { margin-bottom: 0; }
+    .flat-header {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 10px 12px; background: #f8fafc;
+      border-bottom: 1px solid var(--border-light); text-align: left;
+    }
+    .flat-header.collapsed { border-bottom: none; }
+    .flat-title { font-size: 0.88rem; font-weight: 800; color: var(--text-primary); }
+    .flat-sub { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; }
+    .flat-body { padding: 9px; display: flex; flex-direction: column; gap: 8px; }
+    .flat-body.collapsed { display: none; }
+    @media (min-width: 900px) {
+      .flat-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .flat-body.collapsed { display: none; }
+    }
+    .tree-controls-row {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 8px; flex-wrap: wrap;
+    }
   </style>
 <script>try{Object.keys(localStorage).filter(k=>k.includes('import_history')).forEach(k=>localStorage.removeItem(k));}catch(e){}</script>
 </head>
@@ -1615,7 +1694,7 @@
           </svg>
         </div>
         <div class="auth-wall-title">ENASS</div>
-        <div class="auth-wall-sub">SiteLog Pro v15 • Authorized Sign In</div>
+        <div class="auth-wall-sub">SiteLog Pro v15.1 • Authorized Sign In</div>
       </div>
 
       <div id="auth-wall-loading" style="text-align:center;padding:18px 0;font-weight:700;color:var(--text-secondary);font-size:0.88rem;">
@@ -1682,7 +1761,7 @@
       </div>
       <div class="brand-text">
         <div class="brand-title">ENASS</div>
-        <div class="brand-subtitle">SiteLog Pro v15</div>
+        <div class="brand-subtitle">SiteLog Pro v15.1</div>
       </div>
     </div>
 
@@ -1708,7 +1787,7 @@
        MAIN CONTENT (6 TABS)
        ======================================================================== -->
   <aside class="side-nav" aria-label="Desktop Navigation">
-    <div class="side-brand">ENASS</div><div class="side-sub">SiteLog Pro v15 • Owner Command</div>
+    <div class="side-brand">ENASS</div><div class="side-sub">SiteLog Pro v15.1 • Owner Command</div>
     <button type="button" class="side-nav-btn active" data-tab="today">🏠 Today</button>
     <button type="button" class="side-nav-btn" data-tab="crew">👷 Crew</button>
     <button type="button" class="side-nav-btn" data-tab="work" data-sub="log">🧱 Work</button>
@@ -1858,15 +1937,23 @@
           <input type="search" id="unit-search" placeholder="Search floor, flat, room, bathroom...">
         </div>
 
-        <div class="pill-row" id="unit-status-pills">
-          <button type="button" class="filter-pill active" data-ustatus="ALL">All</button>
-          <button type="button" class="filter-pill" data-ustatus="Not Started">Not Started</button>
-          <button type="button" class="filter-pill" data-ustatus="In Progress">In Progress</button>
-          <button type="button" class="filter-pill" data-ustatus="Completed">Completed</button>
+        <div class="pill-row" id="unit-floor-pills" style="margin-bottom:8px;"></div>
+
+        <div class="tree-controls-row">
+          <div class="pill-row" id="unit-status-pills" style="margin-bottom:0;">
+            <button type="button" class="filter-pill active" data-ustatus="ALL">All</button>
+            <button type="button" class="filter-pill" data-ustatus="Not Started">Not Started</button>
+            <button type="button" class="filter-pill" data-ustatus="In Progress">In Progress</button>
+            <button type="button" class="filter-pill" data-ustatus="Completed">Completed</button>
+          </div>
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="btn-mini btn-edit" id="btn-units-expand-all">Expand All</button>
+            <button type="button" class="btn-mini btn-edit" id="btn-units-collapse-all">Minimize All</button>
+          </div>
         </div>
 
         <div id="unit-type-averages" class="bathroom-averages"></div>
-        <div id="unit-list"></div>
+        <div id="unit-list" class="floor-tree-mode"></div>
       </div>
     </section>
 
@@ -1915,7 +2002,7 @@
 
       <!-- SUB-TAB 4B: HAVE (SITE STORE — DATE-WISE) -->
       <div id="msub-store" class="subtab-view">
-        <div class="summary-grid-3 store-kpi-grid">
+        <div class="summary-grid-3">
           <div class="summary-box">
             <div class="summary-label">Items</div>
             <div class="summary-value" id="store-kpi-total">0</div>
@@ -1926,7 +2013,6 @@
           </div>
           <div class="summary-box"><div class="summary-label">In Hand</div><div class="summary-value text-blue" id="store-kpi-inhand">0</div></div>
           <div class="summary-box"><div class="summary-label">In Store</div><div class="summary-value text-green" id="store-kpi-instore">0</div></div>
-          <div class="summary-box"><div class="summary-label">Used</div><div class="summary-value" style="color:#6d28d9" id="store-kpi-used">0</div></div>
           <div class="summary-box">
             <div class="summary-label">Low / Out</div>
             <div class="summary-value text-red" id="store-kpi-low">0</div>
@@ -1949,11 +2035,10 @@
                 <option value="Stock In">Stock In</option>
                 <option value="Issued">Issued / Out</option>
                 <option value="Low Stock">Low Stock</option>
-                <option value="Used">Used</option>
               </select>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
-              <select id="qs-location" class="form-control" style="min-height:40px;" aria-label="Material location"><option value="In Store">In Store</option><option value="In Hand">In Hand (with me)</option><option value="Used">Used</option></select>
+              <select id="qs-location" class="form-control" style="min-height:40px;" aria-label="Material location"><option value="In Store">In Store</option><option value="In Hand">In Hand (with me)</option></select>
               <input type="date" id="qs-given-date" class="form-control" style="min-height:40px;" title="Given date">
             </div>
             <div style="display:flex;gap:6px;">
@@ -1967,7 +2052,6 @@
           <button type="button" class="filter-pill active" data-sloc="ALL">All</button>
           <button type="button" class="filter-pill" data-sloc="In Hand">In Hand</button>
           <button type="button" class="filter-pill" data-sloc="In Store">In Store</button>
-          <button type="button" class="filter-pill" data-sloc="Used">Used</button>
         </div>
         <div class="filter-row">
           <input type="date" id="store-filter-date" title="Filter by Date">
@@ -2693,6 +2777,8 @@
         fbConfigOpen: false,
         guideOpen: false,
         expandedUnits: {},
+        collapsedFloors: {},
+        collapsedFlats: {},
         filters: {
           progDate: todayStr(),
           progAllDates: false,
@@ -2701,6 +2787,7 @@
           finCategory: 'ALL',
           unitSearch: '',
           unitStatus: 'ALL',
+          unitFloor: 'ALL',
           tileFilter: 'ALL',
           tileSearch: '',
           storeDate: '',
@@ -3541,22 +3628,54 @@
          6. AUDIT FIX #4 & #6: HARDENED EXCEL (.XLS) & SAFE RESTORE VALIDATION
          ====================================================================== */
 
-      /* ===== v15 bathroom progress / materials location / Google Sheet ===== */
-      function isStoreUsed(s){ return !!s && (s.location==='Used' || s.status==='Used'); }
-      function storeLocationOf(s){ if(isStoreUsed(s)) return 'Used'; return (s && s.location === 'In Hand') ? 'In Hand' : 'In Store'; }
+      /* ===== v15.1 bathroom progress / materials location / Google Sheet (FIXED) ===== */
+      function storeLocationOf(s){ return (s && s.location === 'In Hand') ? 'In Hand' : 'In Store'; }
       function storeGivenDate(s){ return (s && (s.givenDate || s.movedAt || s.date) || '').slice(0,10); }
-      function storeUsedDate(s){ return isStoreUsed(s) ? String((s&&s.usedDate)||'').slice(0,10) : ''; }
-      function storeLastedDays(s){ if(!isStoreUsed(s)) return null; const g=storeGivenDate(s),u=storeUsedDate(s); if(!g||!u) return null; const n=daysBetween(g,u); return (n===null||n<0)?null:n; }
-      function daysHeld(s){ if(isStoreUsed(s)) return null; const d=storeGivenDate(s); if(!d) return null; const n=daysBetween(d,todayStr()); return (n===null||n<0)?null:n; }
+      function daysHeld(s){ const d=storeGivenDate(s); if(!d) return null; const n=daysBetween(d,todayStr()); return (n===null||n<0)?null:n; }
       function getUnitLoggedSqm(unit){ return getProgressForUnit(unit).filter(p=>!p.isRework&&!p.isFinishing&&String(p.unit||'').toLowerCase().includes('sq')).reduce((a,p)=>a+(Number(p.quantity)||0),0); }
-      function getUnitProgressPct(unit){
-        const target=Number(unit&&unit.targetQty)||0;
-        if(target>0) return {pct:Math.max(0,Math.min(100,Math.round(getUnitLoggedSqm(unit)/target*100))),basis:`${formatNum(getUnitLoggedSqm(unit))} / ${formatNum(target)} sq.m target`};
-        if(unit&&unit.manualProgressPct!==null&&unit.manualProgressPct!==undefined&&unit.manualProgressPct!=='') return {pct:Math.max(0,Math.min(100,Math.round(Number(unit.manualProgressPct)||0))),basis:'Manual %'};
-        if(unit&&unit.status==='Completed') return {pct:100,basis:'Completed'};
-        if(!unit||unit.status==='Not Started') return {pct:0,basis:'Not started'};
-        return {pct:null,basis:'Set target qty or manual % in Edit'};
+
+      function getProgressColorClass(pct) {
+        const n = Number(pct) || 0;
+        if (n >= 100) return 'p-done';
+        if (n >= 75) return 'p-high';
+        if (n >= 40) return 'p-mid';
+        if (n > 0) return 'p-low';
+        return 'p-zero';
       }
+
+      function getUnitProgressPct(unit){
+        if (!unit) return { pct: 0, basis: 'Not started' };
+        if (unit.status === 'Completed') return { pct: 100, basis: 'Completed' };
+        const target = Number(unit.targetQty) || 0;
+        const loggedSqm = getUnitLoggedSqm(unit);
+        if (target > 0) {
+          const p = Math.max(0, Math.min(100, Math.round((loggedSqm / target) * 100)));
+          return { pct: p, basis: `${formatNum(loggedSqm)} / ${formatNum(target)} sq.m` };
+        }
+        if (unit.manualProgressPct !== null && unit.manualProgressPct !== undefined && unit.manualProgressPct !== '') {
+          const p = Math.max(0, Math.min(100, Math.round(Number(unit.manualProgressPct) || 0)));
+          return { pct: p, basis: 'Manual %' };
+        }
+        if (unit.status === 'Not Started') return { pct: 0, basis: 'Not started' };
+        // Smart fallback for "In Progress" without targetQty so bar is never broken/empty
+        const progCount = getProgressForUnit(unit).length;
+        const est = loggedSqm > 0 ? Math.min(85, Math.max(25, Math.round(loggedSqm * 3.5))) : (progCount > 0 ? 35 : 15);
+        return { pct: est, basis: 'Est. (tap % below to set)' };
+      }
+
+      function renderHorizontalProgressBar(pct, labelSuffix = '') {
+        const safePct = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+        const cls = getProgressColorClass(safePct);
+        return `
+          <div class="hprog-wrap">
+            <div class="hprog-track" role="progressbar" aria-valuenow="${safePct}" aria-valuemin="0" aria-valuemax="100">
+              <div class="hprog-fill ${cls}" style="width:${safePct}%"></div>
+            </div>
+            <span class="hprog-pct ${cls}">${safePct}%${labelSuffix ? ` <span style="font-size:0.68rem;font-weight:700;color:var(--text-muted);">${escapeHtml(labelSuffix)}</span>` : ''}</span>
+          </div>
+        `;
+      }
+
       function bathroomTypeKey(u){ const a=String((u&&u.areaType)||'').toLowerCase();
         if(a.includes('master'))return 'Master Bathroom'; if(a.includes('guest'))return 'Guest Bathroom';
         if(a.includes('maid'))return 'Maids Bathroom'; if(a.includes('powder'))return 'Powder Room';
@@ -3570,13 +3689,13 @@
       function buildBathroomRowHtml(u){
         const st=computeUnitStats(u); const pr=getUnitProgressPct(u);
         const prog=getProgressForUnit(u); const rework=prog.filter(p=>p.isRework).length; const finishing=prog.filter(p=>p.isFinishing).length;
-        const pctTxt=pr.pct===null?'—%':pr.pct+'%'; const fill=pr.pct===null?0:pr.pct;
-        const cls=u.status==='Completed'?'done':(rework?'warn':'');
         const team=st.workerNames.length?st.workerNames.join(', '):'No team logged yet';
         const statusBits=[u.status,rework?`Rework ${rework}`:'',finishing?`Finishing ${finishing}`:'',pr.basis].filter(Boolean).join(' • ');
-        return `<div class="bathroom-row"><div class="vprog" role="progressbar" aria-valuenow="${fill}" aria-valuemin="0" aria-valuemax="100" aria-label="${escapeHtml(getLocationLabel(u))} progress"><div class="vprog-fill ${cls}" style="height:${fill}%"></div></div>
-          <div class="bathroom-main"><div class="bathroom-top"><span class="bathroom-name">${escapeHtml(getLocationLabel(u))}</span><span class="bathroom-pct">${pctTxt}</span></div>
-          <div class="bathroom-meta">${escapeHtml(team)} • ${formatNum(st.totalHours)} hrs • ${st.daysTaken} ${st.daysTaken===1?'day':'days'} • ${escapeHtml(st.totalAreaStr)}<br>${escapeHtml(statusBits)}</div></div></div>`;
+        return `<div class="bathroom-row" style="flex-direction:column;gap:4px;">
+          <div class="bathroom-top"><span class="bathroom-name">${escapeHtml(getLocationLabel(u))}</span><span class="badge ${u.status==='Completed'?'badge-green':(u.status==='In Progress'?'badge-amber':'badge-slate')}" style="font-size:0.68rem;">${escapeHtml(u.status)}</span></div>
+          ${renderHorizontalProgressBar(pr.pct)}
+          <div class="bathroom-meta">${escapeHtml(team)} • ${formatNum(st.totalHours)} hrs • ${st.daysTaken} ${st.daysTaken===1?'day':'days'} • ${escapeHtml(st.totalAreaStr)}<br>${escapeHtml(statusBits)}</div>
+        </div>`;
       }
       function renderBathroomAverages(el){
         if(!el)return; const av=bathroomTypeAverages();
@@ -3587,7 +3706,7 @@
         const el=document.getElementById('today-bathroom-list'); if(!el)return;
         const rank=u=>u.status==='In Progress'?0:(u.status==='Not Started'?1:2);
         const list=[...state.locations].sort((a,b)=>rank(a)-rank(b)||String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))).slice(0,6);
-        el.innerHTML=list.length?list.map(buildBathroomRowHtml).join(''):'<div class="empty-state"><p>No bathrooms yet</p><span>Add units in Work → Bathrooms.</span></div>';
+        el.innerHTML=list.length?list.map(buildBathroomRowHtml).join(''):'<div class="empty-state"><p>No bathrooms yet</p><span>Add units in Work → Units / Flats.</span></div>';
       }
       const GS_CONFIG_KEY='sitelog_gs_config_v15'; const GS_QUEUE_KEY='sitelog_gs_queue_v15';
       function getGoogleSheetConfig(){ try{return JSON.parse(localStorage.getItem(GS_CONFIG_KEY)||'{}');}catch(e){return{};} }
@@ -3598,14 +3717,23 @@
       function buildGoogleSheetPayload(scope='date',date=todayStr()){
         const inScope=d=>scope==='all'||d===date;
         const prog=state.progress.filter(p=>inScope(p.date)); const att=(state.attendance||[]).filter(a=>inScope(a.date));
-        const exp=state.expenses.filter(e=>inScope(e.date)); const inc=state.incomes.filter(e=>inScope(e.date));
+        const exp=state.expenses.filter(e=>inScope(e.date)); const inc=state.incomes.filter(i=>inScope(i.date));
         const dates=scope==='all'?[...new Set([...prog,...att,...exp,...inc].map(x=>x.date).filter(Boolean))].sort():[date];
-        const daily=dates.map(d=>{ const dp=state.progress.filter(p=>p.date===d); const earned=dp.filter(p=>!p.isRework&&!p.isFinishing).reduce((a,p)=>a+(Number(p.earnedIncome)||0),0);
-          const wages=(state.attendance||[]).filter(a=>a.date===d).reduce((a,x)=>a+(Number(x.wage)||0),0);
-          const expenses=state.expenses.filter(e=>e.date===d).reduce((a,x)=>a+(Number(x.amount)||0),0);
-          const income=state.incomes.filter(e=>e.date===d).reduce((a,x)=>a+(Number(x.amount)||0),0);
-          const sqm=dp.filter(p=>!p.isRework&&!p.isFinishing&&String(p.unit||'').toLowerCase().includes('sq')).reduce((a,p)=>a+(Number(p.quantity)||0),0);
-          return {'Record ID':'daily:'+d,Date:d,'Work Qty (sq.m)':Number(sqm.toFixed(3)),Earned:Number(earned.toFixed(3)),'Manual Income':Number(income.toFixed(3)),Expenses:Number(expenses.toFixed(3)),Wages:Number(wages.toFixed(3)),Net:Number((earned+income-expenses-wages).toFixed(3)),'Crew Present':(state.attendance||[]).filter(a=>a.date===d&&a.status!=='absent').length,'Updated At':new Date().toISOString()}; });
+        // FIXED: Daily Summary uses computePeriodMetrics('day', d) so Wages, Expenses & Net match Insights 100%
+        const daily=dates.map(d=>{
+          const m = computePeriodMetrics('day', d);
+          const dp = state.progress.filter(p=>p.date===d);
+          const earned = dp.filter(p=>!p.isRework&&!p.isFinishing).reduce((a,p)=>a+(Number(p.earnedIncome)||0),0);
+          const manualInc = state.incomes.filter(i=>i.date===d).reduce((a,x)=>a+(Number(x.amount)||0),0);
+          const manualExp = state.expenses.filter(e=>e.date===d).reduce((a,x)=>a+(Number(x.amount)||0),0);
+          const manpowerExp = state.expenses.filter(e=>e.date===d && (e.isManpowerWage || isWageExpenseCategory(e.category))).reduce((a,x)=>a+(Number(x.amount)||0),0);
+          const totalWages = Number((m.autoWageTotal + manpowerExp).toFixed(3));
+          const otherExpenses = Number(Math.max(0, manualExp - manpowerExp).toFixed(3));
+          const sqm = dp.filter(p=>!p.isRework&&!p.isFinishing&&String(p.unit||'').toLowerCase().includes('sq')).reduce((a,p)=>a+(Number(p.quantity)||0),0);
+          const dayAttCount = (state.attendance||[]).filter(a=>a.date===d&&a.status!=='absent').length;
+          const progWorkers = new Set(dp.map(p=>p.worker).filter(Boolean)).size;
+          return {'Record ID':'daily:'+d,Date:d,'Work Qty (sq.m)':Number(sqm.toFixed(3)),Earned:Number(earned.toFixed(3)),'Manual Income':Number(manualInc.toFixed(3)),Expenses:otherExpenses,Wages:totalWages,Net:Number(m.netProfit.toFixed(3)),'Crew Present':dayAttCount||progWorkers,'Updated At':new Date().toISOString()};
+        });
         const sheets={
           'Daily Summary':daily,
           'Work Progress':prog.map(p=>({'Record ID':'progress:'+p.id,Date:p.date||'',Worker:p.worker||'',Location:p.locationLabel||'','Work Type':p.workTypeName||p.task||'',Qty:Number(p.quantity)||0,Unit:p.unit||'',Hours:Number(p.hoursWorked)||0,Mode:p.isRework?'Rework':(p.isFinishing?'Finishing':'Normal'),Earned:(p.isRework||p.isFinishing)?0:(Number(p.earnedIncome)||0),Remarks:p.remarks||''})),
@@ -3613,13 +3741,13 @@
           'Expenses & Income':[...exp.map(e=>({'Record ID':'expense:'+e.id,Date:e.date||'',Type:'Expense',Category:e.category||'',Amount:Number(e.amount)||0,Description:e.description||e.note||'',Payment:e.paymentMethod||''})),
             ...inc.map(e=>({'Record ID':'income:'+e.id,Date:e.date||'',Type:'Income',Category:e.category||'',Amount:Number(e.amount)||0,Description:e.description||e.note||'',Payment:e.paymentMethod||''}))],
           'Orders & Store':[...state.materials.filter(m=>scope==='all'||inScope(m.date)).map(m=>({'Record ID':'order:'+m.id,Date:m.date||'',Type:'Order',Item:m.itemName||'',Qty:Number(m.quantity)||0,Unit:m.unit||'',Status:m.status||'',Location:m.locationLabel||'',Notes:m.notes||''})),
-            ...state.storeItems.filter(m=>scope==='all'||inScope(m.date)||inScope(storeGivenDate(m))||inScope(storeUsedDate(m))).map(m=>({'Record ID':'store:'+m.id,Date:m.date||'',Type:'Store',Item:m.itemName||'',Qty:Number(m.quantity)||0,Unit:m.unit||'',Status:isStoreUsed(m)?'Used':(m.status||''),Location:storeLocationOf(m),'Given Date':storeGivenDate(m),'Used Date':storeUsedDate(m),'Days Held':daysHeld(m)??'','Lasted Days':storeLastedDays(m)??'',Notes:m.notes||''}))],
+            ...state.storeItems.filter(m=>scope==='all'||inScope(m.date)||inScope(storeGivenDate(m))).map(m=>({'Record ID':'store:'+m.id,Date:m.date||'',Type:'Store',Item:m.itemName||'',Qty:Number(m.quantity)||0,Unit:m.unit||'',Status:m.status||'',Location:storeLocationOf(m),'Given Date':storeGivenDate(m),'Days Held':daysHeld(m)??'',Notes:m.notes||''}))],
           'Rework Pending Excluded':prog.filter(p=>p.isRework||p.isFinishing).map(p=>({'Record ID':'rework:'+p.id,Date:p.date||'',Worker:p.worker||'',Location:p.locationLabel||'',Type:p.isRework?'Rework':'Finishing',Qty:Number(p.quantity)||0,Unit:p.unit||'',Remarks:p.remarks||''})),
           'Raw Daily Notes':daily.map(d=>({'Record ID':'note:'+d.Date,Date:d.Date,Note:`SiteLog send ${scope} — earned ${d.Earned}, wages ${d.Wages}, expenses ${d.Expenses}, net ${d.Net}`})),
           'Locations':state.locations.map(u=>{const st=computeUnitStats(u);const pr=getUnitProgressPct(u);return {'Record ID':'location:'+u.id,Location:getLocationLabel(u),Building:u.building||'',Flat:u.flat||'',Area:u.areaType||'',Status:u.status||'','Progress %':pr.pct??'','Target Qty':Number(u.targetQty)||'',Team:st.workerNames.join(', '),Hours:Number(st.totalHours.toFixed(2)),Days:st.daysTaken};}),
           'Tile Logs':state.tileLogs.filter(t=>scope==='all'||inScope(t.date)).map(t=>({'Record ID':'tile:'+t.id,Date:t.date||'',Location:t.locationLabel||'',Size:t.tileSize||'','Provided Qty':Number(t.providedQty)||0,Status:t.status||'',Notes:t.notes||''}))
         };
-        return {app:'ENASS SiteLog Pro',appVersion:'15.0',scope,date:scope==='all'?'':date,sentAt:new Date().toISOString(),sheets};
+        return {app:'ENASS SiteLog Pro',appVersion:'15.1',scope,date:scope==='all'?'':date,sentAt:new Date().toISOString(),sheets};
       }
       async function postGoogleSheetPayload(payload){
         const cfg=getGoogleSheetConfig();
@@ -3646,7 +3774,6 @@
         for(const payload of q){ try{await postGoogleSheetPayload(payload);sent++;}catch(e){remain.push(payload);} }
         setGoogleSheetQueue(remain); gsStatus(`Retry done: sent ${sent}, remaining ${remain.length}`); return {ok:remain.length===0,sent,remaining:remain.length};
       }
-      window.__ENASS_V15_TEST__={state,parseQuickPasteNote:typeof parseQuickPasteNote!=='undefined'?parseQuickPasteNote:null,buildGoogleSheetPayload,getGoogleSheetQueue,setGoogleSheetQueue,sendToGoogleSheet,retryGoogleSheetQueue,getUnitProgressPct,storeLocationOf,buildBathroomRowHtml,isStoreUsed,storeUsedDate,storeLastedDays,daysHeld,renderSiteStore};
 
       function buildExportPayload() {
         return {
@@ -4061,8 +4188,8 @@
         if (modules.store) {
           const sFiltered = state.storeItems.filter((s) => matchDate(s.date));
           const rows = [
-            ['Date', 'Item Name', 'Quantity', 'Unit', 'Status', 'Location', 'Given Date', 'Used Date', 'Days Held', 'Lasted Days', 'Notes'],
-            ...sFiltered.map((s) => [s.date || '', s.itemName || '', Number(s.quantity) || 0, s.unit || '', isStoreUsed(s)?'Used':(s.status || 'In Stock'), storeLocationOf(s), storeGivenDate(s), storeUsedDate(s), daysHeld(s) ?? '', storeLastedDays(s) ?? '', s.notes || ''])
+            ['Date', 'Item Name', 'Quantity', 'Unit', 'Status', 'Location', 'Given Date', 'Days Held', 'Notes'],
+            ...sFiltered.map((s) => [s.date || '', s.itemName || '', Number(s.quantity) || 0, s.unit || '', s.status || 'In Stock', storeLocationOf(s), storeGivenDate(s), daysHeld(s) ?? '', s.notes || ''])
           ];
           sheets.push({ name: 'Site_Store_Inventory', rows });
         }
@@ -4795,14 +4922,9 @@
               ref: doc(db, 'users', workspaceUid, 'sitelog', 'settings'),
               data: sanitizeSettings(state.settings, false)
             });
-            operations.push({
-              type: 'setRaw',
-              ref: doc(db, 'users', workspaceUid, 'sitelog', 'accessControl'),
-              data: sanitizeAccessControl(state.settings.accessControl)
-            });
           }
 
-          // Firestore batches are limited to 500 writes; use a safe chunk.
+          // Firestore batches are limited to 500 writes; commit data + settings FIRST
           for (let i = 0; i < operations.length; i += 450) {
             const batch = writeBatch(db);
             operations.slice(i, i + 450).forEach((op) => {
@@ -4811,6 +4933,16 @@
               else batch.set(ref, op.data);
             });
             await batch.commit();
+          }
+
+          // Sync accessControl in an isolated write so an older Firestore rule never blocks daily data sync!
+          if (prof.isOwner && (forceAll || settingsWasDirty)) {
+            try {
+              const { setDoc } = state.fb.sdk.fsMod;
+              await setDoc(doc(db, 'users', workspaceUid, 'sitelog', 'accessControl'), sanitizeAccessControl(state.settings.accessControl));
+            } catch (acErr) {
+              console.warn('accessControl sync skipped (publish updated Firestore rules to sync Guest/Staff IDs):', acErr);
+            }
           }
 
           // Remove only queue entries that were not changed again while
@@ -5117,7 +5249,7 @@
       }
 
       function getStoreSustainingBadge(item) {
-        if (!item || !item.itemName || !item.date || isStoreUsed(item)) return '';
+        if (!item || !item.itemName || !item.date) return '';
         const norm = item.itemName.trim().toLowerCase();
         const nextEntry = state.storeItems
           .filter((s) => s.id !== item.id && (s.itemName || '').trim().toLowerCase() === norm && (s.date || '') > item.date)
@@ -5154,9 +5286,8 @@
         document.getElementById('store-clear-filters').classList.toggle('active', !state.filters.storeDate && !state.filters.storeSearch);
 
         document.getElementById('store-kpi-total').textContent = state.storeItems.length;
-        document.getElementById('store-kpi-instock').textContent = state.storeItems.filter((s) => !isStoreUsed(s) && (s.status === 'In Stock' || s.status === 'Stock In')).length;
-        document.getElementById('store-kpi-low').textContent = state.storeItems.filter((s) => !isStoreUsed(s) && (s.status === 'Low Stock' || Number(s.quantity) <= 0)).length;
-        const ku=document.getElementById('store-kpi-used'); if(ku)ku.textContent=state.storeItems.filter(isStoreUsed).length;
+        document.getElementById('store-kpi-instock').textContent = state.storeItems.filter((s) => s.status === 'In Stock' || s.status === 'Stock In').length;
+        document.getElementById('store-kpi-low').textContent = state.storeItems.filter((s) => s.status === 'Low Stock' || Number(s.quantity) <= 0).length;
         const kh=document.getElementById('store-kpi-inhand'); if(kh)kh.textContent=state.storeItems.filter(s=>storeLocationOf(s)==='In Hand').length;
         const ks=document.getElementById('store-kpi-instore'); if(ks)ks.textContent=state.storeItems.filter(s=>storeLocationOf(s)==='In Store').length;
         document.querySelectorAll('#store-location-pills button').forEach(b=>b.classList.toggle('active',b.dataset.sloc===(state.filters.storeLocation||'ALL')));
@@ -5166,7 +5297,7 @@
         const filtered = state.storeItems.filter((s) => {
           if (state.filters.storeDate && s.date !== state.filters.storeDate) return false;
           if (state.filters.storeLocation && state.filters.storeLocation!=='ALL' && storeLocationOf(s)!==state.filters.storeLocation) return false;
-          if (q && !`${s.itemName || ''} ${s.notes || ''} ${s.status || ''} ${storeLocationOf(s)} ${storeUsedDate(s)}`.toLowerCase().includes(q)) return false;
+          if (q && !`${s.itemName || ''} ${s.notes || ''} ${s.status || ''} ${storeLocationOf(s)}`.toLowerCase().includes(q)) return false;
           return true;
         });
 
@@ -5193,20 +5324,19 @@
               <span>${items.length} ${items.length === 1 ? 'item' : 'items'}</span>
             </div>
             ${items.map((s) => {
-              const used = isStoreUsed(s);
-              const stBadge = used ? 'loc-badge-used' : (s.status === 'Low Stock' || Number(s.quantity) <= 0
+              const stBadge = s.status === 'Low Stock' || Number(s.quantity) <= 0
                 ? 'badge-red'
-                : (s.status === 'Issued' ? 'badge-amber' : (s.status === 'Stock In' ? 'badge-blue' : 'badge-green')));
+                : (s.status === 'Issued' ? 'badge-amber' : (s.status === 'Stock In' ? 'badge-blue' : 'badge-green'));
               return `
                 <div class="item-card">
                   <div class="item-header">
                     <div>
                       <div class="item-title">${escapeHtml(s.itemName)}</div>
-                      <div class="item-meta"><span class="badge ${used?'loc-badge-used':(storeLocationOf(s)==='In Hand'?'loc-badge-hand':'loc-badge-store')}">${storeLocationOf(s)}</span><span class="badge badge-slate">Given ${escapeHtml(storeGivenDate(s)||'—')}${used?`${storeUsedDate(s)?` • Used ${escapeHtml(storeUsedDate(s))}`:''}${storeLastedDays(s)!==null?` • Lasted ${storeLastedDays(s)} ${storeLastedDays(s)===1?'day':'days'}`:''}`:(daysHeld(s)!==null?` • ${daysHeld(s)} ${daysHeld(s)===1?'day':'days'} held`:'')}</span></div>
+                      <div class="item-meta"><span class="badge ${storeLocationOf(s)==='In Hand'?'loc-badge-hand':'loc-badge-store'}">${storeLocationOf(s)}</span><span class="badge badge-slate">Given ${escapeHtml(storeGivenDate(s)||'—')}${daysHeld(s)!==null?` • ${daysHeld(s)} ${daysHeld(s)===1?'day':'days'} held`:''}</span></div>
                       ${s.notes ? `<div class="item-sub">${escapeHtml(s.notes)}</div>` : ''}
                       ${getStoreSustainingBadge(s)}
                     </div>
-                    <span class="badge ${stBadge}">${escapeHtml(used ? 'Used' : (s.status || 'In Stock'))}</span>
+                    <span class="badge ${stBadge}">${escapeHtml(s.status || 'In Stock')}</span>
                   </div>
                   <div class="item-footer">
                     <div class="qty-stepper">
@@ -5215,7 +5345,7 @@
                       <button type="button" data-action="store-qty-inc" data-id="${escapeHtml(s.id)}" aria-label="Increase">+</button>
                     </div>
                     <div class="card-actions">
-                      ${used ? `<button type="button" class="btn-mini btn-edit" data-action="store-restore" data-loc="In Hand" data-id="${escapeHtml(s.id)}">Restore to Hand</button><button type="button" class="btn-mini btn-edit" data-action="store-restore" data-loc="In Store" data-id="${escapeHtml(s.id)}">Restore to Store</button>` : `<button type="button" class="btn-mini btn-edit" data-action="store-move" data-id="${escapeHtml(s.id)}">${storeLocationOf(s)==='In Hand'?'Move to Store':'Move to Hand'}</button><button type="button" class="btn-mini" style="background:#ede9fe;color:#6d28d9" data-action="store-used" data-id="${escapeHtml(s.id)}">Mark Used</button>`}
+                      <button type="button" class="btn-mini btn-edit" data-action="store-move" data-id="${escapeHtml(s.id)}">${storeLocationOf(s)==='In Hand'?'Move to Store':'Move to Hand'}</button>
                       <button type="button" class="btn-mini btn-edit" data-action="edit-store" data-id="${escapeHtml(s.id)}">Edit</button>
                       <button type="button" class="btn-mini btn-delete" data-action="del-store" data-id="${escapeHtml(s.id)}">Delete</button>
                     </div>
@@ -5681,11 +5811,40 @@
         }
       }
 
-      /* --- TAB 4: UNITS --- */
+      /* --- TAB 4: UNITS (v15.1 FLOOR-WISE TABS & COLLAPSIBLE LEVEL -> FLAT -> BATHROOM TREE) --- */
+      function normalizeFloorName(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return 'Unassigned Floor';
+        const m = s.match(/^(?:L|level\s*|floor\s*)(\d+)$/i);
+        if (m) return `Level ${Number(m[1])}`;
+        if (/^gf$/i.test(s)) return 'Ground Floor';
+        return s;
+      }
+
+      function floorSortRank(floorName) {
+        if (/ground/i.test(floorName)) return 0;
+        const m = floorName.match(/(\d+)/);
+        if (m) return Number(m[1]);
+        if (/unassigned/i.test(floorName)) return 9999;
+        return 5000;
+      }
+
       function renderUnits() {
         document.getElementById('unit-total').textContent = state.locations.length;
         document.getElementById('unit-progress').textContent = state.locations.filter((u) => u.status === 'In Progress').length;
         document.getElementById('unit-completed').textContent = state.locations.filter((u) => u.status === 'Completed').length;
+
+        // Build Floor Tabs dynamically
+        const floorSet = new Set(state.locations.map((u) => normalizeFloorName(u.building)));
+        const floorsSorted = Array.from(floorSet).sort((a, b) => floorSortRank(a) - floorSortRank(b) || a.localeCompare(b));
+        if (state.filters.unitFloor !== 'ALL' && !floorSet.has(state.filters.unitFloor)) {
+          state.filters.unitFloor = 'ALL';
+        }
+        const floorPillsEl = document.getElementById('unit-floor-pills');
+        if (floorPillsEl) {
+          floorPillsEl.innerHTML = `<button type="button" class="filter-pill ${state.filters.unitFloor === 'ALL' ? 'active' : ''}" data-ufloor="ALL">All Floors (${floorsSorted.length})</button>` +
+            floorsSorted.map((fl) => `<button type="button" class="filter-pill ${state.filters.unitFloor === fl ? 'active' : ''}" data-ufloor="${escapeHtml(fl)}">${escapeHtml(fl)}</button>`).join('');
+        }
 
         document.querySelectorAll('#unit-status-pills button').forEach((b) => {
           b.classList.toggle('active', b.dataset.ustatus === state.filters.unitStatus);
@@ -5693,68 +5852,136 @@
 
         const q = (state.filters.unitSearch || '').trim().toLowerCase();
         const filtered = state.locations.filter((u) => {
+          const flName = normalizeFloorName(u.building);
+          if (state.filters.unitFloor !== 'ALL' && flName !== state.filters.unitFloor) return false;
           if (state.filters.unitStatus !== 'ALL' && u.status !== state.filters.unitStatus) return false;
-          if (q && !`${u.building || ''} ${u.flat || ''} ${u.areaType || ''} ${u.notes || ''}`.toLowerCase().includes(q)) return false;
+          if (q && !`${u.building || ''} ${flName} ${u.flat || ''} ${u.areaType || ''} ${u.notes || ''}`.toLowerCase().includes(q)) return false;
           return true;
         });
 
         renderBathroomAverages(document.getElementById('unit-type-averages'));
         const container = document.getElementById('unit-list');
         if (!filtered.length) {
-          container.innerHTML = `<div class="empty-state"><p>No site units found</p><span>Tap + to add Floors, Flats, Rooms, and Bathrooms.</span></div>`;
+          container.innerHTML = `<div class="empty-state"><p>No site units found</p><span>Tap + to add Floors (e.g. Level 7), Flats, and Bathrooms / Rooms.</span></div>`;
           return;
         }
 
-        container.innerHTML = filtered.slice(0,200).map((u) => {
-          const stClass = u.status === 'Completed' ? 'badge-green' : (u.status === 'In Progress' ? 'badge-amber' : 'badge-slate');
-          const showBreakdown = u.status === 'Completed' || Boolean(state.expandedUnits[u.id]);
-          const stats = showBreakdown ? computeUnitStats(u) : null;
+        // Group into Level -> Flat -> Bathrooms/Rooms
+        const floorMap = new Map();
+        filtered.forEach((u) => {
+          const flName = normalizeFloorName(u.building);
+          const flatName = (u.flat || '').trim()
+            ? ((u.flat || '').trim().toLowerCase().startsWith('flat') ? u.flat.trim() : `Flat ${u.flat.trim()}`)
+            : 'General Flat';
+          if (!floorMap.has(flName)) floorMap.set(flName, new Map());
+          const flats = floorMap.get(flName);
+          if (!flats.has(flatName)) flats.set(flatName, []);
+          flats.get(flatName).push(u);
+        });
+
+        const orderedFloors = Array.from(floorMap.keys()).sort((a, b) => floorSortRank(a) - floorSortRank(b) || a.localeCompare(b));
+
+        container.innerHTML = orderedFloors.map((flName) => {
+          const flatsMap = floorMap.get(flName);
+          const flUnits = Array.from(flatsMap.values()).flat();
+          const flAvgPct = Math.round(flUnits.reduce((s, u) => s + getUnitProgressPct(u).pct, 0) / Math.max(flUnits.length, 1));
+          const flCompleted = flUnits.filter((u) => u.status === 'Completed').length;
+          const isFloorCollapsed = Boolean(state.collapsedFloors[flName]);
+
+          const orderedFlats = Array.from(flatsMap.keys()).sort((a, b) => a.localeCompare(b));
+          const flatsHtml = orderedFlats.map((flatName) => {
+            const areas = flatsMap.get(flatName);
+            const flatKey = `${flName}::${flatName}`;
+            const isFlatCollapsed = Boolean(state.collapsedFlats[flatKey]);
+            const flatAvgPct = Math.round(areas.reduce((s, u) => s + getUnitProgressPct(u).pct, 0) / Math.max(areas.length, 1));
+            const flatDone = areas.filter((u) => u.status === 'Completed').length;
+
+            const areasHtml = areas.map((u) => {
+              const stClass = u.status === 'Completed' ? 'badge-green' : (u.status === 'In Progress' ? 'badge-amber' : 'badge-slate');
+              const pr = getUnitProgressPct(u);
+              const showBreakdown = Boolean(state.expandedUnits[u.id]);
+              const stats = computeUnitStats(u);
+
+              return `
+                <div class="item-card" style="margin-bottom:0;padding:11px 12px;">
+                  <div class="item-header">
+                    <div style="min-width:0;">
+                      <div class="item-title" style="font-size:0.9rem;">${escapeHtml(u.areaType || 'Area')}</div>
+                      <div class="item-sub" style="font-size:0.75rem;">${escapeHtml(stats.totalAreaStr)} • ${formatNum(stats.totalHours)}h • ${stats.daysTaken}d${stats.workerNames.length ? ' • ' + escapeHtml(stats.workerNames.join(', ')) : ''}</div>
+                    </div>
+                    <button type="button" class="badge ${stClass} status-tap" data-action="cycle-unit" data-id="${escapeHtml(u.id)}">${escapeHtml(u.status)} ↻</button>
+                  </div>
+
+                  ${renderHorizontalProgressBar(pr.pct)}
+                  <div style="font-size:0.69rem;color:var(--text-muted);font-weight:700;margin-top:2px;">${escapeHtml(pr.basis)}</div>
+
+                  <div class="quick-pct-row">
+                    ${[25, 50, 75, 100].map((v) => `<button type="button" class="quick-pct-btn ${pr.pct === v ? 'active' : ''}" data-action="set-unit-pct" data-id="${escapeHtml(u.id)}:${v}">${v}%</button>`).join('')}
+                    <button type="button" class="quick-pct-btn" style="background:var(--brand-blue-soft);color:var(--brand-blue-dark);border-color:#93c5fd;" data-action="log-work-for-unit" data-id="${escapeHtml(u.id)}">+ Log Work</button>
+                  </div>
+
+                  ${showBreakdown ? `
+                    <div class="unit-breakdown" style="margin-top:8px;">
+                      <div class="unit-breakdown-header">
+                        <span class="unit-breakdown-title">
+                          Unit Stats <span class="badge ${stats.isManual ? 'badge-purple' : 'badge-blue'}">${escapeHtml(stats.labourSource)}</span>
+                        </span>
+                        <button type="button" class="btn-mini btn-edit" data-action="manual-unit-stats" data-id="${escapeHtml(u.id)}">Adjust</button>
+                      </div>
+                      <div class="unit-stats-grid">
+                        <div class="unit-stat-cell"><div class="unit-stat-label">Days</div><div class="unit-stat-val">${stats.daysTaken}</div></div>
+                        <div class="unit-stat-cell"><div class="unit-stat-label">Hours</div><div class="unit-stat-val">${formatNum(stats.totalHours)}h</div></div>
+                        <div class="unit-stat-cell"><div class="unit-stat-label">Area</div><div class="unit-stat-val text-amber">${escapeHtml(stats.totalAreaStr)}</div></div>
+                        <div class="unit-stat-cell profit-sensitive"><div class="unit-stat-label">Earned</div><div class="unit-stat-val text-green">${formatMoney(stats.earnedIncome)}</div></div>
+                        <div class="unit-stat-cell profit-sensitive"><div class="unit-stat-label">Labour</div><div class="unit-stat-val text-red">${formatMoney(stats.labourCost)}</div></div>
+                        <div class="unit-stat-cell profit-sensitive"><div class="unit-stat-label">Net</div><div class="unit-stat-val ${stats.netProfit >= 0 ? 'text-green' : 'text-red'}">${stats.netProfit >= 0 ? '+' : ''}${formatMoney(stats.netProfit)}</div></div>
+                      </div>
+                    </div>
+                  ` : ''}
+
+                  <div class="item-footer" style="margin-top:8px;padding-top:7px;">
+                    <span class="item-date">${escapeHtml(u.notes || ('Updated ' + (u.updatedAt || '').slice(0, 10)))}</span>
+                    <div class="card-actions">
+                      <button type="button" class="btn-mini btn-edit" data-action="toggle-unit-stats" data-id="${escapeHtml(u.id)}">${showBreakdown ? 'Hide' : 'Stats'}</button>
+                      <button type="button" class="btn-mini btn-edit" data-action="edit-unit" data-id="${escapeHtml(u.id)}">Edit</button>
+                      <button type="button" class="btn-mini btn-delete" data-action="del-unit" data-id="${escapeHtml(u.id)}">Del</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+            return `
+              <div class="flat-group">
+                <button type="button" class="flat-header ${isFlatCollapsed ? 'collapsed' : ''}" data-action="toggle-flat-group" data-id="${escapeHtml(flatKey)}">
+                  <div style="min-width:0;flex:1;">
+                    <div class="flat-title">${escapeHtml(flatName)} <span style="font-weight:700;color:var(--text-muted);font-size:0.74rem;">(${flatDone}/${areas.length} done)</span></div>
+                    ${renderHorizontalProgressBar(flatAvgPct)}
+                  </div>
+                  <span style="font-weight:900;color:var(--text-muted);font-size:0.9rem;margin-left:8px;">${isFlatCollapsed ? '▸' : '▾'}</span>
+                </button>
+                <div class="flat-body ${isFlatCollapsed ? 'collapsed' : ''}">
+                  ${areasHtml}
+                </div>
+              </div>
+            `;
+          }).join('');
 
           return `
-            <div class="item-card">
-              ${buildBathroomRowHtml(u)}
-              <div class="item-header">
-                <div>
-                  <div class="item-title">${escapeHtml(getLocationLabel(u))}</div>
-                  ${u.notes ? `<div class="item-sub">${escapeHtml(u.notes)}</div>` : ''}
+            <div class="floor-group">
+              <div class="floor-header">
+                <button type="button" class="floor-header-left" style="text-align:left;color:#fff;" data-action="toggle-floor-group" data-id="${escapeHtml(flName)}">
+                  <div class="floor-title">${escapeHtml(flName)}</div>
+                  <div class="floor-sub">${orderedFlats.length} ${orderedFlats.length === 1 ? 'Flat' : 'Flats'} • ${flCompleted}/${flUnits.length} Areas Done</div>
+                  ${renderHorizontalProgressBar(flAvgPct)}
+                </button>
+                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                  <button type="button" class="btn-mini" style="background:rgba(255,255,255,0.16);color:#fff;font-size:0.72rem;" data-action="add-unit-to-floor" data-id="${escapeHtml(flName)}">+ Add</button>
+                  <button type="button" style="color:#fff;font-size:1.05rem;font-weight:900;padding:4px 6px;" data-action="toggle-floor-group" data-id="${escapeHtml(flName)}">${isFloorCollapsed ? '▸' : '▾'}</button>
                 </div>
-                <button type="button" class="badge ${stClass} status-tap" data-action="cycle-unit" data-id="${escapeHtml(u.id)}">${escapeHtml(u.status)} ↻</button>
               </div>
-
-              ${showBreakdown ? `
-                <div class="unit-breakdown">
-                  <div class="unit-breakdown-header">
-                    <span class="unit-breakdown-title">
-                      ${u.status === 'Completed' ? 'Completion Breakdown' : 'Live Unit Stats'}
-                      <span class="badge ${stats.isManual ? 'badge-purple' : 'badge-blue'}">${escapeHtml(stats.labourSource)}</span>
-                    </span>
-                    <button type="button" class="btn-mini btn-edit" data-action="manual-unit-stats" data-id="${escapeHtml(u.id)}">Adjust Stats</button>
-                  </div>
-                  <div class="unit-stats-grid">
-                    <div class="unit-stat-cell"><div class="unit-stat-label">Days Taken</div><div class="unit-stat-val">${stats.daysTaken} ${stats.daysTaken === 1 ? 'Day' : 'Days'}</div></div>
-                    <div class="unit-stat-cell"><div class="unit-stat-label">Total Hours</div><div class="unit-stat-val">${formatNum(stats.totalHours)} hrs</div></div>
-                    <div class="unit-stat-cell"><div class="unit-stat-label">Work Area</div><div class="unit-stat-val text-amber">${escapeHtml(stats.totalAreaStr)}</div></div>
-                    <div class="unit-stat-cell profit-sensitive"><div class="unit-stat-label">Earned Income</div><div class="unit-stat-val text-green">${formatMoney(stats.earnedIncome)}</div></div>
-                    <div class="unit-stat-cell profit-sensitive">
-                      <div class="unit-stat-label">Labour Cost</div>
-                      <div class="unit-stat-val text-red">${formatMoney(stats.labourCost)}</div>
-                      <div class="unit-stat-note">${escapeHtml(stats.labourSource)}</div>
-                    </div>
-                    <div class="unit-stat-cell profit-sensitive"><div class="unit-stat-label">Net Profit</div><div class="unit-stat-val ${stats.netProfit >= 0 ? 'text-green' : 'text-red'}">${stats.netProfit >= 0 ? '+' : ''}${formatMoney(stats.netProfit)}</div></div>
-                  </div>
-                  <div class="unit-workers-line">
-                    <strong>Workers (${stats.workersCount}):</strong> ${stats.workerNames.length ? escapeHtml(stats.workerNames.join(', ')) : 'No workers logged yet'}
-                  </div>
-                </div>
-              ` : ''}
-
-              <div class="item-footer">
-                <span class="item-date">Updated ${escapeHtml((u.updatedAt || '').slice(0, 10))}</span>
-                <div class="card-actions">
-                  ${u.status !== 'Completed' ? `<button type="button" class="btn-mini btn-edit" data-action="toggle-unit-stats" data-id="${escapeHtml(u.id)}">${state.expandedUnits[u.id] ? 'Hide Stats' : 'View Stats'}</button>` : ''}
-                  <button type="button" class="btn-mini btn-edit" data-action="edit-unit" data-id="${escapeHtml(u.id)}">Edit</button>
-                  <button type="button" class="btn-mini btn-delete" data-action="del-unit" data-id="${escapeHtml(u.id)}">Delete</button>
-                </div>
+              <div class="floor-body ${isFloorCollapsed ? 'collapsed' : ''}">
+                ${flatsHtml}
               </div>
             </div>
           `;
@@ -6049,14 +6276,14 @@
       }
 
       /* --- A. PROGRESS FORM (REWORK + MISTAKE ATTRIBUTION + 1x DAILY WAGE CAP) --- */
-      function openProgressForm(editGroupItems = null) {
+      function openProgressForm(editGroupItems = null, prefillLocId = '') {
         if (!canEditApp()) { showToast('View-only mode: editing is disabled'); return; }
         const isEdit = Array.isArray(editGroupItems) && editGroupItems.length > 0;
         const firstW = state.settings.workers[0] || { name: '', dailyWage: 0 };
         const base = isEdit ? editGroupItems[0] : {
           date: state.filters.progDate || todayStr(),
           worker: firstW.name,
-          locationId: '',
+          locationId: prefillLocId || '',
           locationLabel: '',
           remarks: '',
           isRework: false,
@@ -6807,10 +7034,10 @@
         };
       }
 
-      function openUnitForm(editItem = null) {
+      function openUnitForm(editItem = null, prefillFloor = '') {
         if (!requireEdit('unit editing')) return;
         const isEdit = Boolean(editItem);
-        const u = editItem || { building: '', flat: '', areaType: state.settings.areaTypes[0] || 'Master Bathroom', status: 'Not Started', notes: '' };
+        const u = editItem || { building: prefillFloor || '', flat: '', areaType: state.settings.areaTypes[0] || 'Master Bathroom', status: 'Not Started', notes: '' };
 
         const buildAreaSelect = (selectedVal) =>
           state.settings.areaTypes.map((a) => `<option value="${escapeHtml(a)}" ${a === selectedVal ? 'selected' : ''}>${escapeHtml(a)}</option>`).join('');
@@ -7154,12 +7381,12 @@
       function openStoreItemForm(editItem = null) {
         if (!requireEdit('store editing')) return;
         const isEdit = Boolean(editItem);
-        const s = editItem || { date: todayStr(), itemName: '', quantity: '', unit: state.settings.units[0] || 'pcs', status: 'In Stock', notes: '', location: 'In Store', givenDate: todayStr(), usedDate: '' };
+        const s = editItem || { date: todayStr(), itemName: '', quantity: '', unit: state.settings.units[0] || 'pcs', status: 'In Stock', notes: '', location: 'In Store', givenDate: todayStr() };
         openModal(isEdit ? 'Edit Site Store Item' : 'Add Site Store Item', `
           <form id="store-item-form">
             <div class="form-row">
               <div class="form-group"><label class="form-label">Date</label><input type="date" name="date" class="form-control" value="${escapeHtml(s.date || todayStr())}" required></div>
-              <div class="form-group"><label class="form-label">Status</label><select name="status" class="form-control">${['In Stock', 'Stock In', 'Issued', 'Low Stock', 'Used'].map((st) => `<option value="${st}" ${(isStoreUsed(s)?'Used':s.status) === st ? 'selected' : ''}>${st}</option>`).join('')}</select></div>
+              <div class="form-group"><label class="form-label">Status</label><select name="status" class="form-control">${['In Stock', 'Stock In', 'Issued', 'Low Stock'].map((st) => `<option value="${st}" ${s.status === st ? 'selected' : ''}>${st}</option>`).join('')}</select></div>
             </div>
             <div class="form-group"><label class="form-label">Item Name</label><input type="text" name="itemName" list="store-item-history" class="form-control" value="${escapeHtml(s.itemName)}" required></div>
             <div class="form-row">
@@ -7167,10 +7394,9 @@
               <div class="form-group"><label class="form-label">Unit</label><select name="unit" class="form-control">${state.settings.units.map((u) => `<option value="${escapeHtml(u)}" ${u === s.unit ? 'selected' : ''}>${escapeHtml(u)}</option>`).join('')}</select></div>
             </div>
             <div class="form-row">
-              <div class="form-group"><label class="form-label">Location</label><select name="location" class="form-control">${['In Store','In Hand','Used'].map(loc=>`<option value="${loc}" ${storeLocationOf(s)===loc?'selected':''}>${loc}${loc==='In Hand'?' (with me)':''}</option>`).join('')}</select></div>
+              <div class="form-group"><label class="form-label">Location</label><select name="location" class="form-control">${['In Store','In Hand'].map(loc=>`<option value="${loc}" ${storeLocationOf(s)===loc?'selected':''}>${loc}${loc==='In Hand'?' (with me)':''}</option>`).join('')}</select></div>
               <div class="form-group"><label class="form-label">Given Date</label><input type="date" name="givenDate" class="form-control" value="${escapeHtml(storeGivenDate(s)||todayStr())}"></div>
             </div>
-            <div class="form-row"><div class="form-group"><label class="form-label">Used Date (if Used)</label><input type="date" name="usedDate" class="form-control" value="${escapeHtml(storeUsedDate(s))}"></div></div>
             <div class="form-group"><label class="form-label">Notes / Shelf Location</label><input type="text" name="notes" class="form-control" value="${escapeHtml(s.notes || '')}"></div>
             <button type="submit" class="btn btn-primary">${isEdit ? 'Update Store Item' : 'Save Store Item'}</button>
           </form>
@@ -7179,18 +7405,16 @@
           e.preventDefault();
           const fd = new FormData(e.target);
           const now = new Date().toISOString();
-          const usedSel = fd.get('location')==='Used' || fd.get('status')==='Used';
           await DB.put('storeItems', {
             id: isEdit ? editItem.id : uid('str'),
             date: fd.get('date'),
             itemName: (fd.get('itemName') || '').trim(),
             quantity: Number(fd.get('quantity')) || 0,
             unit: fd.get('unit'),
-            status: usedSel ? 'Used' : fd.get('status'),
-            location: usedSel ? 'Used' : (fd.get('location')==='In Hand'?'In Hand':'In Store'),
+            status: fd.get('status'),
+            location: fd.get('location')==='In Hand'?'In Hand':'In Store',
             givenDate: fd.get('givenDate') || fd.get('date'),
-            usedDate: usedSel ? (fd.get('usedDate') || todayStr()) : '',
-            movedAt: (isEdit && storeLocationOf(editItem)!==(usedSel?'Used':fd.get('location'))) ? (usedSel?(fd.get('usedDate')||todayStr()):(fd.get('givenDate')||todayStr())) : (editItem?.movedAt || fd.get('givenDate') || fd.get('date')),
+            movedAt: (isEdit && storeLocationOf(editItem)!==fd.get('location')) ? (fd.get('givenDate')||todayStr()) : (editItem?.movedAt || fd.get('givenDate') || fd.get('date')),
             notes: (fd.get('notes') || '').trim(),
             createdAt: isEdit ? (editItem.createdAt || now) : now,
             updatedAt: now
@@ -7632,19 +7856,14 @@
               if (!fields.item) errors.push('Item is required');
               if (!(qty > 0)) errors.push('Qty must be greater than 0');
               let storeLocation='In Store'; const givenDate=fields.given || fields['given date'] || fDate;
-              let storeStatus=fields.status || 'In Stock'; let usedDate=fields.used || fields['used date'] || '';
               if(kind==='STORE'){
                 const locRaw=String(fields.location||'').trim().toLowerCase();
-                const statusRaw=String(fields.status||'').trim().toLowerCase();
-                if(locRaw==='used' || statusRaw==='used'){ storeLocation='Used'; storeStatus='Used'; if(!usedDate) usedDate=fDate; }
-                else if(locRaw==='in hand'||locRaw==='hand'||locRaw==='with me') storeLocation='In Hand';
+                if(locRaw==='in hand'||locRaw==='hand'||locRaw==='with me') storeLocation='In Hand';
                 else if(locRaw==='in store'||locRaw==='store'||locRaw==='') storeLocation='In Store';
-                else errors.push(`Location "${fields.location}" is not valid — use In Hand, In Store or Used`);
+                else errors.push(`Location "${fields.location}" is not valid — use In Hand or In Store`);
                 if(!/^\d{4}-\d{2}-\d{2}$/.test(givenDate)) errors.push('Given date must be YYYY-MM-DD');
-                if(usedDate && !/^\d{4}-\d{2}-\d{2}$/.test(usedDate)) errors.push('Used date must be YYYY-MM-DD');
-                if(storeLocation==='Used' && usedDate && givenDate && usedDate<givenDate) errors.push('Used date cannot be before Given date');
               }
-              actions.push({ id: uid('qpa'), rawLine, type: kind.toLowerCase(), status: errors.length ? 'error' : 'ready', question: errors.join(' '), date: fDate, itemName: fields.item || '', qty: qty || 0, unit: fields.unit || 'pcs', storeStatus, storeLocation, givenDate, usedDate, note: kind==='STORE' ? (fields.note||'') : (fields.note || fields.location || '') });
+              actions.push({ id: uid('qpa'), rawLine, type: kind.toLowerCase(), status: errors.length ? 'error' : 'ready', question: errors.join(' '), date: fDate, itemName: fields.item || '', qty: qty || 0, unit: fields.unit || 'pcs', storeStatus: fields.status || 'In Stock', storeLocation, givenDate, note: kind==='STORE' ? (fields.note||'') : (fields.note || fields.location || '') });
               return;
             }
             if (kind === 'TILE') {
@@ -7744,11 +7963,10 @@
           const isExplicitStore = /\b(store|godown|site\s*store|given\s+(?:on|to)\s+(?:site\s*)?store)\b/i.test(low);
           if (isExplicitStore || currentSection === 'store') {
             const cleanedStore = line
-              .replace(/\b(given\s+(?:on|to)\s+(?:site\s*)?store|to\s+site\s+store|in\s+site\s+store|on\s+store|in\s+store|site\s+store|store\s+materials?|store|already\s+used|used)\b/gi, '')
+              .replace(/\b(given\s+(?:on|to)\s+(?:site\s*)?store|to\s+site\s+store|in\s+site\s+store|on\s+store|in\s+store|site\s+store|store\s+materials?|store)\b/gi, '')
               .replace(/\s+/g, ' ').trim();
             const { qty, unit, itemName } = parseItemQtyUnit(cleanedStore);
-            const isUsed = /\bused\b/i.test(low);
-            const isOut = /\b(issued|taken|out)\b/i.test(low);
+            const isOut = /\b(issued|taken|used|out)\b/i.test(low);
             actions.push({
               id: uid('qpa'),
               rawLine,
@@ -7759,7 +7977,7 @@
               itemName: itemName ? itemName.charAt(0).toUpperCase() + itemName.slice(1) : '',
               qty,
               unit,
-              storeStatus: isUsed ? 'Used' : (isOut ? 'Issued' : 'In Stock'), storeLocation: isUsed ? 'Used' : 'In Store', givenDate: lineDate, usedDate: isUsed ? lineDate : '',
+              storeStatus: isOut ? 'Issued' : 'In Stock', storeLocation: 'In Store', givenDate: lineDate,
               note: 'Added via Quick Paste'
             });
             return;
@@ -8145,14 +8363,13 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
                   <div><label class="qp-mini-lbl">Unit</label><select class="qp-mini-inp" data-qp-f="${idx}:unit">${unitOpts(a.unit)}</select></div>
                   <div><label class="qp-mini-lbl">Status</label>
                     <select class="qp-mini-inp" data-qp-f="${idx}:storeStatus">
-                      ${['In Stock', 'Stock In', 'Issued', 'Low Stock', 'Used'].map((s) => `<option value="${s}" ${a.storeStatus === s ? 'selected' : ''}>${s}</option>`).join('')}
+                      ${['In Stock', 'Stock In', 'Issued', 'Low Stock'].map((s) => `<option value="${s}" ${a.storeStatus === s ? 'selected' : ''}>${s}</option>`).join('')}
                     </select>
                   </div>
                 </div>
                 <div class="qp-grid-2">
-                  <div><label class="qp-mini-lbl">Location</label><select class="qp-mini-inp" data-qp-f="${idx}:storeLocation">${['In Store','In Hand','Used'].map(loc=>`<option value="${loc}" ${(a.storeLocation||'In Store')===loc?'selected':''}>${loc}</option>`).join('')}</select></div>
+                  <div><label class="qp-mini-lbl">Location</label><select class="qp-mini-inp" data-qp-f="${idx}:storeLocation">${['In Store','In Hand'].map(loc=>`<option value="${loc}" ${(a.storeLocation||'In Store')===loc?'selected':''}>${loc}</option>`).join('')}</select></div>
                   <div><label class="qp-mini-lbl">Given Date</label><input type="date" class="qp-mini-inp" value="${escapeHtml(a.givenDate||a.date)}" data-qp-f="${idx}:givenDate"></div>
-                  <div><label class="qp-mini-lbl">Used Date</label><input type="date" class="qp-mini-inp" value="${escapeHtml(a.usedDate||'')}" data-qp-f="${idx}:usedDate"></div>
                 </div>
               `;
             } else if (a.type === 'tile') {
@@ -8281,10 +8498,6 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
                 if (r) a.workTypeName = r.name;
               }
               if (field === 'splitRatio') a.splitRatio = Number(el.value) || 50;
-              if (a.type==='store' && (field==='storeLocation' || field==='storeStatus')) {
-                if (el.value==='Used') { a.storeLocation='Used'; a.storeStatus='Used'; if(!a.usedDate) a.usedDate=a.date||todayStr(); renderStep2(rawNote, noteDate, shiftHrs); }
-                else if (a.storeLocation==='Used' || a.storeStatus==='Used') { if(field==='storeLocation') a.storeStatus='In Stock'; else a.storeLocation='In Store'; a.usedDate=''; renderStep2(rawNote, noteDate, shiftHrs); }
-              }
               if (field === 'workMode' || field === 'coWorker') renderStep2(rawNote, noteDate, shiftHrs);
               else {
                 if (a.type === 'progress' && a.worker && (a.qty > 0 || a.workMode === 'finishing')) {
@@ -8479,11 +8692,10 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
                   itemName: (a.itemName || '').trim(),
                   quantity: Number(a.qty) || 1,
                   unit: a.unit || 'pcs',
-                  status: (a.storeLocation==='Used'||a.storeStatus==='Used') ? 'Used' : (a.storeStatus || 'Stock In'),
-                  location: (a.storeLocation==='Used'||a.storeStatus==='Used') ? 'Used' : (a.storeLocation==='In Hand'?'In Hand':'In Store'),
+                  status: a.storeStatus || 'Stock In',
+                  location: a.storeLocation==='In Hand'?'In Hand':'In Store',
                   givenDate: a.givenDate || a.date,
-                  usedDate: (a.storeLocation==='Used'||a.storeStatus==='Used') ? (a.usedDate || a.date || todayStr()) : '',
-                  movedAt: (a.storeLocation==='Used'||a.storeStatus==='Used') ? (a.usedDate || a.date || todayStr()) : (a.givenDate || a.date),
+                  movedAt: a.givenDate || a.date,
                   notes: a.note || '',
                   createdAt: now,
                   updatedAt: now
@@ -8608,7 +8820,7 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
           }
 
           // 3. Site Store Matches
-          const sMatches = state.storeItems.filter((s) => matchesAll(`${s.date} ${s.itemName} ${s.status} ${storeLocationOf(s)} ${storeUsedDate(s)} ${s.notes || ''}`));
+          const sMatches = state.storeItems.filter((s) => matchesAll(`${s.date} ${s.itemName} ${s.status} ${s.notes || ''}`));
           if (sMatches.length) {
             htmlOut += `<div class="gs-sec-title">Site Store Materials (${sMatches.length})</div>`;
             htmlOut += sMatches.slice(0, 20).map((s) => `
@@ -8617,7 +8829,7 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
                   <span>${escapeHtml(s.itemName)} — ${formatNum(s.quantity)} ${escapeHtml(s.unit || '')}</span>
                   <span style="color:var(--text-muted);font-size:0.74rem;">${escapeHtml(s.date)}</span>
                 </div>
-                <div class="gs-item-sub">Status: <strong>${escapeHtml(isStoreUsed(s)?'Used':(s.status || 'In Stock'))}</strong> • ${escapeHtml(storeLocationOf(s))}${storeUsedDate(s)?` • Used ${escapeHtml(storeUsedDate(s))}`:''}${s.notes ? ' • ' + escapeHtml(s.notes) : ''}</div>
+                <div class="gs-item-sub">Status: <strong>${escapeHtml(s.status || 'In Stock')}</strong>${s.notes ? ' • ' + escapeHtml(s.notes) : ''}</div>
               </div>
             `).join('');
           }
@@ -8741,6 +8953,10 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
           </button>
 
           ${prof.isOwner ? `
+            <button type="button" class="menu-sheet-btn" id="ms-gsheet">
+              <div>Google Sheet Backup &amp; Connection<span class="menu-sheet-sub">Connect Apps Script URL, token &amp; send daily data to Sheets</span></div>
+              <span>›</span>
+            </button>
             <button type="button" class="menu-sheet-btn" id="ms-settings">
               <div>Cloud Sync, Backup &amp; Access Control<span class="menu-sheet-sub">Sync now, restore backup, Guest/Staff IDs &amp; settings</span></div>
               <span>›</span>
@@ -8757,6 +8973,15 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
         if (rBtn) rBtn.onclick = () => { closeModal(); openRatesModal(); };
         const eBtn = document.getElementById('ms-export');
         if (eBtn) eBtn.onclick = () => { closeModal(); openExportCenterModal(); };
+        const gBtn = document.getElementById('ms-gsheet');
+        if (gBtn) gBtn.onclick = () => {
+          closeModal();
+          switchTab('sync');
+          setTimeout(() => {
+            const card = document.getElementById('gs-card');
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 120);
+        };
         const sBtn = document.getElementById('ms-settings');
         if (sBtn) sBtn.onclick = () => { closeModal(); switchTab('sync'); };
         const lBtn = document.getElementById('ms-logout');
@@ -8836,11 +9061,10 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
             itemName: name,
             quantity: Number(document.getElementById('qs-qty').value) || 0,
             unit: document.getElementById('qs-unit').value,
-            status: (document.getElementById('qs-location')?.value==='Used' || document.getElementById('qs-status').value==='Used') ? 'Used' : document.getElementById('qs-status').value,
-            location: (document.getElementById('qs-location')?.value==='Used' || document.getElementById('qs-status').value==='Used') ? 'Used' : (document.getElementById('qs-location')?.value==='In Hand'?'In Hand':'In Store'),
+            status: document.getElementById('qs-status').value,
+            location: document.getElementById('qs-location')?.value==='In Hand'?'In Hand':'In Store',
             givenDate: document.getElementById('qs-given-date')?.value || document.getElementById('qs-date').value || todayStr(),
-            usedDate: (document.getElementById('qs-location')?.value==='Used' || document.getElementById('qs-status').value==='Used') ? todayStr() : '',
-            movedAt: (document.getElementById('qs-location')?.value==='Used' || document.getElementById('qs-status').value==='Used') ? todayStr() : (document.getElementById('qs-given-date')?.value || todayStr()),
+            movedAt: document.getElementById('qs-given-date')?.value || todayStr(),
             notes: document.getElementById('qs-note').value.trim(),
             createdAt: now,
             updatedAt: now
@@ -8924,6 +9148,27 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
         let unitSearchTimer = null;
         document.getElementById('unit-search').addEventListener('input', (e) => { state.filters.unitSearch = e.target.value; clearTimeout(unitSearchTimer); unitSearchTimer = setTimeout(renderUnits, 130); });
         document.querySelectorAll('#unit-status-pills button').forEach((b) => b.addEventListener('click', () => { state.filters.unitStatus = b.dataset.ustatus; renderUnits(); }));
+        const floorPillsWrap = document.getElementById('unit-floor-pills');
+        if (floorPillsWrap) {
+          floorPillsWrap.addEventListener('click', (e) => {
+            const b = e.target.closest('[data-ufloor]');
+            if (!b) return;
+            state.filters.unitFloor = b.dataset.ufloor;
+            renderUnits();
+          });
+        }
+        const expAllBtn = document.getElementById('btn-units-expand-all');
+        if (expAllBtn) expAllBtn.addEventListener('click', () => { state.collapsedFloors = {}; state.collapsedFlats = {}; renderUnits(); });
+        const colAllBtn = document.getElementById('btn-units-collapse-all');
+        if (colAllBtn) colAllBtn.addEventListener('click', () => {
+          state.locations.forEach((u) => {
+            const fl = normalizeFloorName(u.building);
+            const flat = (u.flat || '').trim() ? ((u.flat || '').trim().toLowerCase().startsWith('flat') ? u.flat.trim() : `Flat ${u.flat.trim()}`) : 'General Flat';
+            state.collapsedFloors[fl] = true;
+            state.collapsedFlats[`${fl}::${flat}`] = true;
+          });
+          renderUnits();
+        });
         document.querySelectorAll('#rep-timeframe-tabs button').forEach((b) => b.addEventListener('click', () => { state.filters.repTimeframe = b.dataset.tf; renderReports(); }));
         document.getElementById('rep-date-input').addEventListener('change', (e) => { state.filters.repDate = e.target.value || todayStr(); renderReports(); });
         document.getElementById('rep-from-date').addEventListener('change', (e) => { state.filters.repFromDate = e.target.value; renderReports(); });
@@ -8996,7 +9241,7 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
           showToast('Signed out');
         }
 
-        document.getElementById('btn-fb-sync-now').addEventListener('click', () => pushAllToFirestore({ silent: false }));
+        document.getElementById('btn-fb-sync-now').addEventListener('click', () => pushAllToFirestore({ silent: false, forceAll: true }));
         document.getElementById('btn-fb-logout').addEventListener('click', performLogout);
 
         // Export Center (.xlsx + PDF + Specific/Full) & Restore (.xlsx / .xls / .json)
@@ -9094,7 +9339,7 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
           const btn = e.target.closest('[data-action]');
           if (!btn) return;
           const action = btn.dataset.action, id = btn.dataset.id;
-          const readOnlyAllowed = ['toggle-unit-stats', 'toggle-prog-note', 'toggle-work-card'];
+          const readOnlyAllowed = ['toggle-unit-stats', 'toggle-prog-note', 'toggle-work-card', 'toggle-floor-group', 'toggle-flat-group'];
           if (!canEditApp() && !readOnlyAllowed.includes(action)) {
             showToast('View-only mode: editing disabled');
             return;
@@ -9163,6 +9408,30 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
               await DB.delete('materials', id); await DB.recordTombstone('materials', id);
               await onDataChanged(); renderOrders(); showToast('Deleted');
             }
+          } else if (action === 'toggle-floor-group') {
+            state.collapsedFloors[id] = !state.collapsedFloors[id];
+            renderUnits();
+          } else if (action === 'toggle-flat-group') {
+            state.collapsedFlats[id] = !state.collapsedFlats[id];
+            renderUnits();
+          } else if (action === 'add-unit-to-floor') {
+            const shortFl = id.replace(/^Level\s+/i, 'L').replace(/^Ground Floor$/i, 'GF').replace(/^Unassigned Floor$/i, '');
+            openUnitForm(null, shortFl);
+          } else if (action === 'log-work-for-unit') {
+            openProgressForm(null, id);
+          } else if (action === 'set-unit-pct') {
+            const [unitId, pctStr] = id.split(':');
+            const u = state.locations.find((x) => x.id === unitId);
+            if (!u) return;
+            const pct = Number(pctStr) || 0;
+            u.manualProgressPct = pct;
+            u.status = pct >= 100 ? 'Completed' : (pct > 0 ? 'In Progress' : 'Not Started');
+            u.updatedAt = new Date().toISOString();
+            await DB.put('locations', u);
+            await onDataChanged();
+            renderUnits();
+            renderTodayBathrooms();
+            showToast(`${getLocationLabel(u)} → ${pct}%`);
           } else if (action === 'cycle-unit') {
             const u = state.locations.find((x) => x.id === id); if (!u) return;
             const cyc = ['Not Started', 'In Progress', 'Completed'];
@@ -9199,7 +9468,7 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
             const s = state.storeItems.find((x) => x.id === id); if (!s) return;
             const delta = action === 'store-qty-inc' ? 1 : -1;
             s.quantity = Math.max(0, Number((Number(s.quantity || 0) + delta).toFixed(2)));
-            if (s.quantity === 0 && !isStoreUsed(s)) s.status = 'Low Stock';
+            if (s.quantity === 0) s.status = 'Low Stock';
             s.updatedAt = new Date().toISOString();
             await DB.put('storeItems', s); await onDataChanged(); renderSiteStore();
           } else if (action === 'store-move') {
@@ -9207,15 +9476,6 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
             s.location = storeLocationOf(s)==='In Hand' ? 'In Store' : 'In Hand';
             s.movedAt = todayStr(); s.givenDate = todayStr(); s.updatedAt = new Date().toISOString();
             await DB.put('storeItems', s); await onDataChanged(); renderSiteStore(); showToast(`Moved to ${s.location}`);
-          } else if (action === 'store-used') {
-            const s = state.storeItems.find((x) => x.id === id); if (!s) return;
-            s.location = 'Used'; s.status = 'Used'; s.usedDate = todayStr(); s.movedAt = todayStr(); s.updatedAt = new Date().toISOString();
-            await DB.put('storeItems', s); await onDataChanged(); renderSiteStore(); showToast('Marked as Used');
-          } else if (action === 'store-restore') {
-            const s = state.storeItems.find((x) => x.id === id); if (!s) return;
-            s.location = btn.dataset.loc === 'In Hand' ? 'In Hand' : 'In Store';
-            s.status = 'In Stock'; s.usedDate = ''; s.movedAt = todayStr(); s.givenDate = todayStr(); s.updatedAt = new Date().toISOString();
-            await DB.put('storeItems', s); await onDataChanged(); renderSiteStore(); showToast(`Restored to ${s.location}`);
           } else if (action === 'edit-store') {
             const s = state.storeItems.find((x) => x.id === id); if (s) openStoreItemForm(s);
           } else if (action === 'del-store') {
