@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#0b1120">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>ENASS — SiteLog Pro v16</title>
+  <title>ENASS — SiteLog Pro v16.1</title>
   <style>
     /* ==========================================================================
        1. DESIGN TOKENS & RESET (Exact ENASS v4 Navy/Blue/Silver Theme)
@@ -1697,7 +1697,7 @@
           </svg>
         </div>
         <div class="auth-wall-title">ENASS</div>
-        <div class="auth-wall-sub">SiteLog Pro v16 • Authorized Sign In</div>
+        <div class="auth-wall-sub">SiteLog Pro v16.1 • Authorized Sign In</div>
       </div>
 
       <div id="auth-wall-loading" style="text-align:center;padding:18px 0;font-weight:700;color:var(--text-secondary);font-size:0.88rem;">
@@ -1764,7 +1764,7 @@
       </div>
       <div class="brand-text">
         <div class="brand-title">ENASS</div>
-        <div class="brand-subtitle">SiteLog Pro v16</div>
+        <div class="brand-subtitle">SiteLog Pro v16.1</div>
       </div>
     </div>
 
@@ -1790,7 +1790,7 @@
        MAIN CONTENT (6 TABS)
        ======================================================================== -->
   <aside class="side-nav" aria-label="Desktop Navigation">
-    <div class="side-brand">ENASS</div><div class="side-sub">SiteLog Pro v16 • Owner Command</div>
+    <div class="side-brand">ENASS</div><div class="side-sub">SiteLog Pro v16.1 • Owner Command</div>
     <button type="button" class="side-nav-btn active" data-tab="today">🏠 Today</button>
     <button type="button" class="side-nav-btn" data-tab="crew">👷 Crew</button>
     <button type="button" class="side-nav-btn" data-tab="work" data-sub="log">🧱 Work</button>
@@ -3661,15 +3661,15 @@
       function getUnitProgressPct(unit){
         if (!unit) return { pct: 0, basis: 'Not started' };
         if (unit.status === 'Completed') return { pct: 100, basis: 'Completed' };
+        if (unit.manualProgressPct !== null && unit.manualProgressPct !== undefined && unit.manualProgressPct !== '') {
+          const p = Math.max(0, Math.min(100, Math.round(Number(unit.manualProgressPct) || 0)));
+          return { pct: p, basis: 'Manual %' };
+        }
         const target = Number(unit.targetQty) || 0;
         const loggedSqm = getUnitLoggedSqm(unit);
         if (target > 0) {
           const p = Math.max(0, Math.min(100, Math.round((loggedSqm / target) * 100)));
           return { pct: p, basis: `${formatNum(loggedSqm)} / ${formatNum(target)} sq.m` };
-        }
-        if (unit.manualProgressPct !== null && unit.manualProgressPct !== undefined && unit.manualProgressPct !== '') {
-          const p = Math.max(0, Math.min(100, Math.round(Number(unit.manualProgressPct) || 0)));
-          return { pct: p, basis: 'Manual %' };
         }
         if (unit.status === 'Not Started') return { pct: 0, basis: 'Not started' };
         // Smart fallback for "In Progress" without targetQty so bar is never broken/empty
@@ -3762,7 +3762,7 @@
           'Locations':state.locations.map(u=>{const st=computeUnitStats(u);const pr=getUnitProgressPct(u);return {'Record ID':'location:'+u.id,Location:getLocationLabel(u),Building:u.building||'',Flat:u.flat||'',Area:u.areaType||'',Status:u.status||'','Progress %':pr.pct??'','Target Qty':Number(u.targetQty)||'',Team:st.workerNames.join(', '),Hours:Number(st.totalHours.toFixed(2)),Days:st.daysTaken};}),
           'Tile Logs':state.tileLogs.filter(t=>scope==='all'||inScope(t.date)).map(t=>({'Record ID':'tile:'+t.id,Date:t.date||'',Location:t.locationLabel||'',Size:t.tileSize||'','Provided Qty':Number(t.providedQty)||0,Status:t.status||'',Notes:t.notes||''}))
         };
-        return {app:'ENASS SiteLog Pro',appVersion:'16.0',scope,date:scope==='all'?'':date,sentAt:new Date().toISOString(),sheets};
+        return {app:'ENASS SiteLog Pro',appVersion:'16.1',scope,date:scope==='all'?'':date,sentAt:new Date().toISOString(),sheets};
       }
       async function postGoogleSheetPayload(payload){
         const cfg=getGoogleSheetConfig();
@@ -7784,7 +7784,7 @@
 
           // STRICT ARRANGED FORMAT (used when daily text is arranged for copy/paste).
           // Every field is labelled, so the app never has to guess worker, work type, quantity or location.
-          const strictMatch = stripped.match(/^(DATE|WORK|REWORK|FINISHING|ATTENDANCE|EXPENSE|INCOME|ORDER|STORE|TILE|NOTE|EXCLUDED)\s*(?:\||:)\s*(.*)$/i);
+          const strictMatch = stripped.match(/^(DATE|PROGRESS|WORK|REWORK|FINISHING|ATTENDANCE|EXPENSE|INCOME|ORDER|STORE|TILE|NOTE|EXCLUDED)\s*(?:\||:)\s*(.*)$/i);
           if (strictMatch) {
             const kind = strictMatch[1].toUpperCase();
             const rest = strictMatch[2].trim();
@@ -7803,6 +7803,18 @@
             const exactWorker = (name) => (state.settings.workers || []).find((w) => w.name.trim().toLowerCase() === String(name || '').trim().toLowerCase()) || null;
             const exactRate = (name) => (state.settings.workRates || []).find((r) => r.name.trim().toLowerCase() === String(name || '').trim().toLowerCase()) || null;
 
+            if (kind === 'PROGRESS') {
+              const errors=[]; const building=fields.building||''; const flatRaw=fields.flat||'';
+              const flat=flatRaw?(/^flat\s/i.test(flatRaw)?flatRaw.replace(/^flat\s+/i,'Flat '):`Flat ${flatRaw.toUpperCase()}`):'';
+              const areaType=fields.area||fields.bathroom||'';
+              const pm=String(fields.progress??fields['progress %']??fields.percentage??'').match(/(\d+(?:\.\d+)?)\s*%?/);
+              const progressPct=pm?Math.round(Number(pm[1])):NaN;
+              if(!building||!flat||!areaType)errors.push('Building, Flat and Area are all required');
+              if(!(progressPct>=0&&progressPct<=100))errors.push('Progress must be between 0 and 100');
+              const matchedLoc=findMatchingLocation(building,flat,areaType);
+              actions.push({id:uid('qpa'),rawLine,type:'unit_status',status:errors.length?'error':'ready',question:errors.join(' '),date:fDate,locationId:matchedLoc?matchedLoc.id:'',building,flat,areaType,locationLabel:matchedLoc?getLocationLabel(matchedLoc):[building,flat,areaType].filter(Boolean).join(' - '),progressPct,newStatus:progressPct===100?'Completed':'In Progress'});
+              return;
+            }
             if (kind === 'NOTE' || kind === 'EXCLUDED') {
               actions.push({ id: uid('qpa'), rawLine, type: 'note', status: 'ready', question: kind === 'EXCLUDED' ? 'Excluded — this will NOT be saved as completed work.' : 'Note only — nothing will be saved for this line.', date: fDate, noteText: rest });
               return;
@@ -7846,6 +7858,16 @@
                 else splitRatio = Number(sm[1]);
               }
               if (!validDate) errors.push('Date must be YYYY-MM-DD');
+              const progressRaw = fields.progress ?? fields['progress %'] ?? fields['progress percentage'] ?? fields.percentage ?? '';
+              let progressPct = null;
+              if (String(progressRaw).trim() !== '') {
+                const pm = String(progressRaw).match(/(\d+(?:\.\d+)?)\s*%?/);
+                progressPct = pm ? Math.round(Number(pm[1])) : NaN;
+                if (!(progressPct >= 0 && progressPct <= 100)) errors.push('Progress must be between 0 and 100');
+              } else {
+                const rm = String(fields.remarks || fields.note || '').match(/progress\s*(\d+(?:\.\d+)?)\s*%/i);
+                if (rm) progressPct = Math.max(0, Math.min(100, Math.round(Number(rm[1]))));
+              }
               const matchedLoc = findMatchingLocation(building, flat, areaType);
               const locLabel = matchedLoc ? getLocationLabel(matchedLoc) : [building, flat, areaType].filter(Boolean).join(' - ');
               const duplicate = !errors.length && (state.progress || []).some((x) => x.date === fDate && (x.worker || '').toLowerCase() === workers[0].name.toLowerCase() && (x.locationLabel || '').toLowerCase() === locLabel.toLowerCase() && (x.workTypeName || x.task || '').toLowerCase() === rate.name.toLowerCase() && Math.abs((Number(x.quantity) || 0) - (workers.length === 2 ? Number((qty * splitRatio / 100).toFixed(2)) : qty)) < 0.001);
@@ -7857,7 +7879,7 @@
                 workTypeId: rate ? rate.id : '', workTypeName: rate ? rate.name : '', qty: qty || 0, unit,
                 hours: Number(fields.hours) || defaultShiftHours,
                 workMode: kind === 'REWORK' ? 'rework' : (kind === 'FINISHING' ? 'finishing' : 'normal'),
-                mistakeByWorker: fields['mistake by'] || '', markUnitCompleted: /^(yes|true|completed)$/i.test(fields.completed || ''),
+                mistakeByWorker: fields['mistake by'] || '', progressPct, markUnitCompleted: /^(yes|true|completed)$/i.test(fields.completed || '') || progressPct === 100,
                 remarks: fields.remarks || fields.note || ''
               });
               return;
@@ -8189,6 +8211,7 @@
               hours: defaultShiftHours,
               workMode: isRework ? 'rework' : (isFinishing ? 'finishing' : 'normal'),
               mistakeByWorker: suggestedMistakeBy,
+              progressPct: (() => { const pm = line.match(/(?:progress(?:\s*percentage)?\s*:?\s*)?(\d+(?:\.\d+)?)\s*%/i); return pm ? Math.max(0, Math.min(100, Math.round(Number(pm[1])))) : null; })(),
               markUnitCompleted: isCompleted,
               remarks: isFinishing ? 'Finishing work (Quick Paste)' : (isRework ? 'Rework (Quick Paste)' : '')
             });
@@ -8346,6 +8369,9 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
                 </div>
                 <div class="qp-grid-2">
                   <div><label class="qp-mini-lbl">Quantity</label><input type="number" step="any" min="0" class="qp-mini-inp" value="${a.qty}" data-qp-f="${idx}:qty"></div>
+                  <div><label class="qp-mini-lbl">Progress % (updates bar)</label><input type="number" step="1" min="0" max="100" class="qp-mini-inp" value="${a.progressPct ?? ''}" placeholder="0-100" data-qp-f="${idx}:progressPct"></div>
+                </div>
+                <div class="qp-grid-2">
                   <div><label class="qp-mini-lbl">Mark Unit Completed?</label>
                     <select class="qp-mini-inp" data-qp-f="${idx}:markUnitCompleted">
                       <option value="0" ${!a.markUnitCompleted ? 'selected' : ''}>No (Keep In Progress)</option>
@@ -8519,6 +8545,7 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
               const [iStr, field] = el.dataset.qpF.split(':');
               const a = parsedActions[Number(iStr)];
               if (field === 'qty' || field === 'providedQty') a[field] = Number(el.value) || 0;
+              else if (field === 'progressPct') { a[field] = el.value === '' ? null : Math.max(0, Math.min(100, Math.round(Number(el.value) || 0))); if (a[field] === 100) a.markUnitCompleted = true; }
               else if (field === 'markUnitCompleted') a[field] = el.value === '1';
               else a[field] = el.value;
               if (field === 'workTypeId') {
@@ -8612,7 +8639,8 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
                       building: a.building || '',
                       flat: a.flat || '',
                       areaType: a.areaType || 'Bathroom',
-                      status: a.markUnitCompleted ? 'Completed' : 'In Progress',
+                      status: (a.markUnitCompleted || a.progressPct === 100) ? 'Completed' : 'In Progress',
+                      manualProgressPct: (a.progressPct === null || a.progressPct === undefined) ? null : a.progressPct,
                       notes: 'Auto-created via Quick Paste',
                       manualStats: null,
                       createdAt: now,
@@ -8624,9 +8652,13 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
                     locLabel = getLocationLabel(newLoc);
                   }
                 }
-                if (locId && a.markUnitCompleted) {
+                if (locId && (a.markUnitCompleted || (a.progressPct !== null && a.progressPct !== undefined))) {
                   const u = state.locations.find((x) => x.id === locId);
-                  if (u) { u.status = 'Completed'; u.updatedAt = now; await DB.put('locations', u); }
+                  if (u) {
+                    if (a.progressPct !== null && a.progressPct !== undefined) u.manualProgressPct = a.progressPct;
+                    u.status = (a.markUnitCompleted || a.progressPct === 100) ? 'Completed' : (a.progressPct > 0 ? 'In Progress' : u.status);
+                    u.updatedAt = now; await DB.put('locations', u);
+                  }
                 }
 
                 const r = getWorkRateObj(a.workTypeId) || state.settings.workRates[0] || { id: null, name: 'Work', rate: 0, unit: 'sq.m' };
@@ -8681,6 +8713,7 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
               } else if (a.type === 'unit_status') {
                 let u = a.locationId ? state.locations.find((x) => x.id === a.locationId) : findMatchingLocation(a.building, a.flat, a.areaType);
                 if (u) {
+                  if (a.progressPct !== null && a.progressPct !== undefined) u.manualProgressPct = a.progressPct;
                   u.status = a.newStatus || 'Completed';
                   u.updatedAt = now;
                   await DB.put('locations', u);
@@ -8691,6 +8724,7 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
                     flat: a.flat || a.locationLabel || 'Unit',
                     areaType: a.areaType || 'Bathroom',
                     status: a.newStatus || 'Completed',
+                    manualProgressPct: (a.progressPct===null||a.progressPct===undefined)?null:a.progressPct,
                     notes: 'Created via Quick Paste',
                     manualStats: null,
                     createdAt: now,
