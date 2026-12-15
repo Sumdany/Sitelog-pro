@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#0b1120">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>ENASS — SiteLog Pro v16.1</title>
+  <title>ENASS — SiteLog Pro v17</title>
   <style>
     /* ==========================================================================
        1. DESIGN TOKENS & RESET (Exact ENASS v4 Navy/Blue/Silver Theme)
@@ -1697,7 +1697,7 @@
           </svg>
         </div>
         <div class="auth-wall-title">ENASS</div>
-        <div class="auth-wall-sub">SiteLog Pro v16.1 • Authorized Sign In</div>
+        <div class="auth-wall-sub">SiteLog Pro v17 • Authorized Sign In</div>
       </div>
 
       <div id="auth-wall-loading" style="text-align:center;padding:18px 0;font-weight:700;color:var(--text-secondary);font-size:0.88rem;">
@@ -1764,7 +1764,7 @@
       </div>
       <div class="brand-text">
         <div class="brand-title">ENASS</div>
-        <div class="brand-subtitle">SiteLog Pro v16.1</div>
+        <div class="brand-subtitle">SiteLog Pro v17</div>
       </div>
     </div>
 
@@ -1790,7 +1790,7 @@
        MAIN CONTENT (6 TABS)
        ======================================================================== -->
   <aside class="side-nav" aria-label="Desktop Navigation">
-    <div class="side-brand">ENASS</div><div class="side-sub">SiteLog Pro v16.1 • Owner Command</div>
+    <div class="side-brand">ENASS</div><div class="side-sub">SiteLog Pro v17 • Owner Command</div>
     <button type="button" class="side-nav-btn active" data-tab="today">🏠 Today</button>
     <button type="button" class="side-nav-btn" data-tab="crew">👷 Crew</button>
     <button type="button" class="side-nav-btn" data-tab="work" data-sub="log">🧱 Work</button>
@@ -1956,7 +1956,7 @@
           </div>
         </div>
 
-        <div id="unit-type-averages" class="bathroom-averages"></div>
+        <div id="unit-type-averages" class="bathroom-averages"></div><div id="unit-duplicate-banner"></div>
         <div id="unit-list" class="floor-tree-mode"></div>
       </div>
     </section>
@@ -3180,6 +3180,8 @@
         });
         out.designationRates = (source.designationRates && typeof source.designationRates === 'object')
           ? source.designationRates : { ...DEFAULT_SETTINGS.designationRates };
+        const ensureRate=(name,rate,unit)=>{let r=out.workRates.find(x=>x.name.trim().toLowerCase()===name.toLowerCase());if(!r){r={id:'wr_'+name.toLowerCase().replace(/[^a-z0-9]+/g,'_'),name,rate,unit};out.workRates.push(r);}else{r.rate=rate;r.unit=unit;}};
+        ensureRate('Skirting',3.5,'lm'); ensureRate('Niche shower',12,'pcs');
         out.currency = typeof source.currency === 'string' && source.currency ? source.currency : 'BHD';
         out.accessControl = sanitizeAccessControl(source.accessControl);
         out.updatedAt = source.updatedAt || '';
@@ -3762,7 +3764,7 @@
           'Locations':state.locations.map(u=>{const st=computeUnitStats(u);const pr=getUnitProgressPct(u);return {'Record ID':'location:'+u.id,Location:getLocationLabel(u),Building:u.building||'',Flat:u.flat||'',Area:u.areaType||'',Status:u.status||'','Progress %':pr.pct??'','Target Qty':Number(u.targetQty)||'',Team:st.workerNames.join(', '),Hours:Number(st.totalHours.toFixed(2)),Days:st.daysTaken};}),
           'Tile Logs':state.tileLogs.filter(t=>scope==='all'||inScope(t.date)).map(t=>({'Record ID':'tile:'+t.id,Date:t.date||'',Location:t.locationLabel||'',Size:t.tileSize||'','Provided Qty':Number(t.providedQty)||0,Status:t.status||'',Notes:t.notes||''}))
         };
-        return {app:'ENASS SiteLog Pro',appVersion:'16.1',scope,date:scope==='all'?'':date,sentAt:new Date().toISOString(),sheets};
+        return {app:'ENASS SiteLog Pro',appVersion:'17.0',scope,date:scope==='all'?'':date,sentAt:new Date().toISOString(),sheets};
       }
       async function postGoogleSheetPayload(payload){
         const cfg=getGoogleSheetConfig();
@@ -5878,6 +5880,9 @@
         });
 
         renderBathroomAverages(document.getElementById('unit-type-averages'));
+        const dupGroups=duplicateLocationGroups();
+        const dupBanner=document.getElementById('unit-duplicate-banner');
+        if(dupBanner){dupBanner.innerHTML=dupGroups.length?`<div style="background:#fffbeb;border:1px solid #f59e0b;border-radius:10px;padding:10px;margin:8px 0;font-size:.82rem;line-height:1.5;"><strong>Duplicate bathrooms found: ${dupGroups.length} group(s)</strong><br>${dupGroups.map(g=>escapeHtml(getLocationLabel(g[0]))+' × '+g.length).join('<br>')}<br><button type="button" class="btn btn-primary" data-action="merge-duplicate-units" style="margin-top:8px;">Review & Merge Duplicates</button></div>`:'';}
         const container = document.getElementById('unit-list');
         if (!filtered.length) {
           container.innerHTML = `<div class="empty-state"><p>No site units found</p><span>Tap + to add Floors (e.g. Level 7), Flats, and Bathrooms / Rooms.</span></div>`;
@@ -7654,21 +7659,16 @@
         return s;
       }
 
+      function canonicalBuilding(v){let x=String(v||'').trim().toLowerCase().replace(/\s+/g,'');const m=x.match(/^(?:level|floor|l)(\d+)$/);return m?'l'+m[1]:x;}
+      function canonicalArea(v){let x=String(v||'').trim().toLowerCase().replace(/[-_]+/g,' ').replace(/\s+/g,' ');x=x.replace(/\bguests\b/g,'guest').replace(/\bmaids\b/g,'maid').replace(/\bbath\b/g,'bathroom');return x;}
+      function canonicalLocationKey(loc){return [canonicalBuilding(loc&&loc.building),normalizeFlatCode(loc&&loc.flat),canonicalArea(loc&&loc.areaType)].join('|');}
+      function duplicateLocationGroups(){const map=new Map();(state.locations||[]).forEach(u=>{const k=canonicalLocationKey(u);if(!k.replace(/\|/g,''))return;if(!map.has(k))map.set(k,[]);map.get(k).push(u);});return [...map.values()].filter(g=>g.length>1);}
+      function bestLocation(group){return [...group].sort((a,b)=>{const score=u=>(u.status==='Completed'?100:0)+(Number(u.manualProgressPct)||0)+((state.progress||[]).filter(x=>x.locationId===u.id).length*10);return score(b)-score(a);})[0];}
       function findMatchingLocation(building, flat, areaType) {
-        const b = (building || '').trim().toLowerCase();
-        const f = normalizeFlatCode(flat);
-        const a = (areaType || '').trim().toLowerCase();
-        // Require at least a flat code to match a specific unit (prevents dumping into the first L7 flat!)
-        if (!f) return null;
-        return state.locations.find((loc) => {
-          const lb = (loc.building || '').trim().toLowerCase();
-          const lf = normalizeFlatCode(loc.flat);
-          const la = (loc.areaType || '').trim().toLowerCase();
-          if (b && lb && lb !== b) return false;
-          if (lf !== f) return false;
-          if (a && la !== a && !la.includes(a) && !a.includes(la)) return false;
-          return true;
-        }) || null;
+        const key=canonicalLocationKey({building,flat,areaType});
+        if(!normalizeFlatCode(flat)||!canonicalArea(areaType))return null;
+        const matches=(state.locations||[]).filter(loc=>canonicalLocationKey(loc)===key);
+        return matches.length?bestLocation(matches):null;
       }
 
       function findLastWorkerInLocation(locationId, locationLabel) {
@@ -7789,7 +7789,7 @@
             const kind = strictMatch[1].toUpperCase();
             const rest = strictMatch[2].trim();
             if (kind === 'DATE') {
-              const dm = rest.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+              const dm = rest.match(/(\d{4})-(\d{1,2})-(\d{1,2})/) || (()=>{const x=rest.match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);return x?[x[0],x[3],x[2],x[1]]:null;})();
               if (dm) currentDate = `${dm[1]}-${String(dm[2]).padStart(2,'0')}-${String(dm[3]).padStart(2,'0')}`;
               return;
             }
@@ -7801,7 +7801,7 @@
             const fDate = fields.date || currentDate;
             const validDate = /^\d{4}-\d{2}-\d{2}$/.test(fDate);
             const exactWorker = (name) => (state.settings.workers || []).find((w) => w.name.trim().toLowerCase() === String(name || '').trim().toLowerCase()) || null;
-            const exactRate = (name) => (state.settings.workRates || []).find((r) => r.name.trim().toLowerCase() === String(name || '').trim().toLowerCase()) || null;
+            const exactRate = (name) => { const n=String(name||'').trim().toLowerCase(); const alias={'floor tile':'floor tiles','wall tile':'wall tiles','skirting tile':'skirting','skirting tiles':'skirting','niche box':'niche shower','niche':'niche shower','niche box completed':'niche shower'}; const target=alias[n]||n; return (state.settings.workRates||[]).find(r=>r.name.trim().toLowerCase()===target)||null; };
 
             if (kind === 'PROGRESS') {
               const errors=[]; const building=fields.building||''; const flatRaw=fields.flat||'';
@@ -7831,7 +7831,7 @@
               });
               if (!validDate) errors.push('Date must be YYYY-MM-DD');
               if (!entries.length) errors.push('No valid attendance workers found');
-              actions.push({ id: uid('qpa'), rawLine, type: 'attendance', status: errors.length ? 'error' : 'ready', question: errors.join(' '), date: fDate, entries });
+              actions.push({ id: uid('qpa'), rawLine, type: 'attendance', status: errors.length ? 'error' : 'ready', question: errors.join(' '), date: fDate, entries, missingWorkers: errors.filter(e=>e.includes('is not in Crew list')).map(e=>(e.match(/Worker "([^"]+)"/)||[])[1]).filter(Boolean) });
               return;
             }
             if (kind === 'WORK' || kind === 'REWORK' || kind === 'FINISHING') {
@@ -7845,7 +7845,8 @@
               const qty = Number(fields.qty || fields.quantity);
               if (!(qty > 0)) errors.push('Qty must be greater than 0');
               const unit = fields.unit || (rate ? rate.unit : '');
-              if (rate && unit.toLowerCase() !== String(rate.unit).toLowerCase()) errors.push(`Unit must be ${rate.unit} for ${rate.name}`);
+              const unitOk = rate && (unit.toLowerCase()===String(rate.unit).toLowerCase() || (rate.name.toLowerCase()==='skirting' && ['lm','m','sq.m'].includes(unit.toLowerCase())) || (rate.name.toLowerCase()==='niche shower' && ['pcs','pc','m','lm'].includes(unit.toLowerCase())));
+              if (rate && !unitOk) errors.push(`Unit must be ${rate.unit} for ${rate.name}`);
               const building = fields.building || '';
               const flatRaw = fields.flat || '';
               const flat = flatRaw ? (/^flat\s/i.test(flatRaw) ? flatRaw.replace(/^flat\s+/i,'Flat ') : `Flat ${flatRaw.toUpperCase()}`) : '';
@@ -7880,7 +7881,7 @@
                 hours: Number(fields.hours) || defaultShiftHours,
                 workMode: kind === 'REWORK' ? 'rework' : (kind === 'FINISHING' ? 'finishing' : 'normal'),
                 mistakeByWorker: fields['mistake by'] || '', progressPct, markUnitCompleted: /^(yes|true|completed)$/i.test(fields.completed || '') || progressPct === 100,
-                remarks: fields.remarks || fields.note || ''
+                remarks: fields.remarks || fields.note || '', missingWorkers: workerNames.filter((n,i)=>!workers[i]), missingWork: rate ? '' : (fields.work || fields['work type'] || ''), missingWorkQty: qty || 0, missingWorkUnit: unit || ''
               });
               return;
             }
@@ -8243,7 +8244,7 @@
             </div>
             <div class="form-row">
               <div class="form-group">
-                <label class="form-label">Entry Date</label>
+                <label class="form-label">Entry Date (DATE in text overrides this)</label>
                 <input type="date" id="qp-date" class="form-control" value="${escapeHtml(state.filters.progDate || todayStr())}">
               </div>
               <div class="form-group">
@@ -8268,7 +8269,10 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
           document.getElementById('btn-qp-analyze').onclick = () => {
             const raw = document.getElementById('qp-textarea').value.trim();
             if (!raw) { showToast('Paste your site note first'); return; }
-            const dt = document.getElementById('qp-date').value || todayStr();
+            let dt = document.getElementById('qp-date').value || todayStr();
+            const dm = raw.match(/(?:^|\n)\s*(?:DATE\s*:\s*)?(\d{4})-(\d{1,2})-(\d{1,2})\b/i) || raw.match(/(?:^|\n)\s*(?:DATE\s*:\s*)?(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})\b/i);
+            if (dm) dt = dm[1].length === 4 ? `${dm[1]}-${String(dm[2]).padStart(2,'0')}-${String(dm[3]).padStart(2,'0')}` : `${dm[3]}-${String(dm[2]).padStart(2,'0')}-${String(dm[1]).padStart(2,'0')}`;
+            document.getElementById('qp-date').value = dt;
             const hrs = Number(document.getElementById('qp-shift-hrs').value) || 10;
             parsedActions = parseQuickPasteNote(raw, dt, hrs);
             renderStep2(raw, dt, hrs);
@@ -8379,6 +8383,8 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
                     </select>
                   </div>
                 </div>
+                ${(a.missingWorkers||[]).map(n=>`<div style="background:#fffbeb;border:1px solid #f59e0b;border-radius:8px;padding:8px;margin:6px 0;"><strong>Worker not in Crew: ${escapeHtml(n)}</strong><div class="qp-grid-3"><select class="qp-mini-inp" id="qp-addw-desig-${idx}-${escapeHtml(n)}">${desigOpts('Tile Mason (TM)')}</select><input class="qp-mini-inp" type="number" step="any" min="0" value="15" id="qp-addw-wage-${idx}-${escapeHtml(n)}" aria-label="8 hour wage"><button type="button" class="btn btn-primary" data-qp-add-worker="${idx}:${escapeHtml(n)}">Add Worker</button></div><small>Wage shown is per 8 hours. Tile mason 15, helper 9.</small></div>`).join('')}
+                ${a.missingWork?`<div style="background:#fffbeb;border:1px solid #f59e0b;border-radius:8px;padding:8px;margin:6px 0;"><strong>Work not in Work Prices: ${escapeHtml(a.missingWork)}</strong><div class="qp-grid-3"><input class="qp-mini-inp" type="number" step="any" min="0" placeholder="Price BHD" id="qp-addrate-price-${idx}"><select class="qp-mini-inp" id="qp-addrate-unit-${idx}">${unitOpts(a.missingWorkUnit||'sq.m')}</select><button type="button" class="btn btn-primary" data-qp-add-rate="${idx}">Add Work Price</button></div></div>`:''}
                 <div style="font-size:0.78rem;line-height:1.6;margin-top:6px;">Date: <strong>${escapeHtml(a.date)}</strong> • Hours: <strong>${a.hours || shiftHrs}</strong>${a.remarks ? `<br>Remarks: ${escapeHtml(a.remarks)}` : ''}</div>
                 ${a.workMode === 'rework' ? `
                   <div><label class="qp-mini-lbl" style="color:#991b1b;">Mistake Caused By (Previous Worker)</label>
@@ -8437,7 +8443,7 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
             } else if (a.type === 'attendance') {
               const totalHrs = (a.entries || []).reduce((sum, e) => sum + (Number(e.hours) || 0), 0);
               const totalWage = (a.entries || []).reduce((sum, e) => sum + ((Number(e.dailyWage10h) || 0) / 10 * (Number(e.hours) || 0)), 0);
-              bodyHtml = `<div style="font-size:0.82rem;line-height:1.6;">${(a.entries || []).map((e) => `${escapeHtml(e.worker)} — ${e.hours}h`).join('<br>')}<br><strong>Total: ${totalHrs}h • Wage ${formatMoney(totalWage)}</strong></div>`;
+              bodyHtml = `<div style="font-size:0.82rem;line-height:1.6;">${(a.entries || []).map((e) => `${escapeHtml(e.worker)} — ${e.hours}h`).join('<br>')}<br><strong>Total: ${totalHrs}h • Wage ${formatMoney(totalWage)}</strong></div>` + (a.missingWorkers||[]).map(n=>`<div style="background:#fffbeb;border:1px solid #f59e0b;border-radius:8px;padding:8px;margin:6px 0;"><strong>Worker not in Crew: ${escapeHtml(n)}</strong><div class="qp-grid-3"><select class="qp-mini-inp" id="qp-addw-desig-${idx}-${escapeHtml(n)}">${desigOpts('Tile Mason (TM)')}</select><input class="qp-mini-inp" type="number" step="any" min="0" value="15" id="qp-addw-wage-${idx}-${escapeHtml(n)}"><button type="button" class="btn btn-primary" data-qp-add-worker="${idx}:${escapeHtml(n)}">Add Worker</button></div><small>Wage per 8 hours. Tile mason 15, helper 9.</small></div>`).join('');
             } else if (a.type === 'expense' || a.type === 'income') {
               bodyHtml = `<div style="font-size:0.82rem;line-height:1.6;"><strong>${escapeHtml(a.category)}</strong> — ${formatMoney(a.amount)}<br>${escapeHtml(a.description || '')}</div>`;
             } else if (a.type === 'note') {
@@ -8530,6 +8536,8 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
             };
           });
 
+          modalBody.querySelectorAll('[data-qp-add-worker]').forEach((b)=>{b.onclick=async()=>{const [iStr,...rest]=b.dataset.qpAddWorker.split(':');const name=rest.join(':');const desig=document.getElementById(`qp-addw-desig-${iStr}-${name}`)?.value||'Tile Mason (TM)';const wage8=Number(document.getElementById(`qp-addw-wage-${iStr}-${name}`)?.value)||0;if(!(wage8>0)){showToast('Enter 8-hour wage first');return;}if(!state.settings.workers.some(w=>w.name.toLowerCase()===name.toLowerCase()))state.settings.workers.push({name,dailyWage:Number((wage8*1.25).toFixed(3)),designation:desig});await DB.saveSetting('workers',state.settings.workers);await onDataChanged(true);parsedActions=parseQuickPasteNote(rawNote,noteDate,shiftHrs);renderStep2(rawNote,noteDate,shiftHrs);showToast(`${name} added to Crew`);};});
+          modalBody.querySelectorAll('[data-qp-add-rate]').forEach((b)=>{b.onclick=async()=>{const idx=Number(b.dataset.qpAddRate);const a=parsedActions[idx];const price=Number(document.getElementById(`qp-addrate-price-${idx}`)?.value)||0;const unit=document.getElementById(`qp-addrate-unit-${idx}`)?.value||'sq.m';if(!(price>0)){showToast('Enter work price first');return;}if(!state.settings.workRates.some(r=>r.name.toLowerCase()===String(a.missingWork).toLowerCase()))state.settings.workRates.push({id:uid('wr'),name:a.missingWork,rate:price,unit});await DB.saveSetting('workRates',state.settings.workRates);await onDataChanged(true);parsedActions=parseQuickPasteNote(rawNote,noteDate,shiftHrs);renderStep2(rawNote,noteDate,shiftHrs);showToast(`${a.missingWork} added to Work Prices`);};});
           modalBody.querySelectorAll('[data-qp-mp]').forEach((el) => {
             el.onchange = () => {
               const [iStr, giStr, field] = el.dataset.qpMp.split(':');
@@ -9510,6 +9518,28 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
             renderUnits();
             renderTodayBathrooms();
             showToast(`${getLocationLabel(u)} → ${pct}%`);
+          } else if (action === 'merge-duplicate-units') {
+            const groups=duplicateLocationGroups();
+            if(!groups.length){showToast('No duplicate bathrooms found');return;}
+            const summary=groups.map(g=>`${getLocationLabel(g[0])} × ${g.length}`).join('\n');
+            if(!(await showConfirm('Merge Duplicate Bathrooms?',summary+'\n\nWork records will move to one kept bathroom. No work quantity will be deleted.','Merge')))return;
+            const now=new Date().toISOString();
+            for(const group of groups){
+              const keep=bestLocation(group); const dups=group.filter(u=>u.id!==keep.id);
+              if(group.some(u=>u.status==='Completed'))keep.status='Completed';
+              const pcts=group.map(u=>Number(u.manualProgressPct)).filter(x=>Number.isFinite(x));
+              if(pcts.length)keep.manualProgressPct=Math.max(...pcts);
+              const targets=group.map(u=>Number(u.targetQty)||0); if(Math.max(...targets)>0)keep.targetQty=Math.max(...targets);
+              keep.updatedAt=now; await DB.put('locations',keep);
+              for(const dup of dups){
+                for(const store of ['progress','tileLogs','expenses','incomes']){
+                  for(const rec of (state[store]||[]).filter(x=>x.locationId===dup.id)){rec.locationId=keep.id;rec.locationLabel=getLocationLabel(keep);rec.updatedAt=now;await DB.put(store,rec);}
+                }
+                await DB.delete('locations',dup.id); await DB.recordTombstone('locations',dup.id);
+                state.locations=state.locations.filter(u=>u.id!==dup.id);
+              }
+            }
+            await onDataChanged(); renderUnits(); showToast('Duplicate bathrooms merged');
           } else if (action === 'cycle-unit') {
             const u = state.locations.find((x) => x.id === id); if (!u) return;
             const cyc = ['Not Started', 'In Progress', 'Completed'];
