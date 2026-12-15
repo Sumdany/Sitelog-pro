@@ -1,1 +1,273 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ENASS Mason Drawing Library</title>
+<meta name="theme-color" content="#0b2a4a">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#eef2f7;color:#12263a}
+  header{background:#0b2a4a;color:#fff;padding:14px 16px 12px;position:sticky;top:0;z-index:20}
+  header h1{margin:0;font-size:1.05rem;letter-spacing:.3px}
+  header p{margin:3px 0 0;font-size:.76rem;color:#93c5fd;font-weight:700}
+  main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
+  .search{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:.95rem;background:#fff}
+  .pills{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+  .pill{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:.8rem;color:#334155;cursor:pointer}
+  .pill.active{background:#0b2a4a;color:#fff;border-color:#0b2a4a}
+  .typical-note{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:10px;padding:10px 12px;font-size:.8rem;font-weight:700;margin:2px 0 4px}
+  .level-title{font-size:.82rem;font-weight:900;letter-spacing:.6px;color:#0b2a4a;margin:14px 2px 8px;text-transform:uppercase}
+  .flat-group{background:#fff;border:1px solid #dde5ee;border-radius:12px;margin-bottom:10px;overflow:hidden}
+  .flat-head{padding:10px 12px;font-weight:900;font-size:.92rem;background:#f1f6fc;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center}
+  .flat-head span{font-size:.72rem;color:#64748b;font-weight:700}
+  .room{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #eef2f7;padding:12px;cursor:pointer;font:inherit}
+  .room:last-child{border-bottom:0}
+  .room .name{flex:1;font-weight:800;font-size:.92rem}
+  .room .sub{display:block;font-size:.72rem;color:#64748b;font-weight:700;margin-top:2px}
+  .badge{font-size:.68rem;font-weight:900;padding:4px 8px;border-radius:999px;white-space:nowrap}
+  .badge.ready{background:#dcfce7;color:#166534}
+  .badge.coming{background:#e2e8f0;color:#64748b}
+  .room.coming .name{color:#94a3b8}
+  .chev{color:#94a3b8;font-weight:900}
+  .back{display:inline-block;margin:2px 0 10px;background:#fff;border:1px solid #cbd5e1;border-radius:999px;padding:7px 14px;font-weight:800;font-size:.82rem;color:#0b2a4a;cursor:pointer}
+  .room-title{font-size:1.05rem;font-weight:900;margin:0 0 2px}
+  .room-sub{font-size:.78rem;color:#64748b;font-weight:700;margin:0 0 12px}
+  .sheet-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .sheet-pill{border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;border-radius:999px;padding:8px 13px;font-weight:900;font-size:.82rem;cursor:pointer}
+  .sheet-pill.active{background:#1d4ed8;color:#fff}
+  .viewer{background:#fff;border:1px solid #dde5ee;border-radius:12px;padding:8px}
+  .viewer img{width:100%;height:auto;display:block;border-radius:6px;cursor:zoom-in}
+  .hint{font-size:.74rem;color:#64748b;font-weight:700;text-align:center;margin:8px 0 0}
+  .coming-box{background:#fff;border:1px dashed #cbd5e1;border-radius:12px;padding:28px 16px;text-align:center;color:#64748b;font-weight:700}
+  .coming-box strong{display:block;font-size:1rem;color:#334155;margin-bottom:6px}
+  .empty{text-align:center;color:#64748b;font-weight:700;padding:24px 0}
+  footer{max-width:760px;margin:0 auto;padding:0 16px 28px;font-size:.72rem;color:#94a3b8;font-weight:700;text-align:center}
+  #zoom{position:fixed;inset:0;background:#0b1220;z-index:50;display:none;flex-direction:column}
+  #zoom.open{display:flex}
+  #zoom-bar{display:flex;align-items:center;gap:8px;padding:10px 12px;color:#fff}
+  #zoom-title{flex:1;font-weight:900;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .zbtn{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:8px;padding:8px 12px;font-weight:900;font-size:.82rem;cursor:pointer}
+  #zoom-scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+  #zoom-img{display:block;width:100%;height:auto}
+  #zoom-img.zoomed{width:220%;max-width:none;cursor:zoom-out}
+  #zoom-img:not(.zoomed){cursor:zoom-in}
+</style>
+</head>
+<body>
+<header>
+  <h1>ENASS Mason Drawing Library</h1>
+  <p>ONYX Skyview, Bahrain Bay • Typical floor tile layouts — same for all levels</p>
+</header>
+<main id="app"></main>
+<footer>Verify actual site dimensions before cutting. Drawings open offline after first view.</footer>
+<div id="zoom" role="dialog" aria-label="Drawing viewer">
+  <div id="zoom-bar">
+    <button class="zbtn" id="zoom-prev" type="button">‹ Prev</button>
+    <div id="zoom-title"></div>
+    <button class="zbtn" id="zoom-next" type="button">Next ›</button>
+    <button class="zbtn" id="zoom-close" type="button">✕ Close</button>
+  </div>
+  <div id="zoom-scroll"><img id="zoom-img" alt="Mason reference drawing"></div>
+</div>
+<script>
+'use strict';
+/* DRAWING DATA — TYPICAL FLOOR: same drawing applies to all typical
+   floors (L7, L8, L9...). To add a room: set ready:true and list sheets.
+   Images live beside this page, e.g. Typical/FlatA/Bathroom1/floor.png
+   Deep link: #Typical/A/Bathroom-1  (optional sheet: /floor, /elevation-2)
+   Old links like #L8/A/Bathroom-1 still work and map to Typical. */
+const LIBRARY = [
+  { level: 'Typical', levelLabel: 'Typical Floor (all levels)', flats: [
+    { flat: 'A', rooms: [
+      { name: 'Bathroom 1', ready: true, sheets: [
+        { id: 'floor', label: 'Floor', src: 'Typical/FlatA/Bathroom1/floor.png' },
+        { id: 'elevation-1', label: 'Elevation 1', src: 'Typical/FlatA/Bathroom1/elevation-1.png' },
+        { id: 'elevation-2', label: 'Elevation 2', src: 'Typical/FlatA/Bathroom1/elevation-2.png' },
+        { id: 'elevation-3', label: 'Elevation 3', src: 'Typical/FlatA/Bathroom1/elevation-3.png' },
+        { id: 'elevation-4', label: 'Elevation 4', src: 'Typical/FlatA/Bathroom1/elevation-4.png' },
+        { id: 'elevation-5', label: 'Elevation 5', src: 'Typical/FlatA/Bathroom1/elevation-5.png' }
+      ]},
+      { name: 'Guest Toilet', ready: false, sheets: [] },
+      { name: 'Maids Bathroom', ready: false, sheets: [] },
+      { name: 'Master Bathroom', ready: false, sheets: [] }
+    ]},
+    { flat: 'B', rooms: [
+      { name: 'Guest Toilet', ready: false, sheets: [] },
+      { name: 'Master Bathroom', ready: false, sheets: [] }
+    ]},
+    { flat: 'C', rooms: [ { name: 'Bathroom', ready: false, sheets: [] } ]},
+    { flat: 'D', rooms: [
+      { name: 'Guest Toilet', ready: false, sheets: [] },
+      { name: 'Bathroom 1', ready: false, sheets: [] },
+      { name: 'Master Bathroom', ready: false, sheets: [] }
+    ]},
+    { flat: 'E', rooms: [
+      { name: 'Powder Room', ready: false, sheets: [] },
+      { name: 'Master Bathroom', ready: false, sheets: [] }
+    ]},
+    { flat: 'F', rooms: [
+      { name: 'Bathroom 1', ready: false, sheets: [] },
+      { name: 'Master Bathroom', ready: false, sheets: [] },
+      { name: 'Guest Toilet', ready: false, sheets: [] }
+    ]},
+    { flat: 'I', rooms: [
+      { name: 'Bathroom 1', ready: false, sheets: [] },
+      { name: 'Guest Toilet', ready: false, sheets: [] },
+      { name: 'Master Bathroom', ready: false, sheets: [] }
+    ]},
+    { flat: 'J', rooms: [
+      { name: 'Master Bathroom', ready: false, sheets: [] },
+      { name: 'Powder Room', ready: false, sheets: [] }
+    ]},
+    { flat: 'K', rooms: [
+      { name: 'Bathroom 1', ready: false, sheets: [] },
+      { name: 'Master Bathroom', ready: false, sheets: [] },
+      { name: 'Guest Toilet', ready: false, sheets: [] }
+    ]}
+  ]}
+];
+const app = document.getElementById('app');
+let flatFilter = 'ALL';
+let searchText = '';
+function slug(s){ return String(s||'').trim().replace(/\s+/g,'-'); }
+function unslug(s){ return decodeURIComponent(String(s||'')).replace(/-/g,' '); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function roomHash(level, flat, roomName, sheetId){
+  return '#' + level + '/' + flat + '/' + slug(roomName) + (sheetId ? '/' + sheetId : '');
+}
+function levelKey(level){
+  const v = String(level||'').trim().toLowerCase().replace(/-/g,' ');
+  // Typical floor drawings serve every level: L7/L8/L9, Level 8, Floor 8,
+  // GF and old #L8/... links all map to the Typical set.
+  if(v === 'typical' || v === 'gf' || /^(l|level\s*|floor\s*)\d+$/.test(v)) return 'typical';
+  return v;
+}
+function findRoom(level, flat, roomName){
+  const lv = LIBRARY.find(l => levelKey(l.level) === levelKey(level));
+  if(!lv) return null;
+  const fl = lv.flats.find(f => f.flat.toLowerCase() === String(flat||'').toLowerCase());
+  if(!fl) return null;
+  const rm = fl.rooms.find(r => slug(r.name).toLowerCase() === slug(roomName).toLowerCase());
+  if(!rm) return null;
+  return { level: lv, flat: fl, room: rm };
+}
+function renderHome(){
+  const flats = [];
+  LIBRARY.forEach(lv => lv.flats.forEach(fl => { if(!flats.includes(fl.flat)) flats.push(fl.flat); }));
+  let html = '<input class="search" id="search" type="search" placeholder="Search flat or bathroom… e.g. Flat A master" value="' + esc(searchText) + '">';
+  html += '<div class="pills"><button type="button" class="pill' + (flatFilter==='ALL'?' active':'') + '" data-flat="ALL">All Flats</button>'
+        + flats.map(f => '<button type="button" class="pill' + (flatFilter===f?' active':'') + '" data-flat="' + f + '">Flat ' + f + '</button>').join('')
+        + '</div>';
+  html += '<div class="typical-note">Typical floor drawings — the same layout applies to all typical floors (L7, L8, L9…). Verify any level-specific changes on site before cutting.</div>';
+  let any = false;
+  LIBRARY.forEach(lv => {
+    let lvHtml = '';
+    lv.flats.forEach(fl => {
+      if(flatFilter !== 'ALL' && flatFilter !== fl.flat) return;
+      const rooms = fl.rooms.filter(rm => {
+        if(!searchText) return true;
+        const hay = (lv.levelLabel + ' ' + lv.level + ' typical all levels flat ' + fl.flat + ' ' + rm.name).toLowerCase();
+        return searchText.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
+      });
+      if(!rooms.length) return;
+      any = true;
+      const readyCount = fl.rooms.filter(r => r.ready).length;
+      lvHtml += '<div class="flat-group"><div class="flat-head">Flat ' + esc(fl.flat)
+              + '<span>' + readyCount + '/' + fl.rooms.length + ' drawings ready</span></div>'
+              + rooms.map(rm =>
+                  '<button type="button" class="room' + (rm.ready ? '' : ' coming') + '" data-hash="' + esc(roomHash(lv.level, fl.flat, rm.name)) + '">'
+                  + '<span class="name">' + esc(rm.name)
+                  + '<span class="sub">' + esc(lv.levelLabel) + ' • Flat ' + esc(fl.flat) + (rm.ready ? ' • Floor + elevations' : '') + '</span></span>'
+                  + (rm.ready ? '<span class="badge ready">Drawing ready</span>' : '<span class="badge coming">Drawing coming</span>')
+                  + '<span class="chev">›</span></button>'
+                ).join('')
+              + '</div>';
+    });
+    if(lvHtml) html += '<div class="level-title">' + esc(lv.levelLabel) + '</div>' + lvHtml;
+  });
+  if(!any) html += '<div class="empty">No bathroom matches your search.</div>';
+  app.innerHTML = html;
+  const search = document.getElementById('search');
+  search.addEventListener('input', () => {
+    searchText = search.value;
+    const pos = search.selectionStart;
+    renderHome();
+    const s2 = document.getElementById('search');
+    s2.focus(); try{ s2.setSelectionRange(pos, pos); }catch(e){}
+  });
+  app.querySelectorAll('[data-flat]').forEach(b => b.addEventListener('click', () => { flatFilter = b.dataset.flat; renderHome(); }));
+  app.querySelectorAll('[data-hash]').forEach(b => b.addEventListener('click', () => { location.hash = b.dataset.hash; }));
+}
+let currentRoom = null;
+let currentSheetIdx = 0;
+function renderRoom(found, sheetId){
+  currentRoom = found;
+  const level = found.level, flat = found.flat, room = found.room;
+  let html = '<button type="button" class="back" id="back-btn">‹ All bathrooms</button>'
+    + '<h2 class="room-title">' + esc(level.levelLabel) + ' • Flat ' + esc(flat.flat) + ' • ' + esc(room.name) + '</h2>'
+    + '<p class="room-sub">Mason Reference — typical floor layout for all levels; floor and wall tile with cut sizes. Verify level-specific changes on site.</p>';
+  if(!room.ready || !room.sheets.length){
+    html += '<div class="coming-box"><strong>Drawing coming</strong>'
+          + 'The Mason Reference layout for this bathroom is not made yet.<br>It will appear here automatically when ready.</div>';
+    app.innerHTML = html;
+    document.getElementById('back-btn').addEventListener('click', () => { location.hash = ''; });
+    return;
+  }
+  currentSheetIdx = Math.max(0, room.sheets.findIndex(s => s.id === sheetId));
+  const sheet = room.sheets[currentSheetIdx];
+  html += '<div class="sheet-pills">'
+        + room.sheets.map((s, i) => '<button type="button" class="sheet-pill' + (i===currentSheetIdx?' active':'') + '" data-sheet="' + esc(s.id) + '">' + esc(s.label) + '</button>').join('')
+        + '</div>'
+        + '<div class="viewer"><img id="sheet-img" src="' + esc(sheet.src) + '" alt="' + esc(room.name + ' ' + sheet.label) + '"></div>'
+        + '<p class="hint">Tap drawing to open full screen, tap again to zoom. Verify actual site dimensions before cutting.</p>';
+  app.innerHTML = html;
+  document.getElementById('back-btn').addEventListener('click', () => { location.hash = ''; });
+  app.querySelectorAll('[data-sheet]').forEach(b => b.addEventListener('click', () => {
+    location.hash = roomHash(level.level, flat.flat, room.name, b.dataset.sheet);
+  }));
+  document.getElementById('sheet-img').addEventListener('click', () => openZoom(currentSheetIdx));
+}
+const zoomEl = document.getElementById('zoom');
+const zoomImg = document.getElementById('zoom-img');
+const zoomTitle = document.getElementById('zoom-title');
+const zoomScroll = document.getElementById('zoom-scroll');
+function openZoom(idx){
+  if(!currentRoom || !currentRoom.room.sheets.length) return;
+  currentSheetIdx = Math.max(0, Math.min(idx, currentRoom.room.sheets.length - 1));
+  const sheet = currentRoom.room.sheets[currentSheetIdx];
+  zoomImg.src = sheet.src;
+  zoomImg.classList.remove('zoomed');
+  zoomScroll.scrollTop = 0; zoomScroll.scrollLeft = 0;
+  zoomTitle.textContent = currentRoom.level.levelLabel + ' Flat ' + currentRoom.flat.flat + ' '
+    + currentRoom.room.name + ' — ' + sheet.label
+    + ' (' + (currentSheetIdx + 1) + '/' + currentRoom.room.sheets.length + ')';
+  zoomEl.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeZoom(){ zoomEl.classList.remove('open'); document.body.style.overflow = ''; }
+document.getElementById('zoom-close').addEventListener('click', closeZoom);
+document.getElementById('zoom-prev').addEventListener('click', () => openZoom(currentSheetIdx - 1));
+document.getElementById('zoom-next').addEventListener('click', () => openZoom(currentSheetIdx + 1));
+zoomImg.addEventListener('click', () => zoomImg.classList.toggle('zoomed'));
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeZoom(); });
+function route(){
+  closeZoom();
+  const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  if(parts.length >= 3){
+    const found = findRoom(parts[0], parts[1], unslug(parts[2]));
+    if(found){ renderRoom(found, parts[3] || 'floor'); window.scrollTo(0, 0); return; }
+    if(parts[1]) flatFilter = String(parts[1]).toUpperCase();
+  } else if(parts.length === 2){
+    flatFilter = String(parts[1]).toUpperCase();
+  }
+  renderHome();
+}
+window.addEventListener('hashchange', route);
+route();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
