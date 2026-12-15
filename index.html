@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#0b1120">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>ENASS — SiteLog Pro v17.1</title>
+  <title>ENASS — SiteLog Pro v17.4</title>
   <style>
     /* ==========================================================================
        1. DESIGN TOKENS & RESET (Exact ENASS v4 Navy/Blue/Silver Theme)
@@ -1697,7 +1697,7 @@
           </svg>
         </div>
         <div class="auth-wall-title">ENASS</div>
-        <div class="auth-wall-sub">SiteLog Pro v17.1 • Authorized Sign In</div>
+        <div class="auth-wall-sub">SiteLog Pro v17.4 • Authorized Sign In</div>
       </div>
 
       <div id="auth-wall-loading" style="text-align:center;padding:18px 0;font-weight:700;color:var(--text-secondary);font-size:0.88rem;">
@@ -1764,7 +1764,7 @@
       </div>
       <div class="brand-text">
         <div class="brand-title">ENASS</div>
-        <div class="brand-subtitle">SiteLog Pro v17.1</div>
+        <div class="brand-subtitle">SiteLog Pro v17.4</div>
       </div>
     </div>
 
@@ -1790,7 +1790,7 @@
        MAIN CONTENT (6 TABS)
        ======================================================================== -->
   <aside class="side-nav" aria-label="Desktop Navigation">
-    <div class="side-brand">ENASS</div><div class="side-sub">SiteLog Pro v17.1 • Owner Command</div>
+    <div class="side-brand">ENASS</div><div class="side-sub">SiteLog Pro v17.4 • Owner Command</div>
     <button type="button" class="side-nav-btn active" data-tab="today">🏠 Today</button>
     <button type="button" class="side-nav-btn" data-tab="crew">👷 Crew</button>
     <button type="button" class="side-nav-btn" data-tab="work" data-sub="log">🧱 Work</button>
@@ -2916,6 +2916,29 @@
         return parts.join(' - ') || 'Unnamed Area';
       }
 
+
+      /* v17.4: Mason Drawing Library link (separate drawings.html file, no data in app).
+         Drawings are TYPICAL FLOOR — same for all levels (L7/L8/L9...),
+         so the unit's level is intentionally not part of the link. */
+      function drawingUrlForUnit(u) {
+        if (!u) return 'drawings.html';
+        let flat = String(u.flat || '').trim().replace(/^flat\s*/i, '').replace(/\s+/g, '-');
+        let area = String(u.areaType || '').trim();
+        const a = area.toLowerCase().replace(/['\u2019]/g, '');
+        if (/guest/.test(a)) area = 'Guest Toilet';
+        else if (/maid/.test(a)) area = 'Maids Bathroom';
+        else if (/master/.test(a)) area = 'Master Bathroom';
+        else if (/powder/.test(a)) area = 'Powder Room';
+        else if (/bathroom\s*1/.test(a)) area = 'Bathroom 1';
+        else if (a === 'bathroom') area = 'Bathroom';
+        area = area.replace(/\s+/g, '-');
+        if (!flat || !area) return 'drawings.html';
+        return 'drawings.html#Typical/' + flat + '/' + area;
+      }
+      function drawingButtonHtml(u) {
+        return `<a class="btn-mini" style="background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;text-decoration:none;font-weight:800;" href="${escapeHtml(drawingUrlForUnit(u))}" target="_blank" rel="noopener" title="Open typical floor Mason Reference drawing">Drawing</a>`;
+      }
+
       function getWorkerObj(name) {
         return (state.settings.workers || []).find((w) => w.name === name) || null;
       }
@@ -3724,7 +3747,7 @@
         const team=st.workerNames.length?st.workerNames.join(', '):'No team logged yet';
         const statusBits=[u.status,rework?`Rework ${rework}`:'',finishing?`Finishing ${finishing}`:'',pr.basis].filter(Boolean).join(' • ');
         return `<div class="bathroom-row" style="flex-direction:column;gap:4px;">
-          <div class="bathroom-top"><span class="bathroom-name">${escapeHtml(getLocationLabel(u))}</span><span class="badge ${u.status==='Completed'?'badge-green':(u.status==='In Progress'?'badge-amber':'badge-slate')}" style="font-size:0.68rem;">${escapeHtml(u.status)}</span></div>
+          <div class="bathroom-top"><span class="bathroom-name">${escapeHtml(getLocationLabel(u))}</span><span style="display:flex;gap:6px;align-items:center;flex-shrink:0;">${drawingButtonHtml(u)}<span class="badge ${u.status==='Completed'?'badge-green':(u.status==='In Progress'?'badge-amber':'badge-slate')}" style="font-size:0.68rem;">${escapeHtml(u.status)}</span></span></div>
           ${renderHorizontalProgressBar(pr.pct)}
           <div class="bathroom-meta">${escapeHtml(team)} • ${formatNum(st.totalHours)} hrs • ${st.daysTaken} ${st.daysTaken===1?'day':'days'} • ${escapeHtml(st.totalAreaStr)}<br>${escapeHtml(statusBits)}</div>
         </div>`;
@@ -5980,6 +6003,7 @@
                   <div class="item-footer" style="margin-top:8px;padding-top:7px;">
                     <span class="item-date">${escapeHtml(u.notes || ('Updated ' + (u.updatedAt || '').slice(0, 10)))}</span>
                     <div class="card-actions">
+                      ${drawingButtonHtml(u)}
                       <button type="button" class="btn-mini btn-edit" data-action="toggle-unit-stats" data-id="${escapeHtml(u.id)}">${showBreakdown ? 'Hide' : 'Stats'}</button>
                       <button type="button" class="btn-mini btn-edit" data-action="edit-unit" data-id="${escapeHtml(u.id)}">Edit</button>
                       <button type="button" class="btn-mini btn-delete" data-action="del-unit" data-id="${escapeHtml(u.id)}">Del</button>
