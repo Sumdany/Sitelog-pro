@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#0b1120">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>ENASS — SiteLog Pro v17.4</title>
+  <title>ENASS — SiteLog Pro v17.8</title>
   <style>
     /* ==========================================================================
        1. DESIGN TOKENS & RESET (Exact ENASS v4 Navy/Blue/Silver Theme)
@@ -1697,7 +1697,7 @@
           </svg>
         </div>
         <div class="auth-wall-title">ENASS</div>
-        <div class="auth-wall-sub">SiteLog Pro v17.4 • Authorized Sign In</div>
+        <div class="auth-wall-sub">SiteLog Pro v17.8 • Authorized Sign In</div>
       </div>
 
       <div id="auth-wall-loading" style="text-align:center;padding:18px 0;font-weight:700;color:var(--text-secondary);font-size:0.88rem;">
@@ -1764,7 +1764,7 @@
       </div>
       <div class="brand-text">
         <div class="brand-title">ENASS</div>
-        <div class="brand-subtitle">SiteLog Pro v17.4</div>
+        <div class="brand-subtitle">SiteLog Pro v17.8</div>
       </div>
     </div>
 
@@ -1790,7 +1790,7 @@
        MAIN CONTENT (6 TABS)
        ======================================================================== -->
   <aside class="side-nav" aria-label="Desktop Navigation">
-    <div class="side-brand">ENASS</div><div class="side-sub">SiteLog Pro v17.4 • Owner Command</div>
+    <div class="side-brand">ENASS</div><div class="side-sub">SiteLog Pro v17.8 • Owner Command</div>
     <button type="button" class="side-nav-btn active" data-tab="today">🏠 Today</button>
     <button type="button" class="side-nav-btn" data-tab="crew">👷 Crew</button>
     <button type="button" class="side-nav-btn" data-tab="work" data-sub="log">🧱 Work</button>
@@ -2044,7 +2044,7 @@
               </select>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
-              <select id="qs-location" class="form-control" style="min-height:40px;" aria-label="Material location"><option value="In Store">In Store</option><option value="In Hand">In Hand (with me)</option><option value="Used">Used / Finished</option></select>
+              <select id="qs-location" class="form-control" style="min-height:40px;" aria-label="Material location"><option value="In Store">In Store</option><option value="In Hand">In Hand (with me)</option><option value="In Site">In Site</option><option value="Used">Used / Finished</option></select>
               <input type="date" id="qs-given-date" class="form-control" style="min-height:40px;" title="Given date">
             </div>
             <div style="display:flex;gap:6px;">
@@ -2058,6 +2058,7 @@
           <button type="button" class="filter-pill active" data-sloc="ALL">All</button>
           <button type="button" class="filter-pill" data-sloc="In Hand">In Hand</button>
           <button type="button" class="filter-pill" data-sloc="In Store">In Store</button>
+          <button type="button" class="filter-pill" data-sloc="In Site">In Site</button>
           <button type="button" class="filter-pill" data-sloc="Used">Used</button>
         </div>
         <div class="filter-row">
@@ -2917,7 +2918,7 @@
       }
 
 
-      /* v17.4: Mason Drawing Library link (separate drawings.html file, no data in app).
+      /* v17.8: Mason Drawing Library link (separate drawings.html file, no data in app).
          Drawings are TYPICAL FLOOR — same for all levels (L7/L8/L9...),
          so the unit's level is intentionally not part of the link. */
       function drawingUrlForUnit(u) {
@@ -3667,11 +3668,32 @@
 
       /* ===== v16 bathroom progress / materials location / Google Sheet (FIXED) ===== */
       function isStoreUsed(s){ return !!s && (s.location==='Used' || s.status==='Used'); }
-      function storeLocationOf(s){ if(isStoreUsed(s)) return 'Used'; return (s && s.location === 'In Hand') ? 'In Hand' : 'In Store'; }
+      function storeLocationOf(s){ if(isStoreUsed(s)) return 'Used'; return ['In Hand','In Site'].includes(s&&s.location) ? s.location : 'In Store'; }
       function storeGivenDate(s){ return (s && (s.givenDate || s.movedAt || s.date) || '').slice(0,10); }
       function storeUsedDate(s){ return isStoreUsed(s) ? String((s&&s.usedDate)||'').slice(0,10) : ''; }
       function storeLastedDays(s){ if(!isStoreUsed(s)) return null; const g=storeGivenDate(s),u=storeUsedDate(s); if(!g||!u) return null; const n=daysBetween(g,u); return (n===null||n<0)?null:n; }
       function daysHeld(s){ if(isStoreUsed(s)) return null; const d=storeGivenDate(s); if(!d) return null; const n=daysBetween(d,todayStr()); return (n===null||n<0)?null:n; }
+      // v17.8 material transfer/purchase: same product name reused, quantities deducted/added, given date on destination
+      function normStoreName(n){return String(n||'').trim().toLowerCase().replace(/\s+/g,' ');}
+      function canonicalStoreName(name){const f=state.storeItems.find(x=>normStoreName(x.itemName)===normStoreName(name));return f?f.itemName:String(name||'').trim();}
+      function storeQtyAt(name,loc){return state.storeItems.filter(x=>normStoreName(x.itemName)===normStoreName(name)&&storeLocationOf(x)===loc).reduce((a,x)=>a+(Number(x.quantity)||0),0);}
+      async function addStoreQty(name,qty,unit,loc,date,note){name=canonicalStoreName(name);const now=new Date().toISOString();let ex=state.storeItems.find(x=>normStoreName(x.itemName)===normStoreName(name)&&storeLocationOf(x)===loc&&storeGivenDate(x)===date&&(x.unit||'pcs')===(unit||'pcs'));
+        if(ex){ex.quantity=Number(((Number(ex.quantity)||0)+qty).toFixed(3));ex.updatedAt=now;await DB.put('storeItems',ex);return ex;}
+        const rec={id:uid('str'),date,itemName:name,quantity:qty,unit:unit||'pcs',status:loc==='Used'?'Used':(loc==='In Site'?'Issued':'In Stock'),location:loc,usedDate:loc==='Used'?date:'',givenDate:date,movedAt:date,notes:note||'',createdAt:now,updatedAt:now};await DB.put('storeItems',rec);state.storeItems.unshift(rec);return rec;}
+      async function transferStoreQty(name,qty,unit,from,to,date){name=canonicalStoreName(name);let left=qty;const avail=storeQtyAt(name,from);if(avail<qty-1e-9)throw new Error(`Only ${avail} ${unit||'pcs'} ${name} in ${from}`);
+        const rows=state.storeItems.filter(x=>normStoreName(x.itemName)===normStoreName(name)&&storeLocationOf(x)===from&&(Number(x.quantity)||0)>0).sort((a,b)=>storeGivenDate(a).localeCompare(storeGivenDate(b)));
+        for(const r of rows){if(left<=0)break;const take=Math.min(left,Number(r.quantity)||0);r.quantity=Number(((Number(r.quantity)||0)-take).toFixed(3));r.updatedAt=new Date().toISOString();left=Number((left-take).toFixed(3));
+          if(r.quantity<=0){await DB.delete('storeItems',r.id);await DB.recordTombstone('storeItems',r.id);state.storeItems=state.storeItems.filter(x=>x.id!==r.id);}else await DB.put('storeItems',r);}
+        await addStoreQty(name,qty,unit,to,date,`Given from ${from} on ${date}`);}
+      async function purchaseStoreQty(name,alloc,unit,date){name=canonicalStoreName(name);for(const [loc,q] of Object.entries(alloc)){if(q>0)await addStoreQty(name,q,unit,loc,date,`Purchase ${date}`);}}
+      function openStoreSendForm(item){if(!requireEdit('store transfer'))return;const from=storeLocationOf(item);
+        openModal('Send Material',`<form id="store-send-form"><p style="font-weight:700">${escapeHtml(item.itemName)}</p><p>From: <b>${from}</b> • Available here: <b>${formatNum(storeQtyAt(item.itemName,from))} ${escapeHtml(item.unit||'pcs')}</b></p>
+        <div class="form-row"><div class="form-group"><label class="form-label">Quantity to send</label><input type="number" step="any" min="0" name="qty" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Send to</label><select name="to" class="form-control">${['In Store','In Site','In Hand','Used'].filter(x=>x!==from).map(x=>`<option>${x}</option>`).join('')}</select></div></div>
+        <div class="form-group"><label class="form-label">Given Date</label><input type="date" name="date" class="form-control" value="${todayStr()}"></div>
+        <button class="btn btn-primary">Send & Deduct</button></form>`);
+        document.getElementById('store-send-form').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target);try{await transferStoreQty(item.itemName,Number(fd.get('qty')),item.unit||'pcs',from,fd.get('to'),fd.get('date')||todayStr());closeModal();await onDataChanged();renderSiteStore();showToast(`Sent to ${fd.get('to')} — deducted from ${from}`);}catch(err){showToast(err.message);}};}
+
       function getUnitLoggedSqm(unit){ return getProgressForUnit(unit).filter(p=>!p.isRework&&!p.isFinishing&&String(p.unit||'').toLowerCase().includes('sq')).reduce((a,p)=>a+(Number(p.quantity)||0),0); }
 
       function getProgressColorClass(pct) {
@@ -5403,7 +5425,7 @@
                       <button type="button" data-action="store-qty-inc" data-id="${escapeHtml(s.id)}" aria-label="Increase">+</button>
                     </div>
                     <div class="card-actions">
-                      ${used ? `<button type="button" class="btn-mini btn-edit" data-action="store-restore" data-loc="In Hand" data-id="${escapeHtml(s.id)}">Restore to Hand</button><button type="button" class="btn-mini btn-edit" data-action="store-restore" data-loc="In Store" data-id="${escapeHtml(s.id)}">Restore to Store</button>` : `<button type="button" class="btn-mini btn-edit" data-action="store-move" data-id="${escapeHtml(s.id)}">${storeLocationOf(s)==='In Hand'?'Move to Store':'Move to Hand'}</button><button type="button" class="btn-mini" style="background:#ede9fe;color:#6d28d9" data-action="store-used" data-id="${escapeHtml(s.id)}">Mark Used</button>`}
+                      ${used ? `<button type="button" class="btn-mini btn-edit" data-action="store-restore" data-loc="In Hand" data-id="${escapeHtml(s.id)}">Restore to Hand</button><button type="button" class="btn-mini btn-edit" data-action="store-restore" data-loc="In Store" data-id="${escapeHtml(s.id)}">Restore to Store</button>` : `<button type="button" class="btn-mini btn-edit" data-action="store-send" data-id="${escapeHtml(s.id)}">Send Qty</button><button type="button" class="btn-mini btn-edit" data-action="store-move" data-id="${escapeHtml(s.id)}">${storeLocationOf(s)==='In Hand'?'Move to Store':'Move to Hand'}</button><button type="button" class="btn-mini" style="background:#ede9fe;color:#6d28d9" data-action="store-used" data-id="${escapeHtml(s.id)}">Mark Used</button>`}
                       <button type="button" class="btn-mini btn-edit" data-action="edit-store" data-id="${escapeHtml(s.id)}">Edit</button>
                       <button type="button" class="btn-mini btn-delete" data-action="del-store" data-id="${escapeHtml(s.id)}">Delete</button>
                     </div>
@@ -7942,7 +7964,7 @@
               const qty = Number(fields.qty || fields.quantity);
               const errors = [];
               if (!fields.item) errors.push('Item is required');
-              if (!(qty > 0)) errors.push('Qty must be greater than 0');
+              if (!(qty > 0) && !(Number(fields.purchase)>0) && !fields.from) errors.push('Qty must be greater than 0');
               let storeLocation='In Store'; const givenDate=fields.given || fields['given date'] || fDate;
               let usedDate=fields.used || fields['used date'] || '';
               let storeStatus=fields.status || 'In Stock';
@@ -7958,7 +7980,12 @@
                 if(usedDate && !/^\d{4}-\d{2}-\d{2}$/.test(usedDate)) errors.push('Used date must be YYYY-MM-DD');
                 if(usedDate && givenDate && usedDate<givenDate) errors.push('Used date cannot be before Given date');
               }
-              actions.push({ id: uid('qpa'), rawLine, type: kind.toLowerCase(), status: errors.length ? 'error' : 'ready', question: errors.join(' '), date: fDate, itemName: fields.item || '', qty: qty || 0, unit: fields.unit || 'pcs', storeStatus, storeLocation, givenDate, usedDate, note: kind==='STORE' ? (fields.note||'') : (fields.note || fields.location || '') });
+              const locNorm=v=>{v=String(v||'').trim().toLowerCase();return v==='hand'||v==='in hand'?'In Hand':v==='site'||v==='in site'?'In Site':v==='used'?'Used':v==='store'||v==='in store'?'In Store':'';};
+              const fromLoc=locNorm(fields.from), toLoc=locNorm(fields.to);
+              const alloc={'In Hand':Number(fields['in hand'])||0,'In Store':Number(fields['in store'])||0,'In Site':Number(fields['in site'])||0};
+              const purchaseTotal=Number(fields.purchase)||0; const allocSum=Object.values(alloc).reduce((a,b)=>a+b,0);
+              if(kind==='STORE'&&purchaseTotal>0&&allocSum>0&&Math.abs(purchaseTotal-allocSum)>0.001)errors.push(`Purchase ${purchaseTotal} must equal In Hand+In Store+In Site ${allocSum}`);
+              actions.push({ id: uid('qpa'), rawLine, type: kind.toLowerCase(), status: errors.length ? 'error' : 'ready', question: errors.join(' '), date: fDate, itemName: fields.item || '', qty: qty || purchaseTotal || allocSum || 0, unit: fields.unit || 'pcs', storeStatus, storeLocation: toLoc||storeLocation, fromLoc, toLoc, alloc, purchaseTotal, givenDate, usedDate, note: kind==='STORE' ? (fields.note||'') : (fields.note || fields.location || '') });
               return;
             }
             if (kind === 'TILE') {
@@ -7977,6 +8004,17 @@
           const { date: lineDate, cleaned: line } = extractInlineDate(stripped, currentDate);
           const low = line.toLowerCase();
 
+
+          // v17.8 natural material purchase/transfer, e.g. "xyz 10 purchase 2 in hand 8 in store", "2 gold camel blade give to store"
+          const purchM=line.match(/^(.+?)\s+(\d+(?:\.\d+)?)\s*(pcs?|nos?)?\s+purchase\b(.*)$/i);
+          if(purchM){const rest=purchM[4]||'';const alloc={'In Hand':0,'In Store':0,'In Site':0};
+            for(const m of rest.matchAll(/(\d+(?:\.\d+)?)\s*(?:pcs?)?\s+in\s+(hand|store|site)\b/gi)){alloc[m[2].toLowerCase()==='hand'?'In Hand':m[2].toLowerCase()==='site'?'In Site':'In Store']+=Number(m[1]);}
+            const total=Number(purchM[2]),sum=Object.values(alloc).reduce((a,b)=>a+b,0);
+            actions.push({id:uid('qpa'),rawLine,type:'store',status:(sum>0&&Math.abs(total-sum)<0.001)?'ready':'error',question:sum===0?'Write where purchase goes: e.g. 2 in hand 8 in store':(Math.abs(total-sum)>=0.001?`Purchase ${total} must equal split total ${sum}`:''),date:lineDate,itemName:purchM[1].trim(),qty:total,unit:'pcs',storeStatus:'In Stock',storeLocation:'In Store',alloc,purchaseTotal:total,givenDate:lineDate,usedDate:'',note:'Purchase via Quick Paste'});return;}
+          const transM=line.match(/^(?:(\d+(?:\.\d+)?)\s*(?:pcs?)?\s+)?(.+?)\s+(\d+(?:\.\d+)?)?\s*(?:pcs?)?\s*(?:give|given|send|sent|transfer)?\s*(?:from\s+(hand|store|site)\s+)?to\s+(hand|store|site|used)\b/i);
+          if(transM && /\b(give|given|send|sent|transfer|from)\b/i.test(line)){const qty=Number(transM[1]||transM[3]||0);const fromRaw=(transM[4]||'hand').toLowerCase(),toRaw=transM[5].toLowerCase();
+            const L=v=>v==='hand'?'In Hand':v==='site'?'In Site':v==='used'?'Used':'In Store';
+            actions.push({id:uid('qpa'),rawLine,type:'store',status:qty>0?'ready':'error',question:qty>0?'':'Quantity missing',date:lineDate,itemName:transM[2].replace(/\b(give|given|send|sent|transfer)\b/gi,'').trim(),qty,unit:'pcs',storeStatus:L(toRaw)==='Used'?'Used':'Issued',storeLocation:L(toRaw),fromLoc:L(fromRaw),toLoc:L(toRaw),givenDate:lineDate,usedDate:L(toRaw)==='Used'?lineDate:'',note:'Transfer via Quick Paste'});return;}
           // 0. DETECT SECTION HEADINGS (No quantities on the line -> switch section context & continue)
           const hasDigits = /\d/.test(line);
           if (!hasDigits) {
@@ -8460,7 +8498,7 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
             } else if (a.type === 'store') {
               bodyHtml = `
                 <div class="qp-grid-2">
-                  <div><label class="qp-mini-lbl">Store Item</label><input type="text" class="qp-mini-inp" value="${escapeHtml(a.itemName)}" data-qp-f="${idx}:itemName"></div>
+                  ${a.purchaseTotal?`<div style="background:#ecfdf5;border:1px solid #10b981;border-radius:8px;padding:8px;margin-bottom:6px;"><b>Purchase ${a.purchaseTotal}</b> → ${Object.entries(a.alloc||{}).filter(([,q])=>q>0).map(([l,q])=>`${q} ${l}`).join(' + ')} • Given ${escapeHtml(a.givenDate||a.date)} • Same product name reused if already listed</div>`:''}${a.fromLoc&&a.toLoc?`<div style="background:#fffbeb;border:1px solid #f59e0b;border-radius:8px;padding:8px;margin-bottom:6px;"><b>Transfer ${a.qty}</b>: ${a.fromLoc} → ${a.toLoc} • Deduct from ${a.fromLoc} • Given ${escapeHtml(a.givenDate||a.date)}</div>`:''}<div><label class="qp-mini-lbl">Store Item</label><input type="text" class="qp-mini-inp" value="${escapeHtml(a.itemName)}" data-qp-f="${idx}:itemName"></div>
                   <div><label class="qp-mini-lbl">Date</label><input type="date" class="qp-mini-inp" value="${escapeHtml(a.date)}" data-qp-f="${idx}:date"></div>
                 </div>
                 <div class="qp-grid-3">
@@ -8473,7 +8511,7 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
                   </div>
                 </div>
                 <div class="qp-grid-2">
-                  <div><label class="qp-mini-lbl">Location</label><select class="qp-mini-inp" data-qp-f="${idx}:storeLocation">${['In Store','In Hand','Used'].map(loc=>`<option value="${loc}" ${(a.storeLocation||'In Store')===loc?'selected':''}>${loc}</option>`).join('')}</select></div>
+                  <div><label class="qp-mini-lbl">Location</label><select class="qp-mini-inp" data-qp-f="${idx}:storeLocation">${['In Store','In Hand','In Site','Used'].map(loc=>`<option value="${loc}" ${(a.storeLocation||'In Store')===loc?'selected':''}>${loc}</option>`).join('')}</select></div>
                   <div><label class="qp-mini-lbl">Given Date</label><input type="date" class="qp-mini-inp" value="${escapeHtml(a.givenDate||a.date)}" data-qp-f="${idx}:givenDate"></div>
                   <div><label class="qp-mini-lbl">Used Date</label><input type="date" class="qp-mini-inp" value="${escapeHtml(a.usedDate||'')}" data-qp-f="${idx}:usedDate"></div>
                 </div>
@@ -8819,21 +8857,10 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
                 });
                 savedCount++;
               } else if (a.type === 'store') {
-                await DB.put('storeItems', {
-                  id: uid('str'),
-                  date: a.date,
-                  itemName: (a.itemName || '').trim(),
-                  quantity: Number(a.qty) || 1,
-                  unit: a.unit || 'pcs',
-                  status: (a.storeLocation==='Used'||a.storeStatus==='Used')?'Used':(a.storeStatus || 'Stock In'),
-                  location: (a.storeLocation==='Used'||a.storeStatus==='Used')?'Used':(a.storeLocation==='In Hand'?'In Hand':'In Store'),
-                  usedDate: (a.storeLocation==='Used'||a.storeStatus==='Used') ? (a.usedDate || a.date) : '',
-                  givenDate: a.givenDate || a.date,
-                  movedAt: a.givenDate || a.date,
-                  notes: a.note || '',
-                  createdAt: now,
-                  updatedAt: now
-                });
+                const gd=a.givenDate||a.date;
+                if(a.purchaseTotal>0 && a.alloc && Object.values(a.alloc).some(q=>q>0)) await purchaseStoreQty(a.itemName,a.alloc,a.unit||'pcs',gd);
+                else if(a.fromLoc && a.toLoc) await transferStoreQty(a.itemName,Number(a.qty)||0,a.unit||'pcs',a.fromLoc,a.toLoc,gd);
+                else await addStoreQty(a.itemName,Number(a.qty)||1,a.unit||'pcs',(a.storeLocation==='Used'||a.storeStatus==='Used')?'Used':(a.storeLocation||'In Store'),gd,a.note||'');
                 savedCount++;
               } else if (a.type === 'tile') {
                 await DB.put('tileLogs', {
@@ -9642,6 +9669,7 @@ EXCLUDED | L7 Flat C Bathroom — Shahin cut 2 sq.m wall tile, not yet fixed"></
             if (s.quantity === 0) s.status = 'Low Stock';
             s.updatedAt = new Date().toISOString();
             await DB.put('storeItems', s); await onDataChanged(); renderSiteStore();
+          } else if (action === 'store-send') { const s = state.storeItems.find((x) => x.id === id); if (s) openStoreSendForm(s);
           } else if (action === 'store-move') {
             const s = state.storeItems.find((x) => x.id === id); if (!s) return;
             s.location = storeLocationOf(s)==='In Hand' ? 'In Store' : 'In Hand';

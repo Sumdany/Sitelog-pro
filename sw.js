@@ -1,4 +1,4 @@
-const CACHE_NAME = 'enass-sitelog-pro-v17-4';
+const CACHE_NAME = 'enass-sitelog-pro-v17-8';
 const APP_SHELL = [
   './',
   './index.html',
